@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tableau de bord — Résidence</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Fond animé conservé -->
+  <div class="scene-fond" aria-hidden="true">
+    <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+
+    <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+    <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+    <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+    <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+    <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+    <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+
+    <div class="grille-points grille-points--haut-gauche"></div>
+    <div class="grille-points grille-points--milieu-droite"></div>
+    <div class="grille-points grille-points--bas-droite"></div>
+
+    <span class="point-lumineux point-lumineux--un"></span>
+    <span class="point-lumineux point-lumineux--deux"></span>
+    <span class="point-lumineux point-lumineux--trois"></span>
+    <span class="point-lumineux point-lumineux--quatre"></span>
+    <span class="point-lumineux point-lumineux--cinq"></span>
+    <span class="particule-premium particule-premium--un"></span>
+    <span class="particule-premium particule-premium--deux"></span>
+    <span class="particule-premium particule-premium--trois"></span>
+    <span class="particule-premium particule-premium--quatre"></span>
+    <span class="particule-premium particule-premium--cinq"></span>
+    <span class="particule-premium particule-premium--six"></span>
+  </div>
+
+  <!-- Interface principale -->
+  <div class="cadre-application">
+    <!-- Barre supérieure -->
+    <header class="barre-superieure">
+      <a href="#" class="icone-accueil" aria-label="Accueil">☀</a>
+
+      <nav class="onglets-filtres" aria-label="Filtres principaux">
+        <button type="button" onclick="window.location.href='locataire.html'" class="bouton-onglet">Locataire</button>
+        <button type="button" class="bouton-onglet">Résidences</button>
+        <button type="button" class="bouton-onglet">Réparation</button>
+      </nav>
+
+      <div class="profil-periode">
+        <span class="avatar-profil" aria-hidden="true">◉</span>
+        <span class="selecteur-periode">Vous ▾</span>
+      </div>
+    </header>
+
+    <div class="corps-application">
+      <!-- Barre latérale gauche -->
+      <aside class="barre-laterale" aria-label="Navigation latérale">
+        <a href="#" class="bouton-lateral bouton-lateral--actif" title="Tableau de bord">⌂</a>
+        <a href="#" class="bouton-lateral" title="Loyers et paiement">$</a>
+        <a href="#" class="bouton-lateral" title="Compteur électricité et eau">◔</a>
+        <a href="#" class="bouton-lateral" title="Archives">▤</a>
+      </aside>
+
+      <!-- Zone centrale + colonne droite -->
+      <main class="grille-tableau">
+        <section class="zone-centrale">
+          <div class="entete-titre">
+            <h1 class="titre-tableau">Tableau de bord</h1>
+            <p class="sous-titre-tableau">Gérez votre résidence facilement</p>
+          </div>
+
+          <!-- =========================================================
+               EMPLACEMENT IMAGE DE LA MAISON
+               Place ici le chemin de ton image (ex: images/maison.jpg)
+               ========================================================= -->
+          <div class="cadre-visuel-maison">
+            <img
+              src="../images/house.png"
+              alt="Résidence moderne avec garage et éclairage chaleureux"
+              class="image-maison"
+            />
+          </div>
+
+          <!-- Cartes du bas -->
+          <div class="rangee-statistiques">
+            <article class="carte-interface carte-occupation">
+              <div class="entete-carte">
+                <h2 class="titre-carte">
+                  <span class="pastille-icone">⌂</span>
+                  <span>Résidence et occupation</span>
+                </h2>
+                <span class="chevron-carte">›</span>
+              </div>
+
+              <div class="bloc-anneau-chiffre">
+                <div class="anneau-jauge">
+                  <svg class="anneau-progression" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle class="anneau-progression-fond" cx="50" cy="50" r="44"></circle>
+                    <circle class="anneau-progression-valeur" cx="50" cy="50" r="44"></circle>
+                  </svg>
+                  <span class="chiffre-occupation">2</span>
+                </div>
+                <span class="libelle-residence">Résidence</span>
+              </div>
+
+              <div class="pied-carte-mini">
+                <span>3 Locataire</span>
+              </div>
+            </article>
+
+            <article class="carte-interface carte-loyer-attendu">
+              <div class="entete-carte">
+                <span class="titre-loyer-centre">Loyer Attendu</span>
+                <span class="icone-calendrier" aria-hidden="true">◫</span>
+              </div>
+
+              <div class="montant-attendu">$1350</div>
+
+              <div class="sous-cartes-montants">
+                <div class="encaisse-bloc encaisse-bloc--paye">
+                  <span class="titre-encaisse">Total Encaisse</span>
+                  <strong class="valeur-encaisse">$600</strong>
+                </div>
+                <div class="encaisse-bloc encaisse-bloc--impaye">
+                  <span class="titre-encaisse">Non Encaisse</span>
+                  <strong class="valeur-encaisse">$750</strong>
+                </div>
+              </div>
+
+              <div class="pied-statuts-loyer">
+                <span class="statut-item"> 1 Locataire<br />à payer</span>
+                <span class="statut-item statut-item--droite">2 Locataires<br />en Retard</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Colonne droite : État de loyer, Ajouter, Notification -->
+        <aside class="colonne-droite">
+          <article class="carte-interface carte-etat-loyer">
+            <div class="entete-carte">
+              <h2 class="titre-carte">
+                <span class="pastille-icone">▤</span>
+                <span>État de loyer</span>
+              </h2>
+            </div>
+
+            <div class="tableau-loyers">
+              <div class="ligne-loyer ligne-loyer--entete">
+                <span>Locataire</span>
+                <span>Résidence</span>
+                <span>Payé</span>
+                <span>Reste</span>
+              </div>
+              <div class="ligne-loyer">
+                <span class="nom-locataire">MBALA</span>
+                <span>Bureau</span>
+                <span>400$</span>
+                <span></span>
+              </div>
+              <div class="ligne-loyer">
+                <span class="nom-locataire">MENZUI</span>
+                <span>Chambre</span>
+                <span>200$</span>
+                <span>45</span>
+              </div>
+              <div class="ligne-loyer">
+                <span class="nom-locataire">KAKU</span>
+                <span>Boutique</span>
+                <span>0$</span>
+                <span>600</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="carte-interface carte-ajouter">
+            <div class="entete-carte">
+              <h2 class="titre-carte">+ Ajouter</h2>
+              <span class="chevron-carte">›</span>
+            </div>
+
+            <div class="actions-ajout">
+              <button type="button" class="bouton-ajout">
+                <span class="symbole-ajout">+</span>
+                <span class="texte-ajout">Locataire</span>
+              </button>
+              <button type="button" class="bouton-ajout">
+                <span class="symbole-ajout">◔</span>
+                <span class="texte-ajout">Client</span>
+              </button>
+              <button type="button" class="bouton-ajout">
+                <span class="symbole-ajout">⌂</span>
+                <span class="texte-ajout">Bien<br />Immobilier</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="carte-interface carte-notification">
+            <div class="entete-carte">
+              <h2 class="titre-carte">
+                <span class="icone-cloche" aria-hidden="true">🔔</span>
+                <span>Notification</span>
+              </h2>
+              <span class="chevron-carte">›</span>
+            </div>
+
+            <div class="liste-notifications">
+              <div class="alerte-notification alerte-notification--succes">
+                <span class="pastille-info" aria-hidden="true">✓</span>
+                <div class="contenu-notification">
+                  <span class="texte-notification">MBALA a payé 400 $</span>
+                  <span class="detail-notification">Loyer reçu · Aujourd'hui</span>
+                </div>
+              </div>
+              <div class="alerte-notification alerte-notification--rappel">
+                <span class="pastille-info" aria-hidden="true">!</span>
+                <div class="contenu-notification">
+                  <span class="texte-notification">MENZUI doit encore 45 $</span>
+                  <span class="detail-notification">Solde restant · À régulariser</span>
+                </div>
+              </div>
+              <div class="alerte-notification alerte-notification--retard">
+                <span class="pastille-info" aria-hidden="true">!</span>
+                <div class="contenu-notification">
+                  <span class="texte-notification">KAKU n'a pas encore payé</span>
+                  <span class="detail-notification">Loyer en attente · 600 $</span>
+                </div>
+              </div>
+              <div class="alerte-notification alerte-notification--rappel">
+                <span class="pastille-info" aria-hidden="true">i</span>
+                <div class="contenu-notification">
+                  <span class="texte-notification">Vérifiez les paiements du mois</span>
+                  <span class="detail-notification">Rappel de gestion · Ce mois-ci</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </aside>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

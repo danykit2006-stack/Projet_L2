@@ -1,0 +1,1189 @@
+:root {
+      --bg-beige: #ece4d5;
+      --bg-beige-light: #f6f1e7;
+      --bg-beige-dark: #dfd3be;
+      --leather-dark: #2c1b12;
+      --leather-mid: #472e1e;
+      --leather-light: #5c3c28;
+      --gold-text: #dfbe78;
+      --gold-muted: #b89858;
+      --paper-cream: #f4ecdc;
+      --paper-shadow: #dfd3bc;
+      --ink-dark: #2c2119;
+      --ink-muted: #6e5d4f;
+      --accent-brown: #4a3525;
+      --accent-tan: #b89c72;
+      --card-glass: rgba(255, 252, 246, 0.72);
+      --card-border: rgba(184, 156, 114, 0.35);
+    }
+    /* Mise en page principale */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barre supérieure */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .brand-home-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--card-glass);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #8c6d46;
+      box-shadow: 0 4px 12px rgba(74, 53, 37, 0.06);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .brand-home-btn:hover {
+      transform: translateY(-2px);
+      background: #fff;
+    }
+
+    .top-tabs {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .tab-pill {
+      padding: 10px 26px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid rgba(140, 109, 70, 0.35);
+      background: rgba(255, 252, 246, 0.55);
+      color: var(--ink-dark);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .tab-pill:hover {
+      background: rgba(255, 252, 246, 0.95);
+    }
+
+    .tab-pill.active {
+      background: linear-gradient(135deg, #4b3423 0%, #312014 100%);
+      color: #f7efe1;
+      border-color: #312014;
+      box-shadow: 0 6px 16px rgba(49, 32, 20, 0.25);
+    }
+
+    .top-user-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--card-glass);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8c6d46;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    body.carnet-ouvert .top-user-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Grille centrale à 3 colonnes */
+    .workspace-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 76px 1fr 370px;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .workspace-grid > .barre-laterale {
+      align-self: start;
+      margin-top: 108px;
+    }
+
+    .workspace-grid > .center-stage {
+      align-self: start;
+    }
+
+    /* Barre latérale gauche */
+    .left-dock {
+      background: rgba(246, 240, 229, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 22px;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 12px 30px rgba(74, 53, 37, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .dock-item {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9e8360;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .dock-item:hover {
+      background: rgba(184, 156, 114, 0.18);
+      color: #5c3c28;
+    }
+
+    .dock-item.active {
+      background: #efe3ce;
+      color: #8c6232;
+      box-shadow: inset 0 0 0 1px rgba(184, 156, 114, 0.45);
+    }
+
+    .dock-divider {
+      width: 28px;
+      height: 1px;
+      background: rgba(184, 156, 114, 0.35);
+    }
+
+    /* ZONE CENTRALE : SCÈNE 3D DU CARNET */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      perspective: 2200px;
+      position: relative;
+      min-height: 600px;
+    }
+
+    .center-stage > .entete-titre {
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    @keyframes notebook-open {
+      from {
+        width: 390px;
+        height: 510px;
+        transform: rotateZ(7deg) rotateY(-12deg) rotateX(6deg);
+      }
+      to {
+        width: var(--notebook-open-width, 670px);
+        height: 495px;
+        transform: rotateZ(0) rotateY(0) rotateX(0);
+      }
+    }
+
+    @keyframes notebook-close {
+      from {
+        width: var(--notebook-open-width, 670px);
+        height: 495px;
+        transform: rotateZ(0) rotateY(0) rotateX(0);
+      }
+      to {
+        width: 390px;
+        height: 510px;
+        transform: rotateZ(7deg) rotateY(-12deg) rotateX(6deg);
+      }
+    }
+
+    @keyframes cover-open {
+      0% { width: 100%; transform: rotateY(0); opacity: 1; }
+      75% { width: 58%; transform: rotateY(-150deg); opacity: 1; }
+      100% { width: 50%; transform: rotateY(-172deg); opacity: 0; }
+    }
+
+    @keyframes cover-close {
+      0% { width: 50%; transform: rotateY(-172deg); opacity: 0; }
+      25% { width: 58%; transform: rotateY(-150deg); opacity: 1; }
+      100% { width: 100%; transform: rotateY(0); opacity: 1; }
+    }
+
+    @keyframes case-open {
+      from {
+        border-radius: 14px 20px 20px 14px;
+        box-shadow: -18px 26px 42px rgba(32, 18, 10, 0.38), 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.14);
+      }
+      to {
+        border-radius: 18px;
+        box-shadow: 0 24px 48px rgba(38, 22, 12, 0.28), 0 6px 16px rgba(0, 0, 0, 0.15);
+      }
+    }
+
+    @keyframes case-close {
+      from {
+        border-radius: 18px;
+        box-shadow: 0 24px 48px rgba(38, 22, 12, 0.28), 0 6px 16px rgba(0, 0, 0, 0.15);
+      }
+      to {
+        border-radius: 14px 20px 20px 14px;
+        box-shadow: -18px 26px 42px rgba(32, 18, 10, 0.38), 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    @keyframes pages-open {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes pages-close {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.96); }
+    }
+
+    @keyframes page-edge-open {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes page-edge-close {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .notebook-hint {
+      position: absolute;
+      top: -8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #7c6244;
+      background: rgba(255, 252, 246, 0.8);
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(184, 156, 114, 0.4);
+      opacity: 0.9;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    body.carnet-ouvert .notebook-hint {
+      opacity: 0;
+    }
+
+    /* Conteneur principal du carnet */
+    .notebook-wrapper {
+      position: relative;
+      width: 390px;
+      height: 510px;
+      transform-style: preserve-3d;
+      transform: rotateZ(7deg) rotateY(-12deg) rotateX(6deg);
+      cursor: pointer;
+    }
+
+    .notebook-wrapper:hover:not(.is-open) {
+      filter: brightness(1.04);
+    }
+
+    /* État ouvert : le carnet se redresse et s'élargit en double-page */
+    .notebook-wrapper.is-open {
+      animation: notebook-open 0.85s cubic-bezier(0.42, 0, 0.58, 1) both;
+      cursor: default;
+    }
+
+    .notebook-wrapper.is-closing {
+      animation: notebook-close 0.85s cubic-bezier(0.42, 0, 0.58, 1) both;
+      cursor: default;
+    }
+
+    /* Coque extérieure en cuir (visible à l'arrière et en bordure quand ouvert) */
+    .leather-case {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px 20px 20px 14px;
+      background: linear-gradient(145deg, #4b3121 0%, #2d1b11 55%, #23140c 100%);
+      box-shadow:
+        -18px 26px 42px rgba(32, 18, 10, 0.38),
+        0 4px 12px rgba(0, 0, 0, 0.2),
+        inset 0 1px 2px rgba(255, 255, 255, 0.14);
+    }
+
+    .notebook-wrapper.is-open .leather-case {
+      animation: case-open 0.85s ease both;
+    }
+
+    .notebook-wrapper.is-closing .leather-case {
+      animation: case-close 0.85s ease both;
+    }
+
+    /* Tranche épaisse des pages (effet livre fermé) */
+    .book-pages-edge {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: -10px;
+      width: 14px;
+      border-radius: 6px 0 0 6px;
+      background: repeating-linear-gradient(
+        to right,
+        #e7dcc7 0px,
+        #cbb999 2px,
+        #f2e9d8 3px
+      );
+      box-shadow: -3px 4px 8px rgba(0, 0, 0, 0.25);
+      opacity: 1;
+    }
+
+    .notebook-wrapper.is-open .book-pages-edge {
+      animation: page-edge-open 0.4s ease both;
+    }
+
+    .notebook-wrapper.is-closing .book-pages-edge {
+      animation: page-edge-close 0.4s ease both;
+    }
+
+    /* Les deux pages intérieures (Gauche + Droite) */
+    .open-spread {
+      position: absolute;
+      inset: 11px 13px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-radius: 10px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+      background: var(--paper-cream);
+      box-shadow: inset 0 0 25px rgba(139, 111, 78, 0.15);
+    }
+
+    .notebook-wrapper.is-open .open-spread {
+      pointer-events: auto;
+      animation: pages-open 0.65s ease 0.2s both;
+    }
+
+    .notebook-wrapper.is-closing .open-spread {
+      animation: pages-close 0.65s ease both;
+    }
+
+    /* Pliure centrale réaliste du carnet ouvert */
+    .open-spread::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 28px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        to right,
+        rgba(86, 65, 43, 0) 0%,
+        rgba(86, 65, 43, 0.14) 44%,
+        rgba(45, 31, 18, 0.34) 50%,
+        rgba(86, 65, 43, 0.14) 56%,
+        rgba(86, 65, 43, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Page de gauche : Infos du locataire actif */
+    .page-left {
+      padding: 24px 24px 20px 26px;
+      border-right: 1px solid rgba(160, 134, 100, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background: linear-gradient(90deg, #f3ebdb 0%, #f8f2e6 88%, #eae0cc 100%);
+    }
+
+    .page-header-ornament {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .ornament-flourish {
+      color: #a98b55;
+      font-size: 0.9rem;
+      letter-spacing: 3px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .page-title-serif {
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #6b5335;
+    }
+
+    .tenant-sheet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .sheet-field {
+      border-bottom: 1px solid rgba(184, 156, 114, 0.24);
+      padding-bottom: 6px;
+    }
+
+    .sheet-field:last-child {
+      border-bottom: none;
+    }
+
+    .sheet-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #7d674d;
+      margin-bottom: 2px;
+    }
+
+    .sheet-value {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #2b1f16;
+    }
+
+    .sheet-value.highlight-name {
+      font-size: 0.92rem;
+      color: #22160e;
+    }
+
+    .close-book-btn {
+      align-self: flex-start;
+      margin-top: 6px;
+      background: rgba(140, 109, 70, 0.14);
+      border: 1px solid rgba(140, 109, 70, 0.35);
+      color: #5c3c28;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .close-book-btn:hover {
+      background: rgba(140, 109, 70, 0.28);
+    }
+
+    /* Page de droite : Tableau REGIDESO / SNEL & Bas de fiche */
+    .page-right {
+      padding: 20px 22px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(270deg, #f3ebdb 0%, #f8f2e6 88%, #eae0cc 100%);
+    }
+
+    .utility-header {
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #5e472d;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .year-line {
+      font-size: 0.7rem;
+      color: #6e5942;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .year-line input {
+      width: 72px;
+      min-width: 0;
+      padding: 0 2px;
+      border: 0;
+      border-bottom: 1px dotted #9b8263;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: center;
+    }
+
+    .dotted-fill {
+      flex: 1;
+      border-bottom: 1px dotted #9b8263;
+      height: 10px;
+    }
+
+    .utility-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.58rem;
+      color: #4f3d2b;
+      margin-bottom: 8px;
+    }
+
+    .utility-table th,
+    .utility-table td {
+      border: 1px solid rgba(143, 116, 82, 0.55);
+      text-align: center;
+      padding: 2px 3px;
+      height: 20px;
+    }
+
+    .utility-table th {
+      background: rgba(214, 196, 165, 0.35);
+      font-weight: 700;
+      font-size: 0.55rem;
+      line-height: 1.15;
+    }
+
+    .utility-entry {
+      width: 100%;
+      min-width: 0;
+      padding: 1px 2px;
+      border: 0;
+      border-bottom: 1px dotted rgba(143, 116, 82, 0.55);
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: center;
+    }
+
+    .utility-entry:focus-visible,
+    .year-line input:focus-visible {
+      outline: 1px solid rgba(140, 102, 56, 0.65);
+      background: rgba(255, 253, 249, 0.7);
+    }
+
+    .utility-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.64rem;
+      color: #4e3b28;
+    }
+
+    .note-row {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .note-row span {
+      white-space: nowrap;
+    }
+
+    .note-row-triple {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* COUVERTURE AVANT ANIMÉE EN 3D (S'ouvre vers la gauche comme un vrai livre) */
+    .front-cover-flap {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px 20px 20px 14px;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      width: 100%;
+      transform: rotateY(0);
+      opacity: 1;
+      z-index: 10;
+    }
+
+    .notebook-wrapper.is-open .front-cover-flap {
+      animation: cover-open 0.95s cubic-bezier(0.42, 0, 0.58, 1) both;
+      pointer-events: none;
+    }
+
+    .notebook-wrapper.is-closing .front-cover-flap {
+      animation: cover-close 0.95s cubic-bezier(0.42, 0, 0.58, 1) both;
+    }
+
+    .cover-front-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px 20px 20px 14px;
+      backface-visibility: hidden;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(120, 82, 54, 0.32), transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(20, 10, 5, 0.55), transparent 60%),
+        linear-gradient(155deg, #533624 0%, #382215 48%, #25150c 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 224, 178, 0.14),
+        inset 14px 0 22px rgba(15, 8, 4, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      overflow: hidden;
+    }
+
+    /* Effet de grain cuir subtil */
+    .cover-front-face::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.18;
+      background-image: radial-gradient(#000 0.75px, transparent 0.75px);
+      background-size: 6px 6px;
+      pointer-events: none;
+    }
+
+    /* Rainure verticale de reliure à gauche */
+    .spine-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 26px;
+      width: 3px;
+      background: linear-gradient(
+        to right,
+        rgba(15, 8, 4, 0.7),
+        rgba(130, 92, 62, 0.25),
+        rgba(15, 8, 4, 0.5)
+      );
+    }
+
+    /* Attaches métalliques dorées sur la reliure */
+    .brass-stud {
+      position: absolute;
+      left: -3px;
+      width: 9px;
+      height: 18px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #f3d794 0%, #9b7434 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+    .brass-stud.top { top: 68px; }
+    .brass-stud.bottom { bottom: 68px; }
+
+    /* Titre doré estampé à chaud sur la couverture */
+    .cover-embossed-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold-text);
+      text-align: center;
+      text-shadow: 0 2px 3px rgba(15, 8, 3, 0.85), 0 -1px 0 rgba(255, 240, 195, 0.25);
+      transform: translateX(8px);
+      margin-bottom: 6px;
+    }
+
+    .cover-embossed-subtitle {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--gold-muted);
+      text-align: center;
+      transform: translateX(8px);
+      opacity: 0.9;
+    }
+
+    /* Section d'action sous le carnet (visible quand fermé) */
+    .bottom-cta-zone {
+      margin-top: 26px;
+      text-align: center;
+      max-width: 520px;
+      transition: opacity 0.45s ease, transform 0.45s ease, max-height 0.45s ease;
+    }
+
+    body.carnet-ouvert .bottom-cta-zone {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      max-height: 72px;
+      margin-top: 16px;
+      overflow: visible;
+    }
+
+    body.carnet-ouvert .cta-caption {
+      display: none;
+    }
+
+    .btn-primary-dark {
+      background: linear-gradient(135deg, #4b3423 0%, #2f1e12 100%);
+      color: #f8f1e4;
+      border: none;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(47, 30, 18, 0.26);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      margin-bottom: 10px;
+      max-width: 100%;
+      white-space: normal;
+    }
+
+    .btn-primary-dark:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(47, 30, 18, 0.34);
+    }
+
+    .cta-caption {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #5b4a3a;
+    }
+
+    /* COLONNE DE DROITE : CARTES D'INFORMATION */
+    .right-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .info-card {
+      background: var(--card-glass);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px rgba(74, 53, 37, 0.06);
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-header-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(184, 156, 114, 0.2);
+      color: #8c6638;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .icon-glyph {
+      display: block;
+      line-height: 1;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #241911;
+    }
+
+    .tenant-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .tenant-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .tenant-row:hover {
+      background: rgba(184, 156, 114, 0.16);
+    }
+
+    .tenant-row.selected-tenant {
+      background: rgba(184, 156, 114, 0.24);
+      box-shadow: inset 0 0 0 1px rgba(140, 102, 56, 0.3);
+    }
+
+    .tenant-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c6ab82 0%, #a5875c 100%);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tenant-meta {
+      min-width: 0;
+    }
+
+    .tenant-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #241911;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tenant-sub {
+      font-size: 0.69rem;
+      color: #6b5948;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Boutons d'action sur la 3e carte en mode ouvert */
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-fiche {
+      background: #cbb082;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.67rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-fiche:hover {
+      background: #b59765;
+    }
+
+    .btn-cloturer {
+      background: #473222;
+      color: #f7efe1;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.67rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-cloturer:hover {
+      background: #2f1f14;
+    }
+
+    /* Carte Dépôt de garantie Total (mode fermé) */
+    .deposit-total-box {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    .deposit-amount {
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: #241911;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .deposit-breakdown {
+      font-size: 0.64rem;
+      color: #6f5d4c;
+      font-weight: 500;
+    }
+
+    /* Modal d'ajout d'un locataire */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 18, 10, 0.45);
+      backdrop-filter: blur(5px);
+      display: none;
+      opacity: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+      z-index: 50;
+      transition: opacity 240ms ease-out, display 240ms allow-discrete;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-backdrop.active .modal-card {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .modal-backdrop.active {
+        opacity: 0;
+      }
+
+      .modal-backdrop.active .modal-card {
+        opacity: 0;
+      }
+    }
+
+    .modal-card {
+      background: #f8f2e6;
+      border: 1px solid #cbb082;
+      border-radius: 20px;
+      opacity: 0;
+      padding: 24px;
+      width: 92%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 48px rgba(28, 18, 10, 0.3);
+      transition: opacity 280ms ease-out;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: #2c1b12;
+    }
+
+    .modal-close-btn {
+      border: 0;
+      background: transparent;
+      color: #6e5942;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .tenant-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #5c4836;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbb082;
+      background: #fffdf9;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .deposit-input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 110px;
+      gap: 8px;
+    }
+
+    .contract-notice {
+      padding: 10px 12px;
+      border: 1px solid rgba(184, 156, 114, 0.4);
+      border-radius: 10px;
+      background: rgba(214, 196, 165, 0.2);
+      color: #5c4836;
+      font-size: 0.8rem;
+    }
+
+    .tenant-form-error {
+      margin-top: 10px;
+      color: #a33124;
+      font-size: 0.8rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .tenant-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tenant-form-grid .form-group.full {
+        grid-column: auto;
+      }
+
+      .modal-card {
+        padding: 18px;
+      }
+    }
+
+    @keyframes locataire-enter-up {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 20px, 0);
+        filter: blur(3px);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes locataire-enter-left {
+      from {
+        opacity: 0;
+        transform: translate3d(-24px, 0, 0);
+        filter: blur(3px);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes locataire-enter-right {
+      from {
+        opacity: 0;
+        transform: translate3d(24px, 0, 0);
+        filter: blur(3px);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes locataire-book-enter {
+      from {
+        opacity: 0;
+        translate: 0 30px;
+        filter: blur(3px);
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+        filter: blur(0);
+      }
+    }
+
+    .topbar {
+      animation: locataire-enter-up 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 0.06s both;
+    }
+
+    .workspace-grid > .barre-laterale {
+      translate: none;
+      animation: locataire-enter-left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.16s both;
+    }
+
+    .center-stage > .entete-titre {
+      translate: none;
+      animation: locataire-enter-left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.22s both;
+    }
+
+    .notebook-wrapper {
+      animation: locataire-book-enter 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.38s both;
+    }
+
+    .right-sidebar > .info-card {
+      animation: locataire-enter-right 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .right-sidebar > .info-card:nth-child(1) { animation-delay: 0.22s; }
+    .right-sidebar > .info-card:nth-child(2) { animation-delay: 0.36s; }
+    .right-sidebar > .info-card:nth-child(3) { animation-delay: 0.5s; }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .left-dock {
+        flex-direction: row;
+        width: fit-content;
+      }
+      .dock-divider {
+        width: 1px;
+        height: 24px;
+      }
+      .right-sidebar {
+        width: 100%;
+        max-width: 520px;
+      }
+      .notebook-wrapper {
+        --notebook-open-width: min(94vw, 650px);
+        max-width: 650px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .notebook-wrapper,
+      .notebook-wrapper .book-pages-edge,
+      .notebook-wrapper .open-spread,
+      .notebook-wrapper .front-cover-flap,
+      .notebook-wrapper .leather-case,
+      .topbar,
+      .workspace-grid > .barre-laterale,
+      .center-stage > .entete-titre,
+      .right-sidebar > .info-card {
+        animation-duration: 0.01ms;
+        animation-delay: 0ms;
+      }
+
+      .modal-backdrop,
+      .modal-card {
+        transition-duration: 0.01ms;
+      }
+    }

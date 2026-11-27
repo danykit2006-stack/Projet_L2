@@ -1,0 +1,1005 @@
+ * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: #eedcc8;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  color: #3d3126;
+  overflow-x: hidden;
+}
+
+/* =========================================================
+   FOND ANIMÉ (CONSERVÉ À L'IDENTIQUE)
+   ========================================================= */
+.scene-fond {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cercle-flottant {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.14);
+}
+
+.cercle-flottant--gauche-grand {
+  width: 310px;
+  height: 310px;
+  top: 12%;
+  left: 48px;
+  border-top-color: rgba(255, 255, 255, 0.72);
+  border-right-color: rgba(255, 255, 255, 0.14);
+  animation: flottementCercleUn 18s ease-in-out infinite;
+}
+
+.cercle-flottant--gauche-voile {
+  width: 245px;
+  height: 275px;
+  top: 22%;
+  left: 20px;
+  border-radius: 47% 53% 51% 49% / 45% 52% 48% 55%;
+  border-left-color: rgba(255, 255, 255, 0.62);
+  border-bottom-color: rgba(255, 255, 255, 0.24);
+  animation: flottementCercleDeux 21s ease-in-out infinite;
+}
+
+.cercle-flottant--droite-haut {
+  width: 290px;
+  height: 290px;
+  top: 7%;
+  right: 145px;
+  border-bottom-color: rgba(255, 255, 255, 0.62);
+  border-left-color: rgba(255, 255, 255, 0.12);
+  animation: flottementCercleTrois 20s ease-in-out infinite;
+}
+
+.cercle-flottant--droite-milieu {
+  width: 255px;
+  height: 280px;
+  top: 23%;
+  right: 26px;
+  border-radius: 53% 47% 46% 54% / 55% 44% 56% 45%;
+  border-right-color: rgba(255, 255, 255, 0.7);
+  border-top-color: rgba(255, 255, 255, 0.26);
+  animation: flottementCercleUn 23s ease-in-out 2s infinite;
+}
+
+.cercle-flottant--droite-bas {
+  width: 300px;
+  height: 300px;
+  bottom: -36px;
+  right: 48px;
+  border-top-color: rgba(255, 255, 255, 0.58);
+  border-left-color: rgba(255, 255, 255, 0.18);
+  animation: flottementCercleDeux 24s ease-in-out 1s infinite;
+}
+
+.cercle-flottant--droite-interieur {
+  width: 215px;
+  height: 215px;
+  bottom: 14px;
+  right: 94px;
+  border-right-color: rgba(255, 255, 255, 0.55);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  animation: flottementCercleTrois 19s ease-in-out 3s infinite;
+}
+
+.grille-points {
+  position: absolute;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.85) 1.5px, transparent 1.5px);
+  background-size: 9px 9px;
+}
+
+.grille-points--haut-gauche {
+  width: 74px;
+  height: 74px;
+  top: 28px;
+  left: 24px;
+  animation: apparitionPointsPremium 7s ease-in-out 1s infinite both;
+}
+
+.grille-points--milieu-droite {
+  width: 82px;
+  height: 64px;
+  top: 34%;
+  right: 18px;
+  animation: apparitionPoints 8.5s ease-in-out 2s infinite;
+}
+
+.grille-points--bas-droite {
+  width: 56px;
+  height: 46px;
+  bottom: 68px;
+  right: 26px;
+  animation: apparitionPoints 6.5s ease-in-out 3.5s infinite;
+}
+
+.point-lumineux {
+  position: absolute;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+.point-lumineux--un {
+  width: 7px;
+  height: 7px;
+  top: 30%;
+  left: 105px;
+  animation: scintillementPoint 4.5s ease-in-out infinite;
+}
+
+.point-lumineux--deux {
+  width: 4px;
+  height: 4px;
+  top: 46%;
+  left: 60px;
+  animation: scintillementPoint 3.8s ease-in-out 1.2s infinite;
+}
+
+.point-lumineux--trois {
+  width: 5px;
+  height: 5px;
+  top: 53%;
+  left: 96px;
+  animation: apparitionPoints 5.5s ease-in-out 0.8s infinite;
+}
+
+.point-lumineux--quatre {
+  width: 4px;
+  height: 4px;
+  top: 34%;
+  left: 16px;
+  animation: scintillementPoint 4.2s ease-in-out 2.4s infinite;
+}
+
+.point-lumineux--cinq {
+  width: 4px;
+  height: 4px;
+  bottom: 33%;
+  left: 44px;
+  animation: apparitionPoints 6s ease-in-out 1.8s infinite;
+}
+
+.particule-premium {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 0 15px rgba(255, 255, 255, 0.32);
+  opacity: 0.25;
+  pointer-events: none;
+  animation: particule-flottante 9s ease-in-out infinite;
+}
+
+.particule-premium--un {
+  top: 72%;
+  left: 6%;
+  width: 5px;
+  height: 5px;
+  animation-duration: 8.5s;
+  animation-delay: 0.4s;
+}
+
+.particule-premium--deux {
+  bottom: 5%;
+  left: 28%;
+  animation-duration: 10s;
+  animation-delay: 2.2s;
+}
+
+.particule-premium--trois {
+  top: 48%;
+  right: 2%;
+  width: 5px;
+  height: 5px;
+  animation-duration: 9.5s;
+  animation-delay: 1.3s;
+}
+
+.particule-premium--quatre {
+  right: 12%;
+  bottom: 4%;
+  animation-duration: 11s;
+  animation-delay: 3.8s;
+}
+
+.particule-premium--cinq {
+  bottom: 7%;
+  left: 64%;
+  width: 6px;
+  height: 6px;
+  animation-duration: 8s;
+  animation-delay: 2.9s;
+}
+
+.particule-premium--six {
+  top: 11%;
+  left: 48%;
+  animation-duration: 12s;
+  animation-delay: 5s;
+}
+
+@keyframes particule-flottante {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translate3d(0, 0, 0) scale(0.85);
+  }
+  20% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(10px, -18px, 0) scale(1.05);
+  }
+  80% {
+    opacity: 0.38;
+    transform: translate3d(-3px, -8px, 0) scale(0.92);
+  }
+}
+
+.lueur-diffuse {
+  position: absolute;
+  border-radius: 50%;
+  background-color: rgba(255, 252, 247, 0.45);
+  filter: blur(42px);
+}
+
+.lueur-diffuse--gauche {
+  width: 240px;
+  height: 240px;
+  top: 26%;
+  left: 10px;
+  animation: respirationLueur 9s ease-in-out infinite;
+}
+
+.lueur-diffuse--droite-haut {
+  width: 220px;
+  height: 220px;
+  top: 22%;
+  right: 45px;
+  animation: respirationLueur 11s ease-in-out 2.5s infinite;
+}
+
+.lueur-diffuse--droite-bas {
+  width: 250px;
+  height: 250px;
+  bottom: 20px;
+  right: 65px;
+  animation: respirationLueur 10s ease-in-out 4.5s infinite;
+}
+
+@keyframes flottementCercleUn {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(8px, -10px) scale(1.025);
+  }
+}
+
+@keyframes flottementCercleDeux {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(-9px, 8px) scale(0.98);
+  }
+}
+
+@keyframes flottementCercleTrois {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(6px, 9px) scale(1.02);
+  }
+}
+
+@keyframes apparitionPoints {
+  0%, 100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+@keyframes apparitionPointsPremium {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+@keyframes scintillementPoint {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.9);
+  }
+  40% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+  70% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes respirationLueur {
+  0%, 100% {
+    opacity: 0.22;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.06);
+  }
+}
+
+/* =========================================================
+   INTERFACE TABLEAU DE BORD RÉSIDENCE
+   ========================================================= */
+.cadre-application {
+  position: relative;
+  z-index: 1;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+}
+
+/* Barre supérieure */
+.barre-superieure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.icone-accueil {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: rgba(255, 250, 243, 0.72);
+  border: 1px solid rgba(110, 88, 66, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #5a4633;
+  font-size: 1.15rem;
+}
+
+.onglets-filtres {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: rgba(255, 250, 243, 0.55);
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.bouton-onglet {
+  border: none;
+  background: transparent;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4d3e30;
+  cursor: pointer;
+}
+
+.bouton-onglet--actif {
+  background-color: #5c432c;
+  color: #fffaf2;
+}
+
+.profil-periode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.avatar-profil {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #e6d1b8;
+  border: 1px solid #c9b093;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #6f563d;
+  font-size: 0.95rem;
+}
+
+.selecteur-periode {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #4a3a2b;
+}
+
+/* Corps avec barre latérale gauche */
+.corps-application {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.barre-laterale {
+  width: 44px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 6px;
+  margin-top: 108px;
+  border-radius: 16px;
+  background-color: rgba(255, 251, 245, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.bouton-lateral {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  text-decoration: none;
+  color: #594634;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.bouton-lateral--actif {
+  background-color: #5c432c;
+  color: #fffaf2;
+}
+
+/* Grille principale */
+.grille-tableau {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.55fr 0.95fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.zone-centrale {
+  display: flex;
+  flex-direction: column;
+}
+
+.entete-titre {
+  margin-bottom: 12px;
+}
+
+.titre-tableau {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-style: italic;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: #2f241a;
+}
+
+.sous-titre-tableau {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #6d5c4b;
+  margin-top: 4px;
+}
+
+/* =========================================================
+   STYLE DE L'IMAGE DE LA MAISON
+   Modifie ici la hauteur, l'arrondi ou l'ajustement de l'image
+   ========================================================= */
+.cadre-visuel-maison {
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.image-maison {
+  display: flex;
+  z-index: 0;
+  position: relative;
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 20px;
+}
+
+/* Cartes génériques */
+.carte-interface {
+  background-color: rgba(255, 251, 245, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 8px 24px rgba(92, 67, 44, 0.05);
+  transition: transform 0.5s, box-shadow 0.5s, border-color 0.5s;
+}
+
+.entete-carte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.titre-carte {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #2e2319;
+}
+
+.pastille-icone {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background-color: #6b4e35;
+  color: #fffaf2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.chevron-carte {
+  color: #7c6752;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+/* Rangée inférieure : Résidence & occupation + Loyer Attendu */
+.rangee-statistiques {
+  display: grid;
+  grid-template-columns: 0.92fr 1.28fr;
+  gap: 16px;
+}
+
+.bloc-anneau-chiffre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+.anneau-jauge {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.anneau-progression {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.anneau-progression-fond,
+.anneau-progression-valeur {
+  fill: none;
+  stroke-width: 10;
+}
+
+.anneau-progression-fond {
+  stroke: #e6d6c3;
+}
+
+.anneau-progression-valeur {
+  stroke: #9d7348;
+  stroke-dasharray: 276.46;
+  stroke-dashoffset: 276.46;
+  stroke-linecap: round;
+  animation: remplissageAnneau 1.8s ease-out forwards;
+}
+
+@keyframes remplissageAnneau {
+  to {
+    stroke-dashoffset: 92.15;
+  }
+}
+
+.chiffre-occupation {
+  position: relative;
+  z-index: 1;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #2f241a;
+}
+
+.libelle-residence {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #3d3126;
+}
+
+.pied-carte-mini {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #4d3e30;
+}
+
+/* Carte Loyer Attendu */
+.titre-loyer-centre {
+  width: 100%;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2e2319;
+}
+
+.icone-calendrier {
+  color: #6b4e35;
+  font-size: 1rem;
+}
+
+.montant-attendu {
+  text-align: center;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #261c14;
+  margin-bottom: 12px;
+}
+
+.sous-cartes-montants {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.encaisse-bloc {
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.encaisse-bloc--paye {
+  background-color: #f4e6d0;
+}
+
+.encaisse-bloc--impaye {
+  background-color: #efe0c8;
+}
+
+.titre-encaisse {
+  display: block;
+  font-size: 0.78rem;
+  color: #5c4b3b;
+  margin-bottom: 4px;
+}
+
+.valeur-encaisse {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #2b2017;
+}
+
+.pied-statuts-loyer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #4c3d2f;
+}
+
+.statut-item--droite {
+  text-align: right;
+}
+
+/* Colonne droite */
+.colonne-droite {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100%;
+}
+
+.tableau-loyers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+.ligne-loyer {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 0.75fr 0.55fr;
+  gap: 6px;
+  align-items: center;
+  color: #3d3126;
+}
+
+.ligne-loyer--entete {
+  font-weight: 700;
+  color: #4d3e30;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(92, 67, 44, 0.14);
+}
+
+.nom-locataire {
+  font-weight: 700;
+}
+
+/* Carte + Ajouter */
+.actions-ajout {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bouton-ajout {
+  background-color: rgba(248, 240, 228, 0.85);
+  border: 1px solid rgba(110, 88, 66, 0.18);
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #3d3126;
+  transition: transform 0.5s, background-color 0.5s, box-shadow 0.5s;
+}
+
+.symbole-ajout {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #5c432c;
+}
+
+.texte-ajout {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Carte Notification */
+.icone-cloche {
+  font-size: 0.95rem;
+}
+
+.alerte-notification {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #f4e6d0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  flex: 1;
+  min-height: 54px;
+}
+
+.carte-notification {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.liste-notifications {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alerte-notification--succes {
+  background-color: #edf1df;
+}
+
+.alerte-notification--retard {
+  background-color: #f3dfd5;
+}
+
+.alerte-notification--rappel {
+  background-color: #f4e6d0;
+}
+
+.contenu-notification {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.detail-notification {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #705e4c;
+}
+
+.pastille-info {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #6b4e35;
+  color: #fffaf2;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.alerte-notification--succes .pastille-info {
+  background-color: #64734b;
+}
+
+.alerte-notification--retard .pastille-info {
+  background-color: #a5533c;
+}
+
+.texte-notification {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #36291e;
+}
+
+/* Apparition progressive et interactions */
+@keyframes apparitionPremium {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.barre-superieure,
+.barre-laterale,
+.entete-titre,
+.cadre-visuel-maison,
+.rangee-statistiques > .carte-interface,
+.colonne-droite > .carte-interface {
+  animation: apparitionPremium 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.barre-superieure { translate: 0 -14px; animation-delay: 0.05s; }
+.barre-laterale { translate: -20px 18px; animation-delay: 0.12s; }
+.entete-titre { translate: -16px 10px; animation-delay: 0.18s; }
+.cadre-visuel-maison { translate: 0 24px; animation-delay: 0.28s; }
+.rangee-statistiques > .carte-interface:first-child {
+  translate: -22px 12px;
+  animation-delay: 0.38s;
+}
+.rangee-statistiques > .carte-interface:last-child {
+  translate: 22px 16px;
+  animation-delay: 0.48s;
+}
+.colonne-droite > .carte-interface:first-child {
+  translate: 20px 8px;
+  animation-delay: 0.32s;
+}
+.colonne-droite > .carte-interface:nth-child(2) {
+  translate: -18px 14px;
+  animation-delay: 0.44s;
+}
+.colonne-droite > .carte-interface:nth-child(3) {
+  translate: 16px 20px;
+  animation-delay: 0.56s;
+}
+
+.bouton-onglet,
+.bouton-lateral,
+.icone-accueil {
+  transition: transform 0.5s, background-color 0.5s, color 0.5s, box-shadow 0.5s;
+}
+
+.carte-interface:hover {
+  transform: translateY(-5px);
+  border-color: rgba(157, 115, 72, 0.35);
+  box-shadow: 0 16px 34px rgba(92, 67, 44, 0.12);
+}
+
+.bouton-ajout:hover {
+  transform: translateY(-3px);
+  background-color: #f4e6d0;
+  box-shadow: 0 8px 18px rgba(92, 67, 44, 0.1);
+}
+
+.bouton-onglet:hover,
+.bouton-lateral:hover,
+.icone-accueil:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(92, 67, 44, 0.12);
+  background-color: #5c432c;
+  color: #fff;
+}
+
+.cadre-visuel-maison:hover .image-maison {
+  transform: scale(1.025);
+}
+
+.image-maison {
+  transition: transform 0.5s;
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .grille-tableau {
+    grid-template-columns: 1fr;
+  }
+
+  .barre-laterale {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .barre-superieure {
+    flex-wrap: wrap;
+  }
+
+  .onglets-filtres {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .rangee-statistiques {
+    grid-template-columns: 1fr;
+  }
+
+  .image-maison {
+    height: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .grille-points--haut-gauche {
+    animation: none;
+    opacity: 0.65;
+  }
+
+  .particule-premium {
+    animation: none;
+    opacity: 0.4;
+  }
+}

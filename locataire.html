@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carnet de Loyer • Gestion Locative</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/locataire.css" /> 
+  <style>
+    
+  </style>
+</head>
+<body>
+   <!-- Fond animé conservé -->
+  <div class="scene-fond" aria-hidden="true">
+    <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+
+    <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+    <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+    <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+    <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+    <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+    <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+
+    <div class="grille-points grille-points--haut-gauche"></div>
+    <div class="grille-points grille-points--milieu-droite"></div>
+    <div class="grille-points grille-points--bas-droite"></div>
+
+    <span class="point-lumineux point-lumineux--un"></span>
+    <span class="point-lumineux point-lumineux--deux"></span>
+    <span class="point-lumineux point-lumineux--trois"></span>
+    <span class="point-lumineux point-lumineux--quatre"></span>
+    <span class="point-lumineux point-lumineux--cinq"></span>
+    <span class="particule-premium particule-premium--un"></span>
+    <span class="particule-premium particule-premium--deux"></span>
+    <span class="particule-premium particule-premium--trois"></span>
+    <span class="particule-premium particule-premium--quatre"></span>
+    <span class="particule-premium particule-premium--cinq"></span>
+    <span class="particule-premium particule-premium--six"></span>
+  </div>
+  <div class="app-container">
+    <!-- Barre supérieure -->
+    <header class="topbar">
+      <button class="brand-home-btn" id="resetHomeBtn" title="Refermer le carnet">
+        <span class="icon-glyph" aria-hidden="true">⌂</span>
+      </button>
+        <nav class="onglets-filtres" aria-label="Filtres principaux">
+        <button type="button"class="bouton-onglet bouton-onglet--actif">Locataire</button>
+        <button type="button" class="bouton-onglet">Résidences</button>
+        <button type="button" class="bouton-onglet">Réparation</button>
+      </nav>
+
+      <div class="top-user-badge" title="Profil gestionnaire">
+        <span class="icon-glyph" aria-hidden="true">♙</span>
+      </div>
+    </header>
+
+    <!-- Espace de travail principal -->
+    <main class="workspace-grid">
+      <aside class="barre-laterale" aria-label="Navigation latérale">
+        <a href="bg.html" class="bouton-lateral" title="Tableau de bord">⌂</a>
+        <a href="#" class="bouton-lateral" title="Loyers et paiement">$</a>
+        <a href="#" class="bouton-lateral" title="Compteur électricité et eau">◔</a>
+        <a href="#" class="bouton-lateral" title="Archives">▤</a>
+      </aside>
+
+      <!-- Scène centrale avec le Carnet interactif -->
+      <section class="center-stage">
+        <div class="entete-titre">
+          <h1 class="titre-tableau">Gestion des locataires</h1>
+          <p class="sous-titre-tableau">Gérez et suivez vos locataires facilement</p>
+        </div>
+
+        <div class="notebook-wrapper" id="notebookWrapper" role="button" tabindex="0" aria-label="Ouvrir le carnet de loyer">
+          <!-- Tranche épaisse des pages -->
+          <div class="book-pages-edge"></div>
+
+          <!-- Dos en cuir -->
+          <div class="leather-case"></div>
+
+          <!-- Intérieur double page (visible à l'ouverture) -->
+          <div class="open-spread" id="openSpread">
+            <!-- PAGE DE GAUCHE -->
+            <div class="page-left">
+              <div>
+                <div class="page-header-ornament">
+                  <span class="ornament-flourish">~ ❦ ~</span>
+                  <div class="page-title-serif">CARNET DE LOYER</div>
+                </div>
+
+                <div class="tenant-sheet-list">
+                  <div class="sheet-field">
+                    <div class="sheet-label">Locataire actif :</div>
+                    <div class="sheet-value highlight-name" id="sheetName">MBALA Kabeya Jonathan</div>
+                  </div>
+                  <div class="sheet-field">
+                    <div class="sheet-label">Contact et urgence :</div>
+                    <div class="sheet-value" id="sheetContact">+243 812 345 678 — Urgence : Hélène Kabeya</div>
+                  </div>
+                  <div class="sheet-field">
+                    <div class="sheet-label">Résidence :</div>
+                    <div class="sheet-value" id="sheetResidence">Les Palmiers — Appt A1</div>
+                  </div>
+                  <div class="sheet-field">
+                    <div class="sheet-label">Loyer :</div>
+                    <div class="sheet-value" id="sheetRent">400 USD / Mensuelle — Bail 1 an — Éch. le 5</div>
+                  </div>
+                  <div class="sheet-field">
+                    <div class="sheet-label">Caution :</div>
+                    <div class="sheet-value" id="sheetCaution">600 USD</div>
+                  </div>
+                  <div class="sheet-field">
+                    <div class="sheet-label">Pièce d'identité :</div>
+                    <div class="sheet-value" id="sheetId">Carte électeur N° 30981245789</div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="close-book-btn" id="closeBookBtn">← Refermer le carnet</button>
+            </div>
+
+            <!-- PAGE DE DROITE (Tableau REGIDESO / SNEL) -->
+            <div class="page-right">
+              <div>
+                <div class="utility-header">REGIDESO &nbsp;.......&nbsp; SNEL</div>
+                <div class="year-line">
+                  <label for="notebookYear">Année :</label>
+                  <input id="notebookYear" type="number" min="2000" max="2100" />
+                </div>
+
+                <table class="utility-table">
+                  <thead>
+                    <tr>
+                      <th>DATE</th>
+                      <th>MOIS</th>
+                      <th>MONTANT (FC)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="utilityTableBody">
+                    <!-- Les 12 mois sont générés par locataire.js -->
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="utility-notes">
+                <div class="note-row">
+                  <span>Montant des travaux réalisés par le Locataire :</span>
+                  <div class="dotted-fill"></div>
+                </div>
+                <div class="note-row">
+                  <span>Arrière de cette année :</span>
+                  <div class="dotted-fill"></div>
+                </div>
+                <div class="note-row">
+                  <span>Déduction sur le loyer :</span>
+                  <div class="dotted-fill"></div>
+                  <span>/ MOIS</span>
+                </div>
+                <div class="note-row">
+                  <span>Date de début de versement :</span>
+                  <div class="dotted-fill"></div>
+                </div>
+                <div class="note-row-triple">
+                  <div class="note-row"><span>Avance :</span><div class="dotted-fill"></div></div>
+                  <div class="note-row"><span>Reste :</span><div class="dotted-fill"></div></div>
+                  <div class="note-row"><span>Solde :</span><div class="dotted-fill"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COUVERTURE AVANT QUI PIVOTE EN 3D -->
+          <div class="front-cover-flap">
+            <div class="cover-front-face">
+              <div class="spine-crease"></div>
+              <div class="brass-stud top"></div>
+              <div class="brass-stud bottom"></div>
+              <h1 class="cover-embossed-title">CARNET DE LOYER</h1>
+              <p class="cover-embossed-subtitle">Carnet de Loyer • Gestion Locative</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bouton d'action sous le carnet fermé -->
+        <div class="bottom-cta-zone">
+          <button type="button" class="btn-primary-dark" id="openAddTenantBtn">+ Ajouter un locataire</button>
+          <p class="cta-caption">
+            Créer un dossier locataire et générer automatiquement un numéro de contrat.
+          </p>
+        </div>
+      </section>
+
+      <!-- Colonne de droite : Cartes dynamiques selon l'état fermé ou ouvert -->
+      <aside class="right-sidebar" id="rightSidebar">
+        <!-- Le contenu est synchronisé entre l'état fermé (image 1) et ouvert (image 2) -->
+      </aside>
+    </main>
+  </div>
+
+  <!-- Fenêtre modale d'ajout d'un locataire -->
+  <div class="modal-backdrop" id="tenantModal" role="dialog" aria-modal="true" aria-labelledby="tenantModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="tenantModalTitle">Ajouter un locataire</h3>
+        <button type="button" class="modal-close-btn" id="closeTenantModalBtn" aria-label="Fermer">×</button>
+      </div>
+      <form id="addTenantForm">
+        <div class="tenant-form-grid">
+          <div class="form-group">
+            <label for="newTenantMatricule">Matricule *</label>
+            <input id="newTenantMatricule" name="matricule" type="text" required autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="newTenantPhone">Téléphone *</label>
+            <input id="newTenantPhone" name="phone" type="tel" required autocomplete="tel" />
+          </div>
+          <div class="form-group">
+            <label for="newTenantLastName">Nom *</label>
+            <input id="newTenantLastName" name="lastName" type="text" required autocomplete="family-name" />
+          </div>
+          <div class="form-group">
+            <label for="newTenantMiddleName">Postnom *</label>
+            <input id="newTenantMiddleName" name="middleName" type="text" required />
+          </div>
+          <div class="form-group">
+            <label for="newTenantFirstName">Prénom *</label>
+            <input id="newTenantFirstName" name="firstName" type="text" required autocomplete="given-name" />
+          </div>
+          <div class="form-group">
+            <label for="newTenantProfession">Profession *</label>
+            <input id="newTenantProfession" name="profession" type="text" required />
+          </div>
+          <div class="form-group full">
+            <label for="newTenantDeposit">Montant de la garantie versée *</label>
+            <div class="deposit-input-row">
+              <input id="newTenantDeposit" name="deposit" type="number" min="0" step="0.01" required />
+              <select id="newTenantCurrency" name="currency" aria-label="Devise de la garantie">
+                <option value="USD">USD</option>
+                <option value="CDF">CDF (FC)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="contract-notice">
+          Nouveau contrat à compléter : <strong id="newTenantContractNumber"></strong>
+        </div>
+        <p id="tenantFormError" class="tenant-form-error" role="alert"></p>
+        <div class="modal-footer">
+          <button type="button" class="tab-pill" id="cancelTenantModalBtn">Annuler</button>
+          <button type="submit" class="btn-primary-dark">Ajouter le locataire</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="./js/locataire.js"></script>
+</body>
+</html>
