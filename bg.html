@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tableau de bord — Résidence</title>
   <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
 </head>
 <body>
   <!-- Fond animé conservé -->
@@ -35,6 +36,27 @@
     <span class="particule-premium particule-premium--quatre"></span>
     <span class="particule-premium particule-premium--cinq"></span>
     <span class="particule-premium particule-premium--six"></span>
+    <span class="particule-premium particule-premium--sept"></span>
+    <span class="particule-premium particule-premium--huit"></span>
+    <span class="particule-premium particule-premium--neuf"></span>
+    <span class="particule-premium particule-premium--dix"></span>
+    <span class="particule-premium particule-premium--onze"></span>
+    <span class="particule-premium particule-premium--douze"></span>
+    <span class="particule-premium particule-premium--treize"></span>
+    <span class="particule-premium particule-premium--quatorze"></span>
+    <span class="particule-premium particule-premium--quinze"></span>
+    <span class="particule-premium particule-premium--seize"></span>
+    <span class="particule-premium particule-premium--dix-sept"></span>
+    <span class="particule-premium particule-premium--dix-huit"></span>
+    <span class="particule-premium particule-premium--dix-neuf"></span>
+    <span class="particule-premium particule-premium--vingt"></span>
+    <span class="particule-premium particule-premium--vingt-et-un"></span>
+    <span class="particule-premium particule-premium--vingt-deux"></span>
+    <span class="particule-premium particule-premium--vingt-trois"></span>
+    <span class="particule-premium particule-premium--vingt-quatre"></span>
+    <span class="particule-premium particule-premium--vingt-cinq"></span>
+    <span class="particule-premium particule-premium--vingt-six"></span>
+    <span class="particule-premium particule-premium--vingt-sept"></span>
   </div>
 
   <!-- Interface principale -->
@@ -45,8 +67,8 @@
 
       <nav class="onglets-filtres" aria-label="Filtres principaux">
         <button type="button" onclick="window.location.href='locataire.html'" class="bouton-onglet">Locataire</button>
-        <button type="button" class="bouton-onglet">Résidences</button>
-        <button type="button" class="bouton-onglet">Réparation</button>
+        <button type="button" onclick="window.location.href='residences.html'" class="bouton-onglet">Résidences</button>
+        <button type="button" onclick="window.location.href='prestataire.html'" class="bouton-onglet">Réparation</button>
       </nav>
 
       <div class="profil-periode">
@@ -201,7 +223,7 @@
           <article class="carte-interface carte-notification">
             <div class="entete-carte">
               <h2 class="titre-carte">
-                <span class="icone-cloche" aria-hidden="true">🔔</span>
+                <span class="icone-cloche" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
                 <span>Notification</span>
               </h2>
               <span class="chevron-carte">›</span>
@@ -209,28 +231,28 @@
 
             <div class="liste-notifications">
               <div class="alerte-notification alerte-notification--succes">
-                <span class="pastille-info" aria-hidden="true">✓</span>
+                <span class="pastille-info" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
                 <div class="contenu-notification">
                   <span class="texte-notification">MBALA a payé 400 $</span>
                   <span class="detail-notification">Loyer reçu · Aujourd'hui</span>
                 </div>
               </div>
               <div class="alerte-notification alerte-notification--rappel">
-                <span class="pastille-info" aria-hidden="true">!</span>
+                <span class="pastille-info" aria-hidden="true"><i class="fa-solid fa-circle-exclamation"></i></span>
                 <div class="contenu-notification">
                   <span class="texte-notification">MENZUI doit encore 45 $</span>
                   <span class="detail-notification">Solde restant · À régulariser</span>
                 </div>
               </div>
               <div class="alerte-notification alerte-notification--retard">
-                <span class="pastille-info" aria-hidden="true">!</span>
+                <span class="pastille-info" aria-hidden="true"><i class="fa-solid fa-circle-xmark"></i></span>
                 <div class="contenu-notification">
                   <span class="texte-notification">KAKU n'a pas encore payé</span>
                   <span class="detail-notification">Loyer en attente · 600 $</span>
                 </div>
               </div>
               <div class="alerte-notification alerte-notification--rappel">
-                <span class="pastille-info" aria-hidden="true">i</span>
+                <span class="pastille-info" aria-hidden="true"><i class="fa-solid fa-circle-info"></i></span>
                 <div class="contenu-notification">
                   <span class="texte-notification">Vérifiez les paiements du mois</span>
                   <span class="detail-notification">Rappel de gestion · Ce mois-ci</span>

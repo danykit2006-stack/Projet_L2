@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tableau de bord — Résidence</title>
+</head>
+<body>
+    <style>
+        * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: #eedcc8;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  color: #3d3126;
+  overflow-x: hidden;
+}
+
+/* =========================================================
+   FOND ANIMÉ (CONSERVÉ À L'IDENTIQUE)
+   ========================================================= */
+.scene-fond {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cercle-flottant {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+}
+
+.cercle-flottant--gauche-grand {
+  width: 310px;
+  height: 310px;
+  top: 12%;
+  left: 48px;
+  border-top-color: rgba(255, 255, 255, 0.72);
+  border-right-color: rgba(255, 255, 255, 0.14);
+}
+
+.cercle-flottant--gauche-voile {
+  width: 245px;
+  height: 275px;
+  top: 22%;
+  left: 20px;
+  border-radius: 47% 53% 51% 49% / 45% 52% 48% 55%;
+  border-left-color: rgba(255, 255, 255, 0.62);
+  border-bottom-color: rgba(255, 255, 255, 0.24);
+}
+
+.cercle-flottant--droite-haut {
+  width: 290px;
+  height: 290px;
+  top: 7%;
+  right: 145px;
+  border-bottom-color: rgba(255, 255, 255, 0.62);
+  border-left-color: rgba(255, 255, 255, 0.12);
+}
+
+.cercle-flottant--droite-milieu {
+  width: 255px;
+  height: 280px;
+  top: 23%;
+  right: 26px;
+  border-radius: 53% 47% 46% 54% / 55% 44% 56% 45%;
+  border-right-color: rgba(255, 255, 255, 0.7);
+  border-top-color: rgba(255, 255, 255, 0.26);
+}
+
+.cercle-flottant--droite-bas {
+  width: 300px;
+  height: 300px;
+  bottom: -36px;
+  right: 48px;
+  border-top-color: rgba(255, 255, 255, 0.58);
+  border-left-color: rgba(255, 255, 255, 0.18);
+}
+
+.cercle-flottant--droite-interieur {
+  width: 215px;
+  height: 215px;
+  bottom: 14px;
+  right: 94px;
+  border-right-color: rgba(255, 255, 255, 0.55);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+.grille-points {
+  position: absolute;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.85) 1.5px, transparent 1.5px);
+  background-size: 9px 9px;
+}
+
+.grille-points--haut-gauche {
+  width: 74px;
+  height: 74px;
+  top: 28px;
+  left: 24px;
+}
+
+.grille-points--milieu-droite {
+  width: 82px;
+  height: 64px;
+  top: 34%;
+  right: 18px;
+}
+
+.grille-points--bas-droite {
+  width: 56px;
+  height: 46px;
+  bottom: 68px;
+  right: 26px;
+}
+
+.point-lumineux {
+  position: absolute;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+.point-lumineux--un {
+  width: 7px;
+  height: 7px;
+  top: 30%;
+  left: 105px;
+}
+
+.point-lumineux--deux {
+  width: 4px;
+  height: 4px;
+  top: 46%;
+  left: 60px;
+}
+
+.point-lumineux--trois {
+  width: 5px;
+  height: 5px;
+  top: 53%;
+  left: 96px;
+}
+
+.point-lumineux--quatre {
+  width: 4px;
+  height: 4px;
+  top: 34%;
+  left: 16px;
+}
+
+.point-lumineux--cinq {
+  width: 4px;
+  height: 4px;
+  bottom: 33%;
+  left: 44px;
+}
+
+.lueur-diffuse {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 252, 247, 0.42) 0%, rgba(255, 252, 247, 0.18) 38%, transparent 72%);
+}
+
+.lueur-diffuse--gauche {
+  width: 240px;
+  height: 240px;
+  top: 26%;
+  left: 10px;
+}
+
+.lueur-diffuse--droite-haut {
+  width: 220px;
+  height: 220px;
+  top: 22%;
+  right: 45px;
+}
+
+.lueur-diffuse--droite-bas {
+  width: 250px;
+  height: 250px;
+  bottom: 20px;
+  right: 65px;
+}
+
+/* =========================================================
+   INTERFACE TABLEAU DE BORD RÉSIDENCE
+   ========================================================= */
+.cadre-application {
+  position: relative;
+  z-index: 1;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+}
+
+/* Barre supérieure */
+.barre-superieure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.icone-accueil {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: rgba(255, 250, 243, 0.72);
+  border: 1px solid rgba(110, 88, 66, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #5a4633;
+  font-size: 1.15rem;
+}
+
+.onglets-filtres {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: rgba(255, 250, 243, 0.55);
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.bouton-onglet {
+  border: none;
+  background: transparent;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4d3e30;
+  cursor: pointer;
+}
+
+.bouton-onglet--actif {
+  background-color: #5c432c;
+  color: #fffaf2;
+}
+
+.profil-periode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.avatar-profil {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #e6d1b8;
+  border: 1px solid #c9b093;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #6f563d;
+  font-size: 0.95rem;
+}
+
+.selecteur-periode {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #4a3a2b;
+}
+
+/* Corps avec barre latérale gauche */
+.corps-application {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.barre-laterale {
+  width: 44px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 6px;
+  margin-top: 108px;
+  border-radius: 16px;
+  background-color: rgba(255, 251, 245, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.bouton-lateral {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  text-decoration: none;
+  color: #594634;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.bouton-lateral--actif {
+  background-color: #5c432c;
+  color: #fffaf2;
+}
+
+/* Grille principale */
+.grille-tableau {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.55fr 0.95fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.zone-centrale {
+  display: flex;
+  flex-direction: column;
+}
+
+.entete-titre {
+  margin-bottom: 12px;
+}
+
+.titre-tableau {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-style: italic;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: #2f241a;
+}
+
+.sous-titre-tableau {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #6d5c4b;
+  margin-top: 4px;
+}
+
+/* =========================================================
+   STYLE DE L'IMAGE DE LA MAISON
+   Modifie ici la hauteur, l'arrondi ou l'ajustement de l'image
+   ========================================================= */
+.cadre-visuel-maison {
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.image-maison {
+  display: flex;
+  z-index: 0;
+  position: relative;
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 20px;
+}
+
+/* Cartes génériques */
+.carte-interface {
+  background-color: rgba(255, 251, 245, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 8px 24px rgba(92, 67, 44, 0.05);
+  transition: transform 0.3s ease;
+}
+
+.entete-carte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.titre-carte {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #2e2319;
+}
+
+.pastille-icone {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background-color: #6b4e35;
+  color: #fffaf2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.chevron-carte {
+  color: #7c6752;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+/* Rangée inférieure : Résidence & occupation + Loyer Attendu */
+.rangee-statistiques {
+  display: grid;
+  grid-template-columns: 0.92fr 1.28fr;
+  gap: 16px;
+}
+
+.bloc-anneau-chiffre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+.anneau-jauge {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 9px solid #9d7348;
+  border-right-color: #e6d6c3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chiffre-occupation {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #2f241a;
+}
+
+.libelle-residence {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #3d3126;
+}
+
+.pied-carte-mini {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #4d3e30;
+}
+
+/* Carte Loyer Attendu */
+.titre-loyer-centre {
+  width: 100%;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2e2319;
+}
+
+.icone-calendrier {
+  color: #6b4e35;
+  font-size: 1rem;
+}
+
+.montant-attendu {
+  text-align: center;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #261c14;
+  margin-bottom: 12px;
+}
+
+.sous-cartes-montants {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.encaisse-bloc {
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.encaisse-bloc--paye {
+  background-color: #f4e6d0;
+}
+
+.encaisse-bloc--impaye {
+  background-color: #efe0c8;
+}
+
+.titre-encaisse {
+  display: block;
+  font-size: 0.78rem;
+  color: #5c4b3b;
+  margin-bottom: 4px;
+}
+
+.valeur-encaisse {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #2b2017;
+}
+
+.pied-statuts-loyer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #4c3d2f;
+}
+
+.statut-item--droite {
+  text-align: right;
+}
+
+/* Colonne droite */
+.colonne-droite {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tableau-loyers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+.ligne-loyer {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 0.75fr 0.55fr;
+  gap: 6px;
+  align-items: center;
+  color: #3d3126;
+}
+
+.ligne-loyer--entete {
+  font-weight: 700;
+  color: #4d3e30;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(92, 67, 44, 0.14);
+}
+
+.nom-locataire {
+  font-weight: 700;
+}
+
+/* Carte + Ajouter */
+.actions-ajout {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bouton-ajout {
+  background-color: rgba(248, 240, 228, 0.85);
+  border: 1px solid rgba(110, 88, 66, 0.18);
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #3d3126;
+  transition: transform 0.3s ease;
+}
+
+.symbole-ajout {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #5c432c;
+}
+
+.texte-ajout {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Carte Notification */
+.icone-cloche {
+  font-size: 0.95rem;
+}
+
+.alerte-notification {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #f4e6d0;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.pastille-info {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #6b4e35;
+  color: #fffaf2;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.texte-notification {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #36291e;
+}
+
+/* Apparition progressive et interactions */
+@keyframes apparitionPremium {
+  from {
+    opacity: 0;
+    translate: var(--entree-x, 0px) var(--entree-y, 18px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.barre-superieure,
+.barre-laterale,
+.entete-titre,
+.cadre-visuel-maison,
+.rangee-statistiques > .carte-interface,
+.colonne-droite > .carte-interface {
+  animation: apparitionPremium 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.barre-superieure { --entree-y: -14px; animation-delay: 0.05s; }
+.barre-laterale { --entree-x: -20px; animation-delay: 0.12s; }
+.entete-titre { --entree-x: -16px; --entree-y: 10px; animation-delay: 0.18s; }
+.cadre-visuel-maison { --entree-y: 24px; animation-delay: 0.28s; }
+.rangee-statistiques > .carte-interface:first-child {
+  --entree-x: -22px;
+  --entree-y: 12px;
+  animation-delay: 0.38s;
+}
+.rangee-statistiques > .carte-interface:last-child {
+  --entree-x: 22px;
+  --entree-y: 16px;
+  animation-delay: 0.48s;
+}
+.colonne-droite > .carte-interface:first-child {
+  --entree-x: 20px;
+  --entree-y: 8px;
+  animation-delay: 0.32s;
+}
+.colonne-droite > .carte-interface:nth-child(2) {
+  --entree-x: -18px;
+  --entree-y: 14px;
+  animation-delay: 0.44s;
+}
+.colonne-droite > .carte-interface:nth-child(3) {
+  --entree-x: 16px;
+  --entree-y: 20px;
+  animation-delay: 0.56s;
+}
+
+.bouton-onglet,
+.bouton-lateral,
+.icone-accueil {
+  transition: transform 0.3s ease;
+}
+
+.carte-interface:hover {
+  transform: translateY(-5px);
+}
+
+.bouton-ajout:hover {
+  transform: translateY(-3px);
+}
+
+.bouton-onglet:hover,
+.bouton-lateral:hover,
+.icone-accueil:hover {
+  transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .grille-tableau {
+    grid-template-columns: 1fr;
+  }
+
+  .barre-laterale {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .barre-superieure {
+    flex-wrap: wrap;
+  }
+
+  .onglets-filtres {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .rangee-statistiques {
+    grid-template-columns: 1fr;
+  }
+
+  .image-maison {
+    height: 220px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+        
+    </style>
+  <!-- Fond animé conservé -->
+  <div class="scene-fond" aria-hidden="true">
+    <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+
+    <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+    <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+    <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+    <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+    <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+    <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+
+    <div class="grille-points grille-points--haut-gauche"></div>
+    <div class="grille-points grille-points--milieu-droite"></div>
+    <div class="grille-points grille-points--bas-droite"></div>
+
+    <span class="point-lumineux point-lumineux--un"></span>
+    <span class="point-lumineux point-lumineux--deux"></span>
+    <span class="point-lumineux point-lumineux--trois"></span>
+    <span class="point-lumineux point-lumineux--quatre"></span>
+    <span class="point-lumineux point-lumineux--cinq"></span>
+  </div>
+
+  <!-- Interface principale -->
+  <div class="cadre-application">
+    <!-- Barre supérieure -->
+    <header class="barre-superieure">
+      <a href="#" class="icone-accueil" aria-label="Accueil">⌂</a>
+
+      <nav class="onglets-filtres" aria-label="Filtres principaux">
+        <button type="button" class="bouton-onglet">Locataire</button>
+        <button type="button" class="bouton-onglet">Complément</button>
+        <button type="button" class="bouton-onglet">Réparation</button>
+      </nav>
+
+      <div class="profil-periode">
+        <span class="avatar-profil" aria-hidden="true">◉</span>
+        <span class="selecteur-periode">Au mois ▾</span>
+      </div>
+    </header>
+
+    <div class="corps-application">
+      <!-- Barre latérale gauche -->
+      <aside class="barre-laterale" aria-label="Navigation latérale">
+        <a href="#" class="bouton-lateral bouton-lateral--actif" title="Tableau de bord">⌂</a>
+        <a href="#" class="bouton-lateral" title="Loyers">$</a>
+        <a href="#" class="bouton-lateral" title="Historique">◔</a>
+        <a href="#" class="bouton-lateral" title="Documents">▤</a>
+        <a href="#" class="bouton-lateral" title="Comptabilité">⊞</a>
+      </aside>
+
+      <!-- Zone centrale + colonne droite -->
+      <main class="grille-tableau">
+        <section class="zone-centrale">
+          <div class="entete-titre">
+            <h1 class="titre-tableau">Tableau de bord</h1>
+            <p class="sous-titre-tableau">Gérez votre résidence facilement</p>
+          </div>
+
+          <!-- =========================================================
+               EMPLACEMENT IMAGE DE LA MAISON
+               Place ici le chemin de ton image (ex: images/maison.jpg)
+               ========================================================= -->
+          <div class="cadre-visuel-maison">
+            <img
+              src="house.png"
+              alt="Résidence moderne avec garage et éclairage chaleureux"
+              class="image-maison"
+              decoding="async"
+            />
+          </div>
+
+          <!-- Cartes du bas -->
+          <div class="rangee-statistiques">
+            <article class="carte-interface carte-occupation">
+              <div class="entete-carte">
+                <h2 class="titre-carte">
+                  <span class="pastille-icone">⌂</span>
+                  <span>Résidence et occupation</span>
+                </h2>
+                <span class="chevron-carte">›</span>
+              </div>
+
+              <div class="bloc-anneau-chiffre">
+                <div class="anneau-jauge">
+                  <span class="chiffre-occupation">2</span>
+                </div>
+                <span class="libelle-residence">Résidence</span>
+              </div>
+
+              <div class="pied-carte-mini">
+                <span>⚥ Locataire</span>
+              </div>
+            </article>
+
+            <article class="carte-interface carte-loyer-attendu">
+              <div class="entete-carte">
+                <span class="titre-loyer-centre">Loyer Attendu</span>
+                <span class="icone-calendrier" aria-hidden="true">◫</span>
+              </div>
+
+              <div class="montant-attendu">$1350</div>
+
+              <div class="sous-cartes-montants">
+                <div class="encaisse-bloc encaisse-bloc--paye">
+                  <span class="titre-encaisse">Total Encaisse</span>
+                  <strong class="valeur-encaisse">$600</strong>
+                </div>
+                <div class="encaisse-bloc encaisse-bloc--impaye">
+                  <span class="titre-encaisse">Non Encaisse</span>
+                  <strong class="valeur-encaisse">$750</strong>
+                </div>
+              </div>
+
+              <div class="pied-statuts-loyer">
+                <span class="statut-item">← 1 Locataire<br />à payer</span>
+                <span class="statut-item statut-item--droite">2 Locataires<br />en Retard</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Colonne droite : État de loyer, Ajouter, Notification -->
+        <aside class="colonne-droite">
+          <article class="carte-interface carte-etat-loyer">
+            <div class="entete-carte">
+              <h2 class="titre-carte">
+                <span class="pastille-icone">▤</span>
+                <span>État de loyer</span>
+              </h2>
+            </div>
+
+            <div class="tableau-loyers">
+              <div class="ligne-loyer ligne-loyer--entete">
+                <span>Locataire</span>
+                <span>Résidence</span>
+                <span>Payé</span>
+                <span>Reste</span>
+              </div>
+              <div class="ligne-loyer">
+                <span class="nom-locataire">MBALA</span>
+                <span>Bureau</span>
+                <span>400$</span>
+                <span></span>
+              </div>
+              <div class="ligne-loyer">
+                <span class="nom-locataire">MENZUI</span>
+                <span>Chambre</span>
+                <span>200$</span>
+                <span>45</span>
+              </div>
+              <div class="ligne-loyer">
+                <span class="nom-locataire">KAKU</span>
+                <span>Boutique</span>
+                <span>0$</span>
+                <span>600</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="carte-interface carte-ajouter">
+            <div class="entete-carte">
+              <h2 class="titre-carte">+ Ajouter</h2>
+              <span class="chevron-carte">›</span>
+            </div>
+
+            <div class="actions-ajout">
+              <button type="button" class="bouton-ajout">
+                <span class="symbole-ajout">+</span>
+                <span class="texte-ajout">Locataire</span>
+              </button>
+              <button type="button" class="bouton-ajout">
+                <span class="symbole-ajout">◔</span>
+                <span class="texte-ajout">Client</span>
+              </button>
+              <button type="button" class="bouton-ajout">
+                <span class="symbole-ajout">⌂</span>
+                <span class="texte-ajout">Bien<br />Immobilier</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="carte-interface carte-notification">
+            <div class="entete-carte">
+              <h2 class="titre-carte">
+                <span class="icone-cloche" aria-hidden="true">🔔</span>
+                <span>Notification</span>
+              </h2>
+              <span class="chevron-carte">›</span>
+            </div>
+
+            <div class="alerte-notification">
+              <span class="pastille-info" aria-hidden="true">i</span>
+              <span class="texte-notification">MBALA a payé 400$</span>
+            </div>
+          </article>
+        </aside>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

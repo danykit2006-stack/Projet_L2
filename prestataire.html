@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestionnaire d'Interventions & Prestataires</title>
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Police Inter / Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/prestataire.css"> 
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+    <div class="scene-fond" aria-hidden="true">
+        <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+        <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+        <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+
+        <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+        <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+        <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+        <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+        <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+        <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+
+        <div class="grille-points grille-points--haut-gauche"></div>
+        <div class="grille-points grille-points--milieu-droite"></div>
+        <div class="grille-points grille-points--bas-droite"></div>
+
+        <span class="point-lumineux point-lumineux--un"></span>
+        <span class="point-lumineux point-lumineux--deux"></span>
+        <span class="point-lumineux point-lumineux--trois"></span>
+        <span class="point-lumineux point-lumineux--quatre"></span>
+        <span class="point-lumineux point-lumineux--cinq"></span>
+        <span class="particule-premium particule-premium--un"></span>
+        <span class="particule-premium particule-premium--deux"></span>
+        <span class="particule-premium particule-premium--trois"></span>
+        <span class="particule-premium particule-premium--quatre"></span>
+        <span class="particule-premium particule-premium--cinq"></span>
+        <span class="particule-premium particule-premium--six"></span>
+        <span class="particule-premium particule-premium--sept"></span>
+        <span class="particule-premium particule-premium--huit"></span>
+        <span class="particule-premium particule-premium--neuf"></span>
+        <span class="particule-premium particule-premium--dix"></span>
+        <span class="particule-premium particule-premium--onze"></span>
+        <span class="particule-premium particule-premium--douze"></span>
+        <span class="particule-premium particule-premium--treize"></span>
+        <span class="particule-premium particule-premium--quatorze"></span>
+        <span class="particule-premium particule-premium--quinze"></span>
+        <span class="particule-premium particule-premium--seize"></span>
+        <span class="particule-premium particule-premium--dix-sept"></span>
+        <span class="particule-premium particule-premium--dix-huit"></span>
+        <span class="particule-premium particule-premium--dix-neuf"></span>
+        <span class="particule-premium particule-premium--vingt"></span>
+        <span class="particule-premium particule-premium--vingt-et-un"></span>
+        <span class="particule-premium particule-premium--vingt-deux"></span>
+        <span class="particule-premium particule-premium--vingt-trois"></span>
+        <span class="particule-premium particule-premium--vingt-quatre"></span>
+        <span class="particule-premium particule-premium--vingt-cinq"></span>
+        <span class="particule-premium particule-premium--vingt-six"></span>
+        <span class="particule-premium particule-premium--vingt-sept"></span>
+    </div>
+
+    <div class="cadre-application">
+        <header class="barre-superieure">
+            <a href="#" class="icone-accueil" aria-label="Accueil">☀</a>
+
+            <nav class="onglets-filtres" aria-label="Filtres principaux">
+                <button type="button" onclick="window.location.href='locataire.html'" class="bouton-onglet">Locataire</button>
+                <button type="button" onclick="window.location.href='residences.html'" class="bouton-onglet">Résidences</button>
+                <button type="button" onclick="window.location.href='prestataire.html'" class="bouton-onglet bouton-onglet--actif">Réparation</button>
+            </nav>
+
+            <div class="profil-periode">
+                <span class="avatar-profil" aria-hidden="true">◉</span>
+                <span class="selecteur-periode">Vous ▾</span>
+            </div>
+        </header>
+
+        <div class="corps-application">
+            <aside class="barre-laterale" aria-label="Navigation latérale">
+                <a href="bg.html" class="bouton-lateral" title="Tableau de bord">⌂</a>
+                <a href="#" class="bouton-lateral" title="Loyers et paiement">$</a>
+                <a href="#" class="bouton-lateral" title="Compteur électricité et eau">◔</a>
+                <a href="#" class="bouton-lateral" title="Archives">▤</a>
+            </aside>
+
+            <main class="grille-dashboard">
+            <!-- COLONNE 2 : ZONE CENTRALE (OUTILS + CARTES INFÉRIEURES) -->
+            <section class="zone-centrale">
+                <div class="entete-titre">
+                    <h1 class="titre-tableau">Gestion de prestataire</h1>
+                    <p class="sous-titre-tableau">Suivez les prestataires et les dépenses de votre résidence</p>
+                </div>
+
+                <!-- ===================================================================== -->
+                <!-- 👇 EMPLACEMENT DES OUTILS : INSÈRE TON IMAGE PNG DÉTOURÉE ICI 👇      -->
+                <!-- ===================================================================== -->
+                <div class="conteneur-visuel-outils" id="zone-outils">
+                    
+                    <!-- Décommente la balise <img> ci-dessous et mets le chemin de ton image -->
+                    <img src="images/Tools.png" alt="Outils de réparation" class="image-outils">
+                </div>
+                <!-- ===================================================================== -->
+                <!-- 👆 FIN DE L'EMPLACEMENT DES OUTILS 👆                                 -->
+                <!-- ===================================================================== -->
+
+                <!-- CARTES DU BAS (PRESTATAIRES + MONTANT TOTAL) -->
+                <div class="rangee-cartes-bas">
+                    
+                    <!-- Carte Prestataires Actifs -->
+                    <article class="carte carte-prestataires-actifs">
+                        <div class="entete-petite-carte">
+                            <div class="icone-badge-marron">
+                                <i class="fa-solid fa-user-group"></i>
+                            </div>
+                            <span class="titre-petite-carte">Prestataires</span>
+                            <span class="badge-equipe-active">Actifs</span>
+                        </div>
+
+                        <div class="resume-prestataires">
+                            <div class="compteur-prestataires" id="compteur-prestataires">3</div>
+                            <div>
+                                <p class="sous-texte-prestataires">3 prestataires actifs</p>
+                                <p class="description-prestataires">Une équipe dédiée à vos interventions</p>
+                            </div>
+                        </div>
+
+                        <div class="pied-carte-prestataires">
+                            <span class="label-equipe">Votre équipe</span>
+                            <div class="liste-initiales" aria-label="Membres de l'équipe">
+                                <span class="avatar-initiale marron-fonce">JM</span>
+                                <span class="avatar-initiale marron-moyen">PK</span>
+                                <span class="avatar-initiale beige-dore">DT</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Carte premium : Montant total des interventions -->
+                    <article class="carte carte-montant-total">
+                        <div class="carte-bancaire-entete">
+                            <div>
+                                <span class="libelle-carte">Carte de services</span>
+                                <p class="libelle-montant">Total des interventions</p>
+                            </div>
+                            <div class="logo-mastercard" role="img" aria-label="Mastercard">
+                                <span class="logo-mastercard__rouge"></span>
+                                <span class="logo-mastercard__ambre"></span>
+                            </div>
+                        </div>
+
+                        <div class="ligne-chiffre-principal">
+                            <div class="puce-carte" aria-hidden="true"></div>
+                            <i class="fa-solid fa-wifi icone-sans-contact" aria-hidden="true"></i>
+                        </div>
+
+                        <div class="solde-carte">
+                            <span class="libelle-solde">Montant total</span>
+                            <strong class="montant-geants" id="montant-total">205$</strong>
+                        </div>
+
+                        <div class="details-montant">
+                            <p>En cours <strong id="montant-en-cours">85$</strong></p>
+                            <p>Terminées <strong id="montant-termine">120$</strong></p>
+                        </div>
+                    </article>
+
+                </div>
+            </section>
+
+            <!-- COLONNE 3 : PANNEAUX DE DROITE -->
+            <aside class="colonne-droite">
+
+                <!-- 1. Carte Liste de prestataire -->
+                <article class="carte carte-liste-prestataires">
+                    <div class="entete-carte">
+                        <i class="fa-regular fa-rectangle-list icone-section"></i>
+                        <h2>Liste de prestataire</h2>
+                    </div>
+
+                    <div class="tableau-responsive">
+                        <table class="tableau-donnees">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Poste</th>
+                                    <th>Numéro</th>
+                                    <th>Montant</th>
+                                </tr>
+                            </thead>
+                            <tbody id="corps-liste-prestataires">
+                                <tr>
+                                    <td class="texte-gras">Jean-Pierre Mbuyi</td>
+                                    <td>Électricité</td>
+                                    <td>099 123 4567</td>
+                                    <td class="texte-gras">120$</td>
+                                </tr>
+                                <tr>
+                                    <td class="texte-gras">Patrick Kabeya</td>
+                                    <td>Plomberie</td>
+                                    <td>097 765 4321</td>
+                                    <td class="texte-gras">85$</td>
+                                </tr>
+                                <tr>
+                                    <td class="texte-gras">Daniel Tshibuabua</td>
+                                    <td>Peinture</td>
+                                    <td>099 888 7766</td>
+                                    <td class="texte-gras">150$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- 2. Carte + Ajouter -->
+                <article class="carte carte-ajouter">
+                    <div class="entete-carte-fleche" id="btn-ouvrir-ajout">
+                        <div class="titre-avec-icone">
+                            <i class="fa-solid fa-plus"></i>
+                            <h2>Ajouter</h2>
+                        </div>
+                        <i class="fa-solid fa-chevron-right fleche-droite"></i>
+                    </div>
+
+                    <div class="actions-rapides">
+                        <button class="bouton-action-rapide" data-type="prestataire">
+                            <div class="icone-action-carre">
+                                <i class="fa-solid fa-house-user"></i>
+                            </div>
+                            <span>Prestataire</span>
+                        </button>
+
+                        <button class="bouton-action-rapide" data-type="intervention">
+                            <div class="icone-action-carre">
+                                <i class="fa-solid fa-user-gear"></i>
+                            </div>
+                            <span>Intervention</span>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- 3. Carte Intervention -->
+                <article class="carte carte-interventions">
+                    <div class="entete-carte-fleche">
+                        <div class="titre-avec-icone">
+                            <i class="fa-regular fa-bell"></i>
+                            <h2>Intervention</h2>
+                        </div>
+                        <i class="fa-solid fa-chevron-right fleche-droite"></i>
+                    </div>
+
+                    <table class="tableau-interventions">
+                        <thead>
+                            <tr>
+                                <th>Résidence</th>
+                                <th>Date</th>
+                                <th>Coût</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corps-interventions">
+                            <tr>
+                                <td>Résidence A</td>
+                                <td>02 Déc</td>
+                                <td class="texte-gras">120$</td>
+                                <td><span class="badge-statut terminee">Terminée</span></td>
+                            </tr>
+                            <tr>
+                                <td>Résidence B</td>
+                                <td>03 Déc</td>
+                                <td class="texte-gras">85$</td>
+                                <td><span class="badge-statut en-cours">En cours</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </article>
+
+            </aside>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODALE SIMPLE POUR AJOUTER UNE INTERVENTION OU UN PRESTATAIRE -->
+    <div class="modale-overlay" id="modale-ajout">
+        <div class="modale-contenu">
+            <div class="modale-entete">
+                <h3 id="titre-modale">Ajouter un élément</h3>
+                <button class="fermer-modale" id="btn-fermer-modale">&times;</button>
+            </div>
+            <form id="formulaire-ajout">
+                <div class="groupe-champ">
+                    <label id="label-champ-1">Nom / Résidence</label>
+                    <input type="text" id="input-champ-1" required placeholder="Ex: Résidence C">
+                </div>
+                <div class="groupe-champ">
+                    <label id="label-champ-2">Poste / Date</label>
+                    <input type="text" id="input-champ-2" required placeholder="Ex: 04 Déc">
+                </div>
+                <div class="groupe-champ">
+                    <label id="label-champ-3">Numéro / Statut</label>
+                    <input type="text" id="input-champ-3" required placeholder="Ex: En cours">
+                </div>
+                <div class="groupe-champ">
+                    <label>Montant ($)</label>
+                    <input type="number" id="input-montant" required placeholder="Ex: 95">
+                </div>
+                <button type="submit" class="bouton-valider">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/prestataire.js"></script>
+</body>
+</html>

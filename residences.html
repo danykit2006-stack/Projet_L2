@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestion de résidence — ImmoGest Pro</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/residence.css" />
+  <style>
+  /* Styles de base, carrousel, formulaires et tableau de bord résidence */
+
+  </style>
+</head>
+<body class="fond-anime-actif landing-mode">
+  <!-- Décor d'arrière-plan -->
+  <div class="scene-fond" aria-hidden="true">
+    <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+
+    <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+    <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+    <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+    <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+    <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+    <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+
+    <div class="grille-points grille-points--haut-gauche"></div>
+    <div class="grille-points grille-points--milieu-droite"></div>
+    <div class="grille-points grille-points--bas-droite"></div>
+
+    <span class="point-lumineux point-lumineux--un"></span>
+    <span class="point-lumineux point-lumineux--deux"></span>
+    <span class="point-lumineux point-lumineux--trois"></span>
+    <span class="point-lumineux point-lumineux--quatre"></span>
+    <span class="point-lumineux point-lumineux--cinq"></span>
+    <span class="particule-premium particule-premium--un"></span>
+    <span class="particule-premium particule-premium--deux"></span>
+    <span class="particule-premium particule-premium--trois"></span>
+    <span class="particule-premium particule-premium--quatre"></span>
+    <span class="particule-premium particule-premium--cinq"></span>
+    <span class="particule-premium particule-premium--six"></span>
+    <span class="particule-premium particule-premium--sept"></span>
+    <span class="particule-premium particule-premium--huit"></span>
+    <span class="particule-premium particule-premium--neuf"></span>
+    <span class="particule-premium particule-premium--dix"></span>
+    <span class="particule-premium particule-premium--onze"></span>
+    <span class="particule-premium particule-premium--douze"></span>
+    <span class="particule-premium particule-premium--treize"></span>
+    <span class="particule-premium particule-premium--quatorze"></span>
+    <span class="particule-premium particule-premium--quinze"></span>
+    <span class="particule-premium particule-premium--seize"></span>
+    <span class="particule-premium particule-premium--dix-sept"></span>
+    <span class="particule-premium particule-premium--dix-huit"></span>
+    <span class="particule-premium particule-premium--dix-neuf"></span>
+    <span class="particule-premium particule-premium--vingt"></span>
+    <span class="particule-premium particule-premium--vingt-et-un"></span>
+    <span class="particule-premium particule-premium--vingt-deux"></span>
+    <span class="particule-premium particule-premium--vingt-trois"></span>
+    <span class="particule-premium particule-premium--vingt-quatre"></span>
+    <span class="particule-premium particule-premium--vingt-cinq"></span>
+    <span class="particule-premium particule-premium--vingt-six"></span>
+    <span class="particule-premium particule-premium--vingt-sept"></span>
+  </div>
+  <div class="top-progress" id="topProgress"></div>
+
+  <!-- Arrière-plan actif -->
+  <div class="hero-stage" aria-hidden="true">
+    <img class="bg-current" id="bgCurrent" alt="" />
+    <div class="hero-overlay"></div>
+  </div>
+
+  <!-- Calque volant qui part de la carte et s'étale en plein écran (60fps) -->
+  <div class="expanding-card" id="expandingCard" aria-hidden="true">
+    <img id="expandingImg" alt="" />
+  </div>
+
+  <!-- Interface principale -->
+  <div class="cadre-application">
+    <header class="barre-superieure">
+      <a href="index.html" class="icone-accueil" aria-label="Accueil">⌂</a>
+
+      <nav class="onglets-filtres" aria-label="Filtres principaux">
+        <button type="button" onclick="window.location.href='locataire.html'" class="bouton-onglet">Locataire</button>
+        <button type="button" onclick="window.location.href='residence.html'" class="bouton-onglet bouton-onglet--actif" aria-current="page">Résidences</button>
+        <button type="button" onclick="window.location.href='prestataire.html'" class="bouton-onglet">Réparation</button>
+      </nav>
+
+      <button type="button" class="bouton-ajouter-bien" id="ouvrirAjoutBien" aria-haspopup="dialog" aria-controls="ajoutBienModal">
+        <span aria-hidden="true">+</span>
+        Ajouter un bien
+      </button>
+    </header>
+
+  <div class="corps-application">
+    <aside class="barre-laterale" aria-label="Navigation latérale">
+      <a href="bg.html" class="bouton-lateral" title="Tableau de bord" aria-label="Tableau de bord">⌂</a>
+      <a href="#" class="bouton-lateral" title="Loyers et paiement" aria-label="Loyers et paiement">$</a>
+      <a href="#" class="bouton-lateral" title="Compteur électricité et eau" aria-label="Compteur électricité et eau">◔</a>
+      <a href="#" class="bouton-lateral" title="Archives" aria-label="Archives">▤</a>
+    </aside>
+
+    <main class="main-content">
+    <section class="info-panel" id="infoPanel">
+      <div class="region-line">
+        <span class="dash"></span>
+        <p id="regionText"></p>
+      </div>
+
+      <h1 id="titleText"></h1>
+
+      <p class="description" id="descText"></p>
+
+      <article class="residence-a-la-une" aria-label="Résidence à la une">
+        <video class="residence-a-la-une__video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+          <source src="video/diapo.mp4" type="video/mp4" />
+        </video>
+        <div class="residence-a-la-une__contenu">
+          <span class="residence-a-la-une__badge">★ Résidence à la une</span>
+          <h2 class="residence-a-la-une__titre">Résidence Les Palmiers</h2>
+          <p class="residence-a-la-une__lieu">⌖ Limete, Kinshasa</p>
+          <div class="residence-a-la-une__infos">
+            <span>▤ Appartements</span>
+            <span>▦ 6 logements</span>
+            <span id="residenceALaUneOccupation">⌂ 2 / 6 logements occupés</span>
+          </div>
+          <button type="button" class="residence-a-la-une__details" id="voirResidenceALaUne">
+            Voir les détails <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </article>
+
+      <div class="cta-group">
+        <button type="button"id="bookmarkBtn" title="Sauvegarder"></button>
+        <button type="button" class="discover-btn" id="discoverBtn">Détails</button>
+        <button type="button"id="searchBtn" aria-label="Rechercher" title="Rechercher"></button>
+      </div>
+    </section>
+
+    <section class="cards-panel">
+      <section class="resume-biens" aria-labelledby="resumeBiensTitre">
+        <div class="resume-biens__entete">
+          <div>
+            <p class="resume-biens__surtitre" id="resumeBiensSurtitre">VOTRE PARC IMMOBILIER</p>
+            <h2 class="resume-biens__titre" id="resumeBiensTitre">État des biens</h2>
+          </div>
+          <span class="resume-biens__total" id="resumeBiensTotal">5 biens</span>
+        </div>
+
+        <div class="resume-biens__corps" id="resumeBiensCorps">
+        <div class="resume-biens__liste">
+          <article class="resume-biens__stat" data-bien-stat="occupe">
+            <div class="resume-biens__anneau" role="img" aria-label="3 biens occupés sur 5">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle class="resume-biens__piste" cx="24" cy="24" r="18" pathLength="100"></circle>
+                <circle class="resume-biens__progression resume-biens__progression--occupe" cx="24" cy="24" r="18" pathLength="100"></circle>
+              </svg>
+              <span class="resume-biens__chiffre">3</span>
+            </div>
+            <div>
+              <span class="resume-biens__libelle">Biens occupés</span>
+              <span class="resume-biens__detail">60 % du parc</span>
+            </div>
+          </article>
+
+          <article class="resume-biens__stat" data-bien-stat="disponible">
+            <div class="resume-biens__anneau" role="img" aria-label="2 biens disponibles sur 5">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle class="resume-biens__piste" cx="24" cy="24" r="18" pathLength="100"></circle>
+                <circle class="resume-biens__progression resume-biens__progression--disponible" cx="24" cy="24" r="18" pathLength="100"></circle>
+              </svg>
+              <span class="resume-biens__chiffre">2</span>
+            </div>
+            <div>
+              <span class="resume-biens__libelle">Biens disponibles</span>
+              <span class="resume-biens__detail">40 % du parc</span>
+            </div>
+          </article>
+
+          <article class="resume-biens__stat" data-bien-stat="total">
+            <div class="resume-biens__anneau" role="img" aria-label="5 biens au total">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle class="resume-biens__piste" cx="24" cy="24" r="18" pathLength="100"></circle>
+                <circle class="resume-biens__progression resume-biens__progression--total" cx="24" cy="24" r="18" pathLength="100"></circle>
+              </svg>
+              <span class="resume-biens__chiffre">5</span>
+            </div>
+            <div>
+              <span class="resume-biens__libelle">Total biens</span>
+              <span class="resume-biens__detail">Parc immobilier</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="resume-biens__infos" id="infosBienSelectionne" hidden>
+          <div class="resume-biens__info">
+            <strong>Statut</strong>
+            <span id="resumeBienStatut">—</span>
+          </div>
+          <div class="resume-biens__info">
+            <strong>Loyer mensuel</strong>
+            <span id="resumeBienLoyer">—</span>
+          </div>
+          <div class="resume-biens__info">
+            <strong>Locataire</strong>
+            <span id="resumeBienLocataires">—</span>
+          </div>
+        </div>
+
+        <div class="resume-biens__fiche" id="ficheBienSelectionne" aria-live="polite" hidden>
+          <div class="resume-biens__ligne">
+            <strong>Membres de la famille</strong>
+            <span id="ficheBienMembres">—</span>
+          </div>
+          <div class="resume-biens__signalements">
+            <strong class="resume-biens__signalements-titre">Signalements</strong>
+            <ul id="ficheBienSignalements"></ul>
+          </div>
+          <button type="button" class="resume-biens__association" id="associerLocataireBtn">
+            Associer un locataire
+          </button>
+        </div>
+        </div>
+      </section>
+
+      <div class="cards-track" id="cardsTrack"></div>
+
+      <div class="controls-row">
+        <div class="arrows">
+          <button type="button" class="arrow-btn" id="prevBtn" aria-label="Précédent">←</button>
+          <button type="button" class="arrow-btn" id="nextBtn" aria-label="Suivant">→</button>
+        </div>
+
+        <div class="search-bar" id="searchBar" role="search">
+          <input type="search" id="searchInput" aria-label="Rechercher une résidence" placeholder="Nom, quartier ou commune..." />
+          <button type="button" id="searchGo">Rechercher</button>
+        </div>
+
+        <div class="slide-counter" id="slideCounter">01</div>
+      </div>
+    </section>
+    <section class="panneaux-inferieurs" aria-label="Activité et occupation">
+      <section class="panneau-inferieur" aria-labelledby="titreActivitesRecentes">
+        <div class="panneau-inferieur__entete">
+          <h2 class="panneau-inferieur__titre" id="titreActivitesRecentes">
+            <span class="panneau-inferieur__icone" aria-hidden="true">◴</span>
+            Activités récentes
+          </h2>
+          <a class="panneau-inferieur__lien" href="locataire.html">Voir tout <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="activites-recentes">
+          <article class="activite-recente">
+            <span class="activite-recente__icone" aria-hidden="true">▤</span>
+            <span class="activite-recente__texte">Contrat CTR-001 enregistré · Jonathan Mbala</span>
+            <span class="activite-recente__date">Résidences</span>
+          </article>
+          <article class="activite-recente">
+            <span class="activite-recente__icone" aria-hidden="true">⚒</span>
+            <span class="activite-recente__texte">Signalement · Remplacement serrure principale</span>
+            <span class="activite-recente__date">En cours</span>
+          </article>
+          <article class="activite-recente">
+            <span class="activite-recente__icone" aria-hidden="true">$</span>
+            <span class="activite-recente__texte">Loyer mensuel associé · 350 USD (Appt A2)</span>
+            <span class="activite-recente__date">Les Palmiers</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="panneau-inferieur" aria-labelledby="titreBiensOccupes">
+        <div class="panneau-inferieur__entete">
+          <h2 class="panneau-inferieur__titre" id="titreBiensOccupes">
+            <span class="panneau-inferieur__icone" aria-hidden="true">⌂</span>
+            Biens occupés
+          </h2>
+          <a class="panneau-inferieur__lien" href="locataire.html">Voir tous <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="occupants-recents">
+          <div class="occupants-recents__avatars" id="occupantsRecents" aria-label="Locataires actuellement associés"></div>
+          <div class="occupants-recents__compte" aria-live="polite">
+            <strong class="occupants-recents__nombre" id="nombreOccupantsRecents">0</strong>
+            <span class="occupants-recents__libelle">Locataires actuels</span>
+          </div>
+        </div>
+      </section>
+    </section>
+    </main>
+  </div>
+  </div>
+
+  <!-- Fenêtre qui affiche les détails du bien sélectionné -->
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeModal">✕</button>
+      <p class="modal-region" id="modalRegion"></p>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <p class="modal-tip" id="modalTip"></p>
+    </div>
+  </div>
+
+  <!-- Fenêtre et formulaire pour ajouter un bien -->
+  <div class="modal" id="ajoutBienModal" aria-hidden="true">
+    <section class="modal-box bien-modal" role="dialog" aria-modal="true" aria-labelledby="titreAjoutBien">
+      <button type="button" class="modal-close" id="fermerAjoutBien" aria-label="Fermer">✕</button>
+      <p class="bien-modal__surtitre">GESTION DU PATRIMOINE</p>
+      <h2 id="titreAjoutBien">Ajouter un bien</h2>
+      <p class="bien-modal__intro">Renseignez les informations principales. Le bien sera ajouté au carrousel et comptabilisé comme disponible.</p>
+
+      <form id="formAjoutBien">
+        <div class="bien-form__grille">
+          <label class="bien-form__champ">
+            Nom du bien
+            <input name="nom" type="text" maxlength="80" autocomplete="organization" required />
+          </label>
+
+          <label class="bien-form__champ">
+            Type de bien
+            <select name="type" required>
+              <option value="">Sélectionner un type</option>
+              <option>Appartement</option>
+              <option>Maison</option>
+              <option>Immeuble</option>
+              <option>Terrain</option>
+              <option>Local commercial</option>
+              <option>Autre</option>
+            </select>
+          </label>
+
+          <label class="bien-form__champ">
+            Commune
+            <input name="commune" type="text" maxlength="80" autocomplete="address-level2" required />
+          </label>
+
+          <label class="bien-form__champ">
+            Quartier
+            <input name="quartier" type="text" maxlength="80" required />
+          </label>
+
+          <label class="bien-form__champ">
+            Capacité (nombre de logements)
+            <input name="capacite" type="number" min="1" step="1" inputmode="numeric" required />
+          </label>
+
+          <label class="bien-form__champ bien-form__champ--large">
+            Adresse complète
+            <textarea name="adresse" maxlength="250" autocomplete="street-address" required></textarea>
+          </label>
+        </div>
+
+        <p class="bien-form__erreur" id="erreurAjoutBien" role="alert" aria-live="polite"></p>
+
+        <div class="bien-form__actions">
+          <button type="button" class="bien-form__annuler" id="annulerAjoutBien">Annuler</button>
+          <button type="submit" class="bien-form__enregistrer">Enregistrer le bien</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Fenêtre pour associer un locataire au bien sélectionné -->
+  <div class="modal" id="associationLocataireModal" aria-hidden="true">
+    <section class="modal-box bien-modal" role="dialog" aria-modal="true" aria-labelledby="titreAssociationLocataire">
+      <button type="button" class="modal-close" id="fermerAssociationLocataire" aria-label="Fermer">✕</button>
+      <p class="bien-modal__surtitre">GESTION DES LOCATAIRES</p>
+      <h2 id="titreAssociationLocataire">Associer un locataire</h2>
+      <p class="bien-modal__intro" id="associationLocataireIntro"></p>
+
+      <form id="formAssociationLocataire">
+        <label class="bien-form__champ">
+          Locataire
+          <select id="selectAssociationLocataire" required>
+            <option value="">Sélectionner un locataire</option>
+          </select>
+        </label>
+        <p class="bien-form__erreur" id="erreurAssociationLocataire" role="alert" aria-live="polite"></p>
+        <div class="bien-form__actions">
+          <a class="bien-form__annuler" href="locataire.html">Gérer les locataires</a>
+          <button type="button" class="bien-form__annuler" id="annulerAssociationLocataire">Annuler</button>
+          <button type="submit" class="bien-form__enregistrer" id="validerAssociationLocataire">Associer</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script src="js/residence.js"></script>
+</body>
+</html>

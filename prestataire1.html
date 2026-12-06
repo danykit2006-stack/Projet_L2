@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FORME - Annuaire de Prestataires</title>
+    <link rel="stylesheet" href="./css/prestataire.css">
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+    <style>
+            /* Reset de base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #3d3126;
+    background-color: #eedcc8;
+     background-image: linear-gradient(to right, rgba(238, 220, 200, 0.85) 0%, rgba(238, 220, 200, 0.2) 55%, rgba(0, 0, 0, 0.05) 100%), 
+                      url('../images/snel.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* CONTENEUR PRINCIPAL */
+.conteneur-principal {
+    min-height: 100vh;
+    width: 100%;
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 20px 24px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    position: relative;
+}
+
+.particules-feuilles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.barre-navigation,
+.corps-application,
+.texte-bas-page {
+    position: relative;
+    z-index: 2;
+}
+
+.feuille {
+    position: absolute;
+    top: -8%;
+    left: var(--start);
+    color: var(--color);
+    font-size: var(--size);
+    opacity: 0;
+    animation: leaf-fall var(--duration) linear var(--delay) infinite;
+}
+
+.feuille:nth-child(8n + 1) {
+    --start: 91%;
+    --color: #9d7348;
+    --size: 17px;
+    --opacity: 0.72;
+    --duration: 18s;
+    --delay: -4s;
+}
+
+.feuille:nth-child(8n + 2) {
+    --start: 104%;
+    --color: #78805a;
+    --size: 13px;
+    --opacity: 0.58;
+    --duration: 21s;
+    --delay: -12s;
+}
+
+.feuille:nth-child(8n + 3) {
+    --start: 78%;
+    --color: #c99a59;
+    --size: 21px;
+    --opacity: 0.78;
+    --duration: 16s;
+    --delay: -8s;
+}
+
+.feuille:nth-child(8n + 4) {
+    --start: 97%;
+    --color: #71563c;
+    --size: 15px;
+    --opacity: 0.64;
+    --duration: 23s;
+    --delay: -17s;
+}
+
+.feuille:nth-child(8n + 5) {
+    --start: 67%;
+    --color: #a88347;
+    --size: 12px;
+    --opacity: 0.52;
+    --duration: 19s;
+    --delay: -10s;
+}
+
+.feuille:nth-child(8n + 6) {
+    --start: 110%;
+    --color: #b58b53;
+    --size: 19px;
+    --opacity: 0.72;
+    --duration: 24s;
+    --delay: -6s;
+}
+
+.feuille:nth-child(8n + 7) {
+    --start: 85%;
+    --color: #78805a;
+    --size: 14px;
+    --opacity: 0.62;
+    --duration: 15s;
+    --delay: -13s;
+}
+
+.feuille:nth-child(8n) {
+    --start: 100%;
+    --color: #9d7348;
+    --size: 22px;
+    --opacity: 0.76;
+    --duration: 22s;
+    --delay: -19s;
+}
+
+@keyframes leaf-fall {
+    0% {
+        opacity: 0;
+        transform: translate(0, -8vh) rotate(0deg) scale(0.88);
+    }
+
+    10%, 90% {
+        opacity: var(--opacity);
+    }
+
+    50% {
+        transform: translate(-27vw, 50vh) rotate(-90deg) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-54vw, 112vh) rotate(-180deg) scale(0.9);
+    }
+}
+
+.feuille:nth-child(2),
+.feuille:nth-child(9),
+.feuille:nth-child(16),
+.feuille:nth-child(23),
+.feuille:nth-child(30),
+.feuille:nth-child(37),
+.feuille:nth-child(44) {
+    animation-name: leaf-fall-right;
+}
+
+@keyframes leaf-fall-right {
+    0% {
+        opacity: 0;
+        transform: translate(0, -8vh) rotate(0deg) scale(0.88);
+    }
+
+    10%, 90% {
+        opacity: var(--opacity);
+    }
+
+    50% {
+        transform: translate(12vw, 50vh) rotate(90deg) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(24vw, 112vh) rotate(180deg) scale(0.9);
+    }
+}
+
+@keyframes prestataire-enter-up {
+    from {
+        opacity: 0;
+        translate: 0 18px;
+        filter: blur(3px);
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+        filter: blur(0);
+    }
+}
+
+@keyframes prestataire-enter-left {
+    from {
+        opacity: 0;
+        translate: -18px 0;
+        filter: blur(3px);
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+        filter: blur(0);
+    }
+}
+
+@keyframes prestataire-enter-right {
+    from {
+        opacity: 0;
+        translate: 12px 0;
+        filter: blur(3px);
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+        filter: blur(0);
+    }
+}
+
+.barre-navigation {
+    animation: prestataire-enter-up 0.72s cubic-bezier(0.2, 0.7, 0.2, 1) 0.04s both;
+}
+
+.onglets-filtres {
+    animation: prestataire-enter-up 0.68s cubic-bezier(0.2, 0.7, 0.2, 1) 0.14s both;
+}
+
+.menu-utilisateur {
+    animation: prestataire-enter-right 0.68s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+}
+
+.barre-laterale {
+    animation: none;
+    translate: none;
+}
+
+.barre-laterale > .bouton-lateral {
+    animation: prestataire-enter-left 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.barre-laterale > .bouton-lateral:nth-child(1) { animation-delay: 0.1s; }
+.barre-laterale > .bouton-lateral:nth-child(2) { animation-delay: 0.18s; }
+.barre-laterale > .bouton-lateral:nth-child(3) { animation-delay: 0.26s; }
+.barre-laterale > .bouton-lateral:nth-child(4) { animation-delay: 0.34s; }
+
+.entete-titre {
+    animation: prestataire-enter-left 0.76s cubic-bezier(0.2, 0.7, 0.2, 1) 0.16s both;
+}
+
+.carte-annuaire {
+    animation: prestataire-enter-up 0.82s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+}
+
+.carte-depenses {
+    animation: prestataire-enter-right 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.42s both;
+}
+
+.element-prestataire {
+    animation: prestataire-enter-up 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.element-prestataire:nth-child(1) { animation-delay: 0.46s; }
+.element-prestataire:nth-child(2) { animation-delay: 0.58s; }
+.element-prestataire:nth-child(3) { animation-delay: 0.7s; }
+
+.graphique-anneau {
+    animation: prestataire-enter-up 0.66s cubic-bezier(0.2, 0.7, 0.2, 1) 0.66s both;
+}
+
+.legende-graphique li {
+    animation: prestataire-enter-right 0.54s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.legende-graphique li:nth-child(1) { animation-delay: 0.62s; }
+.legende-graphique li:nth-child(2) { animation-delay: 0.72s; }
+.legende-graphique li:nth-child(3) { animation-delay: 0.82s; }
+.legende-graphique li:nth-child(4) { animation-delay: 0.92s; }
+
+.texte-bas-page {
+    animation: prestataire-enter-up 0.66s cubic-bezier(0.2, 0.7, 0.2, 1) 0.74s both;
+}
+
+/* --- Barre de navigation --- */
+.barre-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.logo {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 28px;
+    font-style: italic;
+    color: #2f241a;
+    letter-spacing: 0;
+}
+
+.logo sup {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.pastilles-navigation {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 999px;
+    background-color: rgba(255, 250, 243, 0.55);
+}
+
+.lien-pastille {
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: 0;
+    color: #4d3e30;
+    background-color: transparent;
+    transition: transform 0.5s ease, background-color 0.5s ease, color 0.5s ease;
+}
+
+.lien-pastille.actif {
+    background-color: #5c432c;
+    color: #fffaf2;
+}
+
+.lien-pastille:hover:not(.actif) {
+    background-color: rgba(255, 250, 243, 0.8);
+    transform: translateY(-2px);
+}
+
+.menu-utilisateur {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.avatar-cercle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #c9b093;
+    background-color: #e6d1b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.avatar-cercle:hover {
+    transform: scale(1.05);
+    border-color: #9d7348;
+    box-shadow: 0 6px 14px rgba(92, 67, 44, 0.14);
+}
+
+.selecteur-periode {
+    font-size: 12px;
+    font-weight: 500;
+    color: #4a3a2b;
+    cursor: pointer;
+}
+
+/* --- Zone Principale --- */
+.corps-application {
+    flex: 1;
+    align-items: stretch;
+    min-height: 0;
+}
+
+.barre-laterale {
+    align-self: flex-start;
+}
+
+.contenu-principal {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.95fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 18px;
+    flex: 1;
+    min-width: 0;
+}
+
+.entete-titre {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    margin-bottom: 12px;
+}
+
+/* --- Carte Annuaire (Gauche) --- */
+.section-gauche {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 360px;
+    align-self: start;
+    margin-bottom: 0;
+}
+
+.carte-annuaire {
+    background-color: rgba(255, 251, 245, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    padding: 20px;
+    border-radius: 18px;
+    width: 400px;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 420px;
+    box-shadow: 0 8px 24px rgba(92, 67, 44, 0.05);
+    transition: transform 0.5s ease, box-shadow 0.5s ease, border-color 0.5s ease;
+}
+
+.carte-annuaire:hover {
+    transform: translateY(-5px);
+    border-color: rgba(157, 115, 72, 0.35);
+    box-shadow: 0 16px 34px rgba(92, 67, 44, 0.12);
+}
+
+.badge-annee {
+    font-size: 13px;
+    color: #6d5c4b;
+    margin-top: 5px;
+}
+
+.etiquette-categorie {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #6b4e35;
+    margin-bottom: 8px;
+}
+
+.carte-annuaire h1 {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-style: italic;
+    font-size: 2rem;
+    line-height: 1.08;
+    color: #2f241a;
+    margin-bottom: 18px;
+    font-weight: 400;
+}
+
+.liste-prestataires {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.element-prestataire {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    transition: transform 0.28s ease;
+}
+
+.element-prestataire:hover {
+    transform: translateX(4px);
+}
+
+.initiales {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #c6ab82 0%, #a5875c 100%);
+    color: #fffaf2;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.element-prestataire:hover .initiales {
+    transform: scale(1.06);
+    box-shadow: 0 6px 12px rgba(92, 67, 44, 0.16);
+}
+
+.infos-prestataire h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #2e2319;
+    margin-bottom: 3px;
+}
+
+.infos-prestataire p {
+    font-size: 0.8rem;
+    color: #6d5c4b;
+}
+
+.infos-prestataire {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.etoile {
+    color: #c89d54;
+}
+
+.bouton-tout-voir {
+    display: inline-block;
+    background-color: #5c432c;
+    color: #fffaf2;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 999px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.bouton-tout-voir:hover {
+    background-color: #422f20;
+    transform: translateY(-2px);
+}
+
+/* --- Carte Historique de dépenses (Bas Droite) --- */
+.carte-depenses {
+    background-color: rgba(255, 251, 245, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    padding: 18px;
+    border-radius: 18px;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    width: 100%;
+    max-width: 100%;
+    box-shadow: 0 8px 24px rgba(92, 67, 44, 0.05);
+    transition: transform 0.5s ease, box-shadow 0.5s ease, border-color 0.5s ease;
+}
+
+.carte-depenses:hover {
+    transform: translateY(-5px);
+    border-color: rgba(157, 115, 72, 0.35);
+    box-shadow: 0 16px 34px rgba(92, 67, 44, 0.12);
+}
+
+.sous-titre-depenses {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    color: #6d5c4b;
+    margin-bottom: 6px;
+}
+
+.total-depenses {
+    font-size: 32px;
+    font-weight: 700;
+    color: #261c14;
+    margin-bottom: 20px;
+}
+
+.total-depenses span {
+    font-size: 20px;
+    font-weight: 400;
+    color: #4d3e30;
+}
+
+.conteneur-graphique {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* Graphique Donut en pur CSS */
+.graphique-anneau {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+    background: conic-gradient(
+        #9d7348 0% 33%,      /* 33% Plomberie */
+        #d8a25e 33% 62%,     /* 29% Électricité */
+        #e4c391 62% 86%,     /* 24% Peinture */
+        #5c432c 86% 100%     /* 14% Autres */
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.4s ease;
+}
+
+.carte-depenses:hover .graphique-anneau {
+    transform: scale(1.04);
+}
+
+.centre-anneau {
+    width: 46px;
+    height: 46px;
+    background-color: #fffaf2;
+    border-radius: 50%;
+}
+
+.etiquette-graphique {
+    position: absolute;
+    font-size: 9px;
+    font-weight: 700;
+    color: #2f241a;
+}
+
+.etiquette-1 { top: 20px; right: 16px; }
+.etiquette-2 { bottom: 25px; right: 12px; }
+.etiquette-3 { bottom: 14px; left: 26px; }
+.etiquette-4 { top: 38px; left: 10px; color: #fff; }
+
+.legende-graphique {
+    list-style: none;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.legende-graphique li {
+    display: flex;
+    align-items: center;
+    font-size: 0.75rem;
+    color: #3d3126;
+    border-bottom: 1px dashed rgba(92, 67, 44, 0.2);
+    padding-bottom: 3px;
+    transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.legende-graphique li:hover {
+    color: #6b4e35;
+    transform: translateX(3px);
+}
+
+.point-legende {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.couleur-1 { background-color: #9d7348; }
+.couleur-2 { background-color: #d8a25e; }
+.couleur-3 { background-color: #e4c391; }
+.couleur-4 { background-color: #5c432c; }
+
+.pourcentage {
+    margin-left: auto;
+    font-weight: 600;
+}
+
+/* --- Texte bas de page --- */
+.texte-bas-page {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: #6d5c4b;
+    text-shadow: none;
+    margin-top: 15px;
+}
+
+.texte-bas-page .separateur {
+    width: 45px;
+    height: 1px;
+    background-color: rgba(92, 67, 44, 0.25);
+}
+
+/* --- Adaptation Mobile --- */
+@media (min-width: 761px) and (max-width: 980px) {
+    .contenu-principal {
+        grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+        grid-template-rows: auto auto auto;
+    }
+
+    .entete-titre { grid-column: 1; grid-row: 1; }
+    .carte-annuaire { grid-column: 1; grid-row: 2; }
+    .carte-interventions { grid-column: 1; grid-row: 3; }
+    .pile-indicateurs { grid-column: 2; grid-row: 1; }
+    .carte-cout-interventions { grid-column: 2; grid-row: 2; }
+    .carte-depenses { grid-column: 2; grid-row: 3; }
+}
+
+@media (max-width: 760px) {
+    .conteneur-principal {
+        padding: 20px 16px 28px;
+        background-position: center;
+    }
+    .barre-navigation {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .carte-annuaire h1 {
+        font-size: 1.65rem;
+    }
+
+    .corps-application {
+        flex: 1;
+    }
+
+    .contenu-principal {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+    }
+
+    .entete-titre {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .section-gauche {
+        grid-column: 1;
+        grid-row: 2;
+        margin-bottom: 0;
+    }
+
+    .carte-depenses {
+        grid-column: 1;
+        grid-row: 3;
+    }
+}
+
+@media (max-width: 640px) {
+    .pastilles-navigation {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 2px;
+    }
+
+    .lien-pastille {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+    }
+
+    .feuille:nth-child(n + 33) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .particules-feuilles {
+        display: none;
+    }
+
+    .barre-navigation,
+    .onglets-filtres,
+    .menu-utilisateur,
+    .barre-laterale,
+    .barre-laterale > .bouton-lateral,
+    .entete-titre,
+    .carte-tableau,
+    .carte-annuaire,
+    .carte-depenses,
+    .element-prestataire,
+    .graphique-anneau,
+    .legende-graphique li,
+    .texte-bas-page {
+        animation: none !important;
+        translate: none !important;
+    }
+
+    .avatar-cercle,
+    .element-prestataire,
+    .initiales,
+    .carte-annuaire,
+    .carte-depenses,
+    .graphique-anneau,
+    .legende-graphique li {
+        transition: none !important;
+    }
+}
+
+/* Cartes du tableau de bord */
+.contenu-principal {
+    position: relative;
+    grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.9fr);
+    grid-template-rows: auto auto auto;
+    align-items: start;
+    gap: 16px;
+}
+
+.entete-titre { grid-column: 1; grid-row: 1; }
+.carte-annuaire { grid-column: 1; grid-row: 2; width: 100%; min-height: 0; }
+.carte-interventions { grid-column: 1; grid-row: 3; }
+.pile-indicateurs { grid-column: 2; grid-row: 1; }
+.carte-cout-interventions { grid-column: 2; grid-row: 2; }
+.carte-depenses { grid-column: 2; grid-row: 3; align-self: start; }
+
+.carte-tableau {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    border-radius: 16px;
+    background: rgba(255, 251, 245, 0.78);
+    box-shadow: 0 8px 24px rgba(92, 67, 44, 0.07);
+}
+
+.entete-carte {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.entete-carte h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 1.15rem;
+    color: #2f241a;
+}
+
+.icone-entete {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: 7px;
+    background: rgba(184, 156, 114, 0.18);
+    border: 1px solid rgba(184, 156, 114, 0.38);
+    color: #b89c72;
+    font-size: 0.8rem;
+}
+
+.bouton-onglet {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.lien-action {
+    flex-shrink: 0;
+    padding: 8px 11px;
+    border-radius: 999px;
+    background-color: #e6d1b8;
+     color: #654624;
+     border: 1px solid #654624;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.conteneur-tableau { overflow-x: auto; }
+
+.tableau-donnees {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.78rem;
+}
+
+.tableau-donnees th,
+.tableau-donnees td {
+    padding: 8px 7px;
+    border-bottom: 1px solid rgba(92, 67, 44, 0.12);
+    white-space: nowrap;
+}
+
+.tableau-donnees th {
+    background: rgba(230, 209, 184, 0.38);
+    color: #594634;
+    font-weight: 700;
+}
+
+.tableau-donnees tbody tr:last-child td { border-bottom: 0; }
+
+.statut {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.statut--actif { background: #dcebd4; color: #385832; }
+.statut--termine { background: #e4ecd9; color: #4f6840; }
+.statut--inactif { background: #f5dfd0; color: #8a4b30; }
+.statut--planifie,
+.statut--en-cours { background: #f6e5c4; color: #805c2b; }
+
+.statut--en-cours,
+.statut--termine {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.statut--en-cours i,
+.statut--termine i {
+    font-size: 0.72em;
+}
+
+.pile-indicateurs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.carte-indicateur {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 88px;
+}
+
+.icone-indicateur {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 9px;
+    background: #6b4e35;
+    color: #fffaf2;
+    font-size: 1.15rem;
+}
+
+.carte-tableau.carte-indicateur--en-cours {
+    border-color: rgba(157, 115, 72, 0.35);
+    background: rgba(246, 229, 196, 0.48);
+}
+
+.carte-indicateur--en-cours .icone-indicateur {
+    background: #d8a25e;
+    color: #4f3928;
+}
+
+.carte-indicateur--en-cours .valeur-indicateur {
+    color: #805c2b;
+}
+
+.carte-tableau.carte-indicateur--termine {
+    border-color: rgba(100, 115, 75, 0.32);
+    background: rgba(220, 235, 212, 0.52);
+}
+
+.carte-indicateur--termine .icone-indicateur {
+    background: #64734b;
+    color: #fffaf2;
+}
+
+.carte-indicateur--termine .valeur-indicateur {
+    color: #4f6840;
+}
+
+.valeur-indicateur {
+    display: block;
+    color: #2f241a;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.libelle-indicateur { font-size: 0.72rem; color: #6d5c4b; }
+
+.carte-cout-interventions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.carte-cout-interventions p,
+.carte-cout-interventions small { color: #6d5c4b; }
+.carte-cout-interventions strong { display: block; margin-top: 5px; font-size: 1.4rem; color: #2f241a; }
+.icone-cout { color: #805c35; font-size: 1.4rem; }
+
+.carte-interventions .entete-carte { margin-bottom: 10px; }
+.carte-interventions .tableau-donnees { font-size: 0.72rem; }
+.carte-interventions .tableau-donnees th,
+.carte-interventions .tableau-donnees td { padding: 7px 5px; }
+.action-tableau { color: #6b4e35; font-weight: 700; text-decoration: none; }
+.carte-depenses { padding: 16px; }
+.total-depenses { font-size: 1.7rem; margin-bottom: 12px; }
+.graphique-anneau { width: 82px; height: 82px; }
+
+@media (max-width: 980px) {
+    .contenu-principal {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+    }
+
+    .entete-titre,
+    .carte-annuaire,
+    .carte-interventions,
+    .pile-indicateurs,
+    .carte-cout-interventions,
+    .carte-depenses {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .pile-indicateurs { order: 2; }
+    .carte-annuaire { order: 3; }
+    .carte-cout-interventions { order: 4; }
+    .carte-interventions { order: 5; }
+    .carte-depenses { order: 6; }
+}
+
+@media (max-width: 640px) {
+    .entete-carte { align-items: flex-start; flex-wrap: wrap; }
+    .pile-indicateurs { grid-template-columns: 1fr; }
+    .carte-annuaire,
+    .carte-interventions,
+    .carte-depenses,
+    .carte-cout-interventions { padding: 12px; }
+    .tableau-donnees { font-size: 0.7rem; }
+}
+
+/* Placement et teintes proches de la maquette */
+.contenu-principal {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    gap: 12px;
+}
+
+.barre-navigation { margin-bottom: 0; }
+.entete-titre { margin-bottom: 0; }
+.titre-tableau { font-size: 1.65rem; }
+.sous-titre-tableau { font-size: 0.82rem; }
+
+.carte-tableau {
+    background-color: rgba(255, 251, 245, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(92, 67, 44, 0.05);
+    transition: transform 0.5s, box-shadow 0.5s, border-color 0.5s;
+}
+
+.carte-tableau:hover {
+    transform: translateY(-5px);
+    border-color: rgba(157, 115, 72, 0.35);
+    box-shadow: 0 16px 34px rgba(92, 67, 44, 0.12);
+}
+
+.entete-titre { grid-column: 1; grid-row: 1; }
+.carte-annuaire {
+    grid-column: 1;
+    grid-row: 2;
+    width: calc(100% + 30px);
+    margin-left: 30px;
+    min-height: 330px;
+    padding: 14px;
+}
+
+.carte-annuaire .entete-carte { margin-bottom: 12px; }
+.carte-annuaire .entete-carte h2 { font-size: 1.25rem; }
+.carte-annuaire .lien-action { padding: 9px 12px; font-size: 0.82rem; }
+.carte-annuaire .tableau-donnees { font-size: 0.9rem; }
+.carte-annuaire .tableau-donnees th,
+.carte-annuaire .tableau-donnees td { padding: 8px 7px; }
+.carte-annuaire .statut { padding: 5px 9px; font-size: 0.74rem; }
+
+.pile-indicateurs {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    width: min(280px, 44%);
+    gap: 10px;
+    z-index: 3;
+}
+
+.carte-indicateur {
+    min-height: 82px;
+    padding: 14px;
+}
+.pile-indicateurs { gap: 18px; }
+
+.carte-cout-interventions {
+    position: absolute;
+    top: 200px;
+    right: 0;
+    grid-column: 2;
+    grid-row: 1;
+    width: min(360px, 48%);
+    min-height: 78px;
+    padding: 13px 16px;
+    z-index: 3;
+}
+
+.carte-interventions {
+    grid-column: 1;
+    grid-row: 3;
+    width: calc(100% - 76px);
+    margin-left: 76px;
+    padding: 10px;
+}
+
+.carte-depenses {
+    grid-column: 2;
+    grid-row: 3;
+    width: min(450px, 100%);
+    justify-self: end;
+    align-self: start;
+    padding: 14px;
+    transform: translateY(-14px);
+}
+
+.entete-carte { margin-bottom: 9px; }
+.tableau-donnees th { background: rgba(232, 211, 192, 0.66); }
+.tableau-donnees td { background: rgba(255, 249, 242, 0.24); }
+.tableau-donnees th,
+.tableau-donnees td { padding: 4px 6px; }
+.carte-interventions .tableau-donnees th,
+.carte-interventions .tableau-donnees td { padding: 3px 4px; }
+.carte-interventions .entete-carte { margin-bottom: 6px; }
+.carte-interventions .entete-carte h2 { font-size: 0.92rem; }
+.carte-interventions .lien-action { padding: 6px 8px; font-size: 0.65rem; }
+.carte-interventions .tableau-donnees { table-layout: fixed; font-size: 0.54rem; }
+.carte-interventions .tableau-donnees th,
+.carte-interventions .tableau-donnees td { overflow: hidden; text-overflow: ellipsis; }
+.carte-interventions .tableau-donnees th:nth-child(1),
+.carte-interventions .tableau-donnees td:nth-child(1) { width: 17%; }
+.carte-interventions .tableau-donnees th:nth-child(2),
+.carte-interventions .tableau-donnees td:nth-child(2) { width: 14%; }
+.carte-interventions .tableau-donnees th:nth-child(3),
+.carte-interventions .tableau-donnees td:nth-child(3) { width: 22%; }
+.carte-interventions .tableau-donnees th:nth-child(4),
+.carte-interventions .tableau-donnees td:nth-child(4) { width: 16%; }
+.carte-interventions .tableau-donnees th:nth-child(5),
+.carte-interventions .tableau-donnees td:nth-child(5) { width: 8%; }
+.carte-interventions .tableau-donnees th:nth-child(6),
+.carte-interventions .tableau-donnees td:nth-child(6) { width: 13%; }
+.carte-interventions .tableau-donnees th:nth-child(7),
+.carte-interventions .tableau-donnees td:nth-child(7) { width: 11%; }
+
+.contenu-principal { grid-template-rows: max-content max-content minmax(0, 1fr); }
+
+.carte-interventions,
+.carte-depenses { align-self: end; }
+
+.carte-interventions { padding: 18px; }
+.carte-interventions .entete-carte { margin-bottom: 10px; }
+.carte-interventions .entete-carte h2 { font-size: 1.05rem; }
+.carte-interventions .lien-action { padding: 7px 9px; font-size: 0.72rem; }
+.carte-interventions .tableau-donnees { font-size: 0.9rem; }
+.carte-interventions .tableau-donnees th,
+.carte-interventions .tableau-donnees td { padding: 7px 5px; }
+.carte-interventions .statut { padding: 3px 6px; font-size: 0.58rem; }
+.carte-interventions .tableau-donnees th:nth-child(1),
+.carte-interventions .tableau-donnees td:nth-child(1) { width: 16%; }
+.carte-interventions .tableau-donnees th:nth-child(2),
+.carte-interventions .tableau-donnees td:nth-child(2) { width: 15%; }
+.carte-interventions .tableau-donnees th:nth-child(3),
+.carte-interventions .tableau-donnees td:nth-child(3) { width: 22%; }
+.carte-interventions .tableau-donnees th:nth-child(4),
+.carte-interventions .tableau-donnees td:nth-child(4) { width: 16%; }
+.carte-interventions .tableau-donnees th:nth-child(5),
+.carte-interventions .tableau-donnees td:nth-child(5) { width: 8%; }
+.carte-interventions .tableau-donnees th:nth-child(6),
+.carte-interventions .tableau-donnees td:nth-child(6) { width: 14%; }
+.carte-interventions .tableau-donnees th:nth-child(7),
+.carte-interventions .tableau-donnees td:nth-child(7) { width: 9%; }
+
+.carte-depenses {
+    padding: 18px;
+    transform: none;
+}
+
+.total-depenses { font-size: 2rem; margin-bottom: 16px; }
+.graphique-anneau { width: 92px; height: 92px; }
+
+@media (max-width: 760px) {
+    .contenu-principal { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+    .entete-titre,
+    .carte-annuaire,
+    .pile-indicateurs,
+    .carte-cout-interventions,
+    .carte-interventions,
+    .carte-depenses {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .pile-indicateurs,
+    .carte-cout-interventions {
+        position: static;
+        width: 100%;
+    }
+
+    .pile-indicateurs { display: grid; grid-template-columns: 1fr; }
+    .carte-annuaire { min-height: 0; }
+    .carte-annuaire .tableau-donnees { font-size: 0.78rem; }
+    .carte-annuaire .tableau-donnees th,
+    .carte-annuaire .tableau-donnees td { padding: 4px 6px; }
+    .carte-interventions { width: 100%; margin-left: 0; }
+    .carte-depenses { transform: none; }
+}
+
+.carte-tableau {
+    margin-top: 2px;
+    animation: prestataire-enter-up 0.72s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.carte-annuaire { animation-delay: 0.3s; }
+.pile-indicateurs > .carte-tableau:nth-child(1) { animation-delay: 0.4s; }
+.pile-indicateurs > .carte-tableau:nth-child(2) { animation-delay: 0.5s; }
+.carte-cout-interventions { animation-delay: 0.55s; }
+.carte-interventions { animation-delay: 0.62s; }
+.carte-depenses { animation-delay: 0.7s; }
+
+.fond-modale {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    background: rgba(28, 18, 10, 0.45);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    z-index: 50;
+    transition: opacity 240ms ease-out, display 240ms allow-discrete;
+}
+
+.fond-modale:target {
+    display: flex;
+    opacity: 1;
+}
+
+.fond-modale:target .contenu-modale {
+    opacity: 1;
+}
+
+@starting-style {
+    .fond-modale:target {
+        opacity: 0;
+    }
+
+    .fond-modale:target .contenu-modale {
+        opacity: 0;
+    }
+}
+
+.fermeture-fond-modale {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.contenu-modale {
+    position: relative;
+    z-index: 1;
+    width: 92%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    border: 1px solid #cbb082;
+    border-radius: 20px;
+    background: #f8f2e6;
+    box-shadow: 0 24px 48px rgba(28, 18, 10, 0.3);
+    opacity: 0;
+    transition: opacity 280ms ease-out;
+}
+
+.entete-modale {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.entete-modale h2 {
+    margin: 0;
+    color: #2c1b12;
+    font-size: 1.05rem;
+}
+
+.bouton-fermeture-modale {
+    border: 0;
+    background: transparent;
+    color: #6e5942;
+    font-size: 1.5rem;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.grille-champs-modale {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+}
+
+.groupe-champ {
+    min-width: 0;
+    margin-bottom: 12px;
+}
+
+.groupe-champ-complet {
+    grid-column: 1 / -1;
+}
+
+.groupe-champ label {
+    display: block;
+    margin-bottom: 4px;
+    color: #5c4836;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.groupe-champ input,
+.groupe-champ select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbb082;
+    border-radius: 10px;
+    background: #fffdf9;
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+.note-modale {
+    margin: 2px 0 0;
+    color: #6f5d4c;
+    font-size: 0.76rem;
+}
+
+.pied-modale {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+.bouton-modale-secondaire {
+    padding: 8px 14px;
+    border: 1px solid #cbb082;
+    border-radius: 999px;
+    color: #5c4836;
+    text-decoration: none;
+}
+
+.contenu-modale-detail {
+    max-width: 440px;
+}
+
+.liste-details-modale {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+}
+
+.liste-details-modale div {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1fr);
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(92, 67, 44, 0.14);
+}
+
+.liste-details-modale dt {
+    color: #6f5d4c;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.liste-details-modale dd {
+    margin: 0;
+    color: #2c1b12;
+    font-size: 0.86rem;
+}
+
+@media (max-width: 520px) {
+    .contenu-modale {
+        padding: 18px;
+    }
+
+    .grille-champs-modale {
+        grid-template-columns: 1fr;
+    }
+
+    .groupe-champ-complet {
+        grid-column: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fond-modale,
+    .contenu-modale {
+        transition-duration: 0.01ms;
+    }
+}
+
+.electricien-etincelles {
+    position: fixed;
+    top: 39.5vh;
+    left: 74.2vw;
+    z-index: 1;
+    width: 48px;
+    height: 48px;
+    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 0 5px rgba(255, 195, 55, 0.95));
+    animation: etincelles-transformateur 7s linear 7s infinite;
+}
+
+.electricien-etincelles::before {
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 245, 180, 0.95), rgba(255, 173, 35, 0.48) 35%, transparent 72%);
+    content: "";
+}
+
+.electricien-etincelles i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 11px;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, #fffde0, #ffae21 72%, transparent);
+    box-shadow: 0 0 5px 1px rgba(255, 205, 65, 0.8);
+    transform-origin: center 18px;
+}
+
+.electricien-etincelles i:nth-child(1) { transform: translate(-50%, -18px) rotate(0deg); }
+.electricien-etincelles i:nth-child(2) { transform: translate(-50%, -18px) rotate(45deg); }
+.electricien-etincelles i:nth-child(3) { transform: translate(-50%, -18px) rotate(90deg); }
+.electricien-etincelles i:nth-child(4) { transform: translate(-50%, -18px) rotate(135deg); }
+.electricien-etincelles i:nth-child(5) { transform: translate(-50%, -18px) rotate(180deg); }
+.electricien-etincelles i:nth-child(6) { transform: translate(-50%, -18px) rotate(225deg); }
+.electricien-etincelles i:nth-child(7) { transform: translate(-50%, -18px) rotate(270deg); }
+.electricien-etincelles i:nth-child(8) { transform: translate(-50%, -18px) rotate(315deg); }
+
+@keyframes etincelles-transformateur {
+    0%, 3%, 100% { opacity: 0; }
+    0.4%, 1.2%, 2.2% { opacity: 1; }
+    0.8%, 1.8% { opacity: 0.15; }
+}
+
+@media (max-width: 760px) {
+    .electricien-etincelles {
+        display: none;
+    }
+}
+
+@media (min-width: 761px) and (max-aspect-ratio: 7 / 5) {
+    .electricien-etincelles {
+        left: 84vw;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .electricien-etincelles {
+        animation: none;
+    }
+}
+    </style>
+    <div class="scene-fond" aria-hidden="true">
+        <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+        <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+        <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+
+        <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+        <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+        <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+        <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+        <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+        <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+
+        <div class="grille-points grille-points--haut-gauche"></div>
+        <div class="grille-points grille-points--milieu-droite"></div>
+        <div class="grille-points grille-points--bas-droite"></div>
+
+        <span class="point-lumineux point-lumineux--un"></span>
+        <span class="point-lumineux point-lumineux--deux"></span>
+        <span class="point-lumineux point-lumineux--trois"></span>
+        <span class="point-lumineux point-lumineux--quatre"></span>
+        <span class="point-lumineux point-lumineux--cinq"></span>
+        <span class="particule-premium particule-premium--un"></span>
+        <span class="particule-premium particule-premium--deux"></span>
+        <span class="particule-premium particule-premium--trois"></span>
+        <span class="particule-premium particule-premium--quatre"></span>
+        <span class="particule-premium particule-premium--cinq"></span>
+        <span class="particule-premium particule-premium--six"></span>
+        <span class="particule-premium particule-premium--sept"></span>
+        <span class="particule-premium particule-premium--huit"></span>
+        <span class="particule-premium particule-premium--neuf"></span>
+        <span class="particule-premium particule-premium--dix"></span>
+        <span class="particule-premium particule-premium--onze"></span>
+        <span class="particule-premium particule-premium--douze"></span>
+        <span class="particule-premium particule-premium--treize"></span>
+        <span class="particule-premium particule-premium--quatorze"></span>
+        <span class="particule-premium particule-premium--quinze"></span>
+        <span class="particule-premium particule-premium--seize"></span>
+        <span class="particule-premium particule-premium--dix-sept"></span>
+        <span class="particule-premium particule-premium--dix-huit"></span>
+        <span class="particule-premium particule-premium--dix-neuf"></span>
+        <span class="particule-premium particule-premium--vingt"></span>
+        <span class="particule-premium particule-premium--vingt-et-un"></span>
+        <span class="particule-premium particule-premium--vingt-deux"></span>
+        <span class="particule-premium particule-premium--vingt-trois"></span>
+        <span class="particule-premium particule-premium--vingt-quatre"></span>
+        <span class="particule-premium particule-premium--vingt-cinq"></span>
+        <span class="particule-premium particule-premium--vingt-six"></span>
+        <span class="particule-premium particule-premium--vingt-sept"></span>
+    </div>
+    <span class="electricien-etincelles" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </span>
+    <div class="conteneur-principal">
+        <div class="particules-feuilles" aria-hidden="true">
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+            <i class="fa-solid fa-leaf feuille"></i>
+        </div>
+        
+        <!-- Barre de navigation -->
+        <header class="barre-navigation">
+            <div class="logo"><sup>®</sup></div>
+            
+            <nav class="onglets-filtres" aria-label="Filtres principaux">
+        <a href="locataire.html" class="bouton-onglet">Locataire</a>
+        <a href="index.html" class="bouton-onglet">Résidences</a>
+        <a href="prestataire.html" class="bouton-onglet bouton-onglet--actif">Réparation</a>
+      </nav>
+
+            <div class="menu-utilisateur">
+                <div class="avatar-cercle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5c432c" stroke-width="1.8">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M6 20v-2a6 6 0 0 1 12 0v2"></path>
+                    </svg>
+                </div>
+                <span class="selecteur-periode">Au mois ▾</span>
+            </div>
+        </header>
+
+        <!-- Contenu principal -->
+        <div class="corps-application">
+            <aside class="barre-laterale" aria-label="Navigation latérale">
+                <a href="bg.html" class="bouton-lateral" title="Tableau de bord">⌂</a>
+                <a href="locataire.html" class="bouton-lateral" title="Locataires">$</a>
+                <a href="prestataire.html" class="bouton-lateral" title="Prestataires">◔</a>
+                <a href="#" class="bouton-lateral" title="Archives">▤</a>
+            </aside>
+
+        <main class="contenu-principal">
+            <div class="entete-titre">
+                <h1 class="titre-tableau">Gestion des prestataires</h1>
+                <p class="sous-titre-tableau">Suivez les prestataires et les dépenses de votre résidence</p>
+            </div>
+            
+            <section class="carte-annuaire carte-tableau" id="annuaire" aria-labelledby="titre-annuaire">
+                <div class="entete-carte">
+                    <h2 id="titre-annuaire"><i class="fa-solid fa-address-book icone-entete" aria-hidden="true"></i> Annuaire des prestataires</h2>
+                    <a class="lien-action" href="#modale-prestataire">＋ Ajouter un prestataire</a>
+                </div>
+                <div class="conteneur-tableau">
+                    <table class="tableau-donnees">
+                        <thead>
+                            <tr><th>Code</th><th>Nom</th><th>Spécialité</th><th>Téléphone</th><th>Statut</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>PRT-001</td><td>Jean-Pierre Mbuyi</td><td>Plomberie</td><td>099 123 4567</td><td><span class="statut statut--actif">Actif</span></td></tr>
+                            <tr><td>PRT-002</td><td>Patrick Kabeya</td><td>Électricité</td><td>097 765 4321</td><td><span class="statut statut--actif">Actif</span></td></tr>
+                            <tr><td>PRT-003</td><td>Daniel Tshibabu</td><td>Peinture</td><td>099 888 7766</td><td><span class="statut statut--actif">Actif</span></td></tr>
+                            <tr><td>PRT-004</td><td>Fiston Kalonji</td><td>Maçonnerie</td><td>097 222 3344</td><td><span class="statut statut--inactif">Inactif</span></td></tr>
+                            <tr><td>PRT-005</td><td>Grace Nzinga</td><td>Menuiserie</td><td>099 111 2233</td><td><span class="statut statut--actif">Actif</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="pile-indicateurs" aria-label="Résumé des interventions">
+                <article class="carte-tableau carte-indicateur carte-indicateur--en-cours">
+                    <span class="icone-indicateur" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
+                    <div><strong class="valeur-indicateur">08</strong><span class="libelle-indicateur">Interventions en cours</span></div>
+                </article>
+                <article class="carte-tableau carte-indicateur carte-indicateur--termine">
+                    <span class="icone-indicateur" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+                    <div><strong class="valeur-indicateur">12</strong><span class="libelle-indicateur">Interventions terminées</span></div>
+                </article>
+            </section>
+            <section class="carte-interventions carte-tableau" aria-labelledby="titre-interventions">
+                <div class="entete-carte">
+                    <h2 id="titre-interventions"><i class="fa-solid fa-screwdriver-wrench icone-entete" aria-hidden="true"></i> Gestion des interventions</h2>
+                    <a class="lien-action" href="#modale-intervention">＋ Nouvelle intervention</a>
+                </div>
+                <div class="conteneur-tableau">
+                    <table class="tableau-donnees">
+                        <thead>
+                            <tr><th>Signalement</th><th>Bien concerné</th><th>Prestataire</th><th>Date</th><th>Coût</th><th>Statut</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Fuite d’eau</td><td>A-102</td><td>Jean-Pierre Mbuyi</td><td>26/11/2026</td><td>85 $</td><td><span class="statut statut--en-cours"><i class="fa-solid fa-clock" aria-hidden="true"></i> En cours</span></td><td><a class="action-tableau" href="#modale-detail-fuite">Voir</a></td></tr>
+                            <tr><td>Peinture murale</td><td>B-04</td><td>Daniel Tshibabu</td><td>27/11/2026</td><td>130 $</td><td><span class="statut statut--termine"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Terminée</span></td><td><a class="action-tableau" href="#modale-detail-peinture">Voir</a></td></tr>
+                            <tr><td>Panne électrique</td><td>A-201</td><td>Patrick Kabeya</td><td>25/11/2026</td><td>85 $</td><td><span class="statut statut--planifie">À planifier</span></td><td><a class="action-tableau" href="#modale-detail-panne">Voir</a></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="carte-depenses carte-tableau" aria-labelledby="titre-depenses">
+                <span class="sous-titre-depenses" id="titre-depenses">HISTORIQUE DE DÉPENSES</span>
+                <div class="total-depenses">1 250 $ <span>Total</span></div>
+
+                <div class="conteneur-graphique">
+                    <!-- Graphique circulaire fait simplement en CSS -->
+                    <div class="graphique-anneau">
+                        <div class="centre-anneau"></div>
+                        <span class="etiquette-graphique etiquette-1">33%</span>
+                        <span class="etiquette-graphique etiquette-2">29%</span>
+                        <span class="etiquette-graphique etiquette-3">24%</span>
+                        <span class="etiquette-graphique etiquette-4">14%</span>
+                    </div>
+
+                    <ul class="legende-graphique">
+                        <li><span class="point-legende couleur-1"></span> Plomberie <span class="pourcentage">33%</span></li>
+                        <li><span class="point-legende couleur-2"></span> Électricité <span class="pourcentage">29%</span></li>
+                        <li><span class="point-legende couleur-3"></span> Peinture <span class="pourcentage">24%</span></li>
+                        <li><span class="point-legende couleur-4"></span> Autres <span class="pourcentage">14%</span></li>
+                    </ul>
+                </div>
+            </section>
+
+        </main>
+        </div>
+    </div>
+
+    <div class="fond-modale" id="modale-prestataire" role="dialog" aria-modal="true" aria-labelledby="titre-modale-prestataire">
+        <a class="fermeture-fond-modale" href="#annuaire" aria-label="Fermer la fenêtre"></a>
+        <section class="contenu-modale">
+            <header class="entete-modale">
+                <h2 id="titre-modale-prestataire">Ajouter un prestataire</h2>
+                <a class="bouton-fermeture-modale" href="#annuaire" aria-label="Fermer">×</a>
+            </header>
+            <div class="grille-champs-modale">
+                <div class="groupe-champ">
+                    <label for="code-nouveau-prestataire">Code prestataire</label>
+                    <input id="code-nouveau-prestataire" type="text" placeholder="PRT-006">
+                </div>
+                <div class="groupe-champ">
+                    <label for="nom-nouveau-prestataire">Nom complet</label>
+                    <input id="nom-nouveau-prestataire" type="text" placeholder="Nom du prestataire">
+                </div>
+                <div class="groupe-champ">
+                    <label for="specialite-nouveau-prestataire">Spécialité</label>
+                    <select id="specialite-nouveau-prestataire">
+                        <option value="">Choisir une spécialité</option>
+                        <option>Plomberie</option>
+                        <option>Électricité</option>
+                        <option>Peinture</option>
+                        <option>Maçonnerie</option>
+                        <option>Menuiserie</option>
+                        <option>Autre</option>
+                    </select>
+                </div>
+                <div class="groupe-champ">
+                    <label for="telephone-nouveau-prestataire">Téléphone</label>
+                    <input id="telephone-nouveau-prestataire" type="tel" placeholder="099 123 4567">
+                </div>
+                <div class="groupe-champ groupe-champ-complet">
+                    <label for="statut-nouveau-prestataire">Statut</label>
+                    <select id="statut-nouveau-prestataire">
+                        <option>Actif</option>
+                        <option>Inactif</option>
+                    </select>
+                </div>
+            </div>
+            <p class="note-modale">Les informations saisies ne sont pas enregistrées sur cette page statique.</p>
+            <footer class="pied-modale">
+                <a class="bouton-modale-secondaire" href="#annuaire">Fermer</a>
+            </footer>
+        </section>
+    </div>
+
+    <div class="fond-modale" id="modale-intervention" role="dialog" aria-modal="true" aria-labelledby="titre-modale-intervention">
+        <a class="fermeture-fond-modale" href="#titre-interventions" aria-label="Fermer la fenêtre"></a>
+        <section class="contenu-modale">
+            <header class="entete-modale">
+                <h2 id="titre-modale-intervention">Nouvelle intervention</h2>
+                <a class="bouton-fermeture-modale" href="#titre-interventions" aria-label="Fermer">×</a>
+            </header>
+            <div class="grille-champs-modale">
+                <div class="groupe-champ groupe-champ-complet">
+                    <label for="signalement-nouvelle-intervention">Signalement</label>
+                    <input id="signalement-nouvelle-intervention" type="text" placeholder="Ex. fuite d’eau">
+                </div>
+                <div class="groupe-champ">
+                    <label for="bien-nouvelle-intervention">Bien concerné</label>
+                    <input id="bien-nouvelle-intervention" type="text" placeholder="Ex. A-102">
+                </div>
+                <div class="groupe-champ">
+                    <label for="prestataire-nouvelle-intervention">Prestataire</label>
+                    <select id="prestataire-nouvelle-intervention">
+                        <option value="">Choisir un prestataire</option>
+                        <option>Jean-Pierre Mbuyi</option>
+                        <option>Patrick Kabeya</option>
+                        <option>Daniel Tshibabu</option>
+                        <option>Fiston Kalonji</option>
+                        <option>Grace Nzinga</option>
+                    </select>
+                </div>
+                <div class="groupe-champ">
+                    <label for="date-nouvelle-intervention">Date</label>
+                    <input id="date-nouvelle-intervention" type="date">
+                </div>
+                <div class="groupe-champ">
+                    <label for="cout-nouvelle-intervention">Coût estimé</label>
+                    <input id="cout-nouvelle-intervention" type="number" min="0" step="0.01" placeholder="0">
+                </div>
+                <div class="groupe-champ groupe-champ-complet">
+                    <label for="statut-nouvelle-intervention">Statut</label>
+                    <select id="statut-nouvelle-intervention">
+                        <option>À planifier</option>
+                        <option>En cours</option>
+                        <option>Terminée</option>
+                    </select>
+                </div>
+            </div>
+            <p class="note-modale">Les informations saisies ne sont pas enregistrées sur cette page statique.</p>
+            <footer class="pied-modale">
+                <a class="bouton-modale-secondaire" href="#titre-interventions">Fermer</a>
+            </footer>
+        </section>
+    </div>
+
+    <div class="fond-modale" id="modale-detail-fuite" role="dialog" aria-modal="true" aria-labelledby="titre-detail-fuite">
+        <a class="fermeture-fond-modale" href="#titre-interventions" aria-label="Fermer la fenêtre"></a>
+        <section class="contenu-modale contenu-modale-detail">
+            <header class="entete-modale">
+                <h2 id="titre-detail-fuite">Détail de l’intervention</h2>
+                <a class="bouton-fermeture-modale" href="#titre-interventions" aria-label="Fermer">×</a>
+            </header>
+            <dl class="liste-details-modale">
+                <div><dt>Signalement</dt><dd>Fuite d’eau</dd></div>
+                <div><dt>Bien concerné</dt><dd>A-102</dd></div>
+                <div><dt>Prestataire</dt><dd>Jean-Pierre Mbuyi</dd></div>
+                <div><dt>Date</dt><dd>26/11/2026</dd></div>
+                <div><dt>Coût</dt><dd>85 $</dd></div>
+                <div><dt>Statut</dt><dd>En cours</dd></div>
+            </dl>
+        </section>
+    </div>
+
+    <div class="fond-modale" id="modale-detail-peinture" role="dialog" aria-modal="true" aria-labelledby="titre-detail-peinture">
+        <a class="fermeture-fond-modale" href="#titre-interventions" aria-label="Fermer la fenêtre"></a>
+        <section class="contenu-modale contenu-modale-detail">
+            <header class="entete-modale">
+                <h2 id="titre-detail-peinture">Détail de l’intervention</h2>
+                <a class="bouton-fermeture-modale" href="#titre-interventions" aria-label="Fermer">×</a>
+            </header>
+            <dl class="liste-details-modale">
+                <div><dt>Signalement</dt><dd>Peinture murale</dd></div>
+                <div><dt>Bien concerné</dt><dd>B-04</dd></div>
+                <div><dt>Prestataire</dt><dd>Daniel Tshibabu</dd></div>
+                <div><dt>Date</dt><dd>27/11/2026</dd></div>
+                <div><dt>Coût</dt><dd>130 $</dd></div>
+                <div><dt>Statut</dt><dd>Terminée</dd></div>
+            </dl>
+        </section>
+    </div>
+
+    <div class="fond-modale" id="modale-detail-panne" role="dialog" aria-modal="true" aria-labelledby="titre-detail-panne">
+        <a class="fermeture-fond-modale" href="#titre-interventions" aria-label="Fermer la fenêtre"></a>
+        <section class="contenu-modale contenu-modale-detail">
+            <header class="entete-modale">
+                <h2 id="titre-detail-panne">Détail de l’intervention</h2>
+                <a class="bouton-fermeture-modale" href="#titre-interventions" aria-label="Fermer">×</a>
+            </header>
+            <dl class="liste-details-modale">
+                <div><dt>Signalement</dt><dd>Panne électrique</dd></div>
+                <div><dt>Bien concerné</dt><dd>A-201</dd></div>
+                <div><dt>Prestataire</dt><dd>Patrick Kabeya</dd></div>
+                <div><dt>Date</dt><dd>25/11/2026</dd></div>
+                <div><dt>Coût</dt><dd>85 $</dd></div>
+                <div><dt>Statut</dt><dd>À planifier</dd></div>
+            </dl>
+        </section>
+    </div>
+
+</body>
+</html>

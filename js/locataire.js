@@ -59,6 +59,8 @@
 
     let isNotebookOpen = false;
     let activeTenantIndex = 0;
+    let tenantSearchQuery = "";
+    let tenantStatusFilter = "all";
 
     const notebookWrapper = document.getElementById("notebookWrapper");
     const closeBookBtn = document.getElementById("closeBookBtn");
@@ -129,6 +131,67 @@
       return `${Number(amount || 0).toLocaleString("fr-FR")} ${currency}`;
     }
 
+    function normalizeTenantSearch(value) {
+      return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("fr")
+        .replace(/[^a-z0-9]/g, "");
+    }
+
+    function isTenantActive(tenant) {
+      return tenant.status !== "inactive";
+    }
+
+    function getFilteredTenants() {
+      const query = normalizeTenantSearch(tenantSearchQuery);
+      return tenants
+        .map((tenant, index) => ({ tenant, index }))
+        .filter(({ tenant }) => {
+          const matchesStatus = tenantStatusFilter === "all"
+            || (tenantStatusFilter === "active" && isTenantActive(tenant))
+            || (tenantStatusFilter === "inactive" && !isTenantActive(tenant));
+          const searchableValues = [
+            tenant.fullName,
+            tenant.shortName,
+            tenant.matricule,
+            tenant.contractNumber,
+            tenant.phone
+          ];
+          const matchesQuery = !query || searchableValues.some(
+            (value) => normalizeTenantSearch(value).includes(query)
+          );
+          return matchesStatus && matchesQuery;
+        });
+    }
+
+    function renderClosedTenantRows() {
+      const filteredTenants = getFilteredTenants();
+      const tenantList = document.getElementById("closedTenantList");
+      const resultCount = document.getElementById("tenantResultCount");
+      if (!tenantList || !resultCount) return;
+
+      resultCount.textContent = `${filteredTenants.length} résultat${filteredTenants.length > 1 ? "s" : ""}`;
+      tenantList.innerHTML = filteredTenants.length
+        ? filteredTenants.map(({ tenant, index }) => `
+            <div class="tenant-row" onclick="selectAndOpenTenant(${index})">
+              <div class="tenant-left">
+                <div class="avatar-circle">${escapeHTML(tenant.initials)}</div>
+                <div class="tenant-meta">
+                  <div class="tenant-name-line">
+                    <div class="tenant-name">${escapeHTML(tenant.fullName)}</div>
+                    <span class="tenant-status ${isTenantActive(tenant) ? "tenant-status--active" : "tenant-status--inactive"}">
+                      ${isTenantActive(tenant) ? "Actif" : "Inactif"}
+                    </span>
+                  </div>
+                  <div class="tenant-sub">${escapeHTML(tenant.residenceClosed)}</div>
+                </div>
+              </div>
+            </div>
+          `).join("")
+        : '<p class="tenant-empty-state">Aucun locataire ne correspond à la recherche.</p>';
+    }
+
     function getNextContractNumber() {
       const lastNumber = tenants.reduce((maximum, tenant) => {
         const match = /^CTR-(\d+)$/.exec(tenant.contractNumber || "");
@@ -174,6 +237,7 @@
       const newTenant = {
         id: `local-${Date.now()}`,
         matricule,
+        status: "active",
         contractNumber,
         contract: { number: contractNumber, status: "Nouveau" },
         initials: `${lastName.charAt(0)}${firstName.charAt(0)}`.toLocaleUpperCase("fr"),
@@ -272,20 +336,25 @@
             <div class="card-header-row">
               <div class="card-header-icon">${userIcon}</div>
               <h2 class="card-title">Nombre de locataires</h2>
+              <span class="tenant-count" aria-label="${tenants.length} locataires">${tenants.length}</span>
             </div>
-            <div class="tenant-list">
-              ${tenants.map((t, idx) => `
-                <div class="tenant-row" onclick="selectAndOpenTenant(${idx})">
-                  <div class="tenant-left">
-                    <div class="avatar-circle">${escapeHTML(t.initials)}</div>
-                    <div class="tenant-meta">
-                      <div class="tenant-name">${escapeHTML(t.fullName)}</div>
-                      <div class="tenant-sub">${escapeHTML(t.residenceClosed)}</div>
-                    </div>
-                  </div>
-                </div>
-              `).join("")}
+            <div class="tenant-search-controls">
+              <label class="tenant-search-field">
+                <span class="visually-hidden">Rechercher par nom, matricule ou téléphone</span>
+                <span class="tenant-search-icon" aria-hidden="true">⌕</span>
+                <input id="tenantSearchInput" type="search" value="${escapeHTML(tenantSearchQuery)}" placeholder="Nom, matricule, téléphone..." autocomplete="off" />
+              </label>
+              <label class="tenant-filter-field">
+                <span class="visually-hidden">Filtrer les locataires par statut</span>
+                <select id="tenantStatusFilter">
+                  <option value="all" ${tenantStatusFilter === "all" ? "selected" : ""}>Tous</option>
+                  <option value="active" ${tenantStatusFilter === "active" ? "selected" : ""}>Actifs</option>
+                  <option value="inactive" ${tenantStatusFilter === "inactive" ? "selected" : ""}>Inactifs</option>
+                </select>
+              </label>
             </div>
+            <div class="tenant-results-summary"><span id="tenantResultCount"></span></div>
+            <div class="tenant-list" id="closedTenantList"></div>
           </div>
 
           <div class="info-card">
@@ -319,6 +388,7 @@
             </div>
           </div>
         `;
+        renderClosedTenantRows();
       } else {
         // ÉTAT 2 : CARNET OUVERT (Image 2)
         rightSidebar.innerHTML = `
@@ -450,6 +520,16 @@
     document.getElementById("cancelTenantModalBtn").addEventListener("click", closeTenantModal);
     tenantModal.addEventListener("click", (event) => {
       if (event.target === tenantModal) closeTenantModal();
+    });
+    rightSidebar.addEventListener("input", (event) => {
+      if (event.target.id !== "tenantSearchInput") return;
+      tenantSearchQuery = event.target.value;
+      renderClosedTenantRows();
+    });
+    rightSidebar.addEventListener("change", (event) => {
+      if (event.target.id !== "tenantStatusFilter") return;
+      tenantStatusFilter = event.target.value;
+      renderClosedTenantRows();
     });
 
     // Initialisation

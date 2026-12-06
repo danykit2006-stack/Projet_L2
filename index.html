@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImmoGest Pro — Gestionnaire de Résidences & Locataires</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #0b0f19;
+      --bg-surface: #111827;
+      --bg-card: rgba(30, 41, 59, 0.55);
+      --bg-card-hover: rgba(30, 41, 59, 0.85);
+      --border: rgba(148, 163, 184, 0.14);
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    
+    body {
+      background-color: var(--bg-app);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08), transparent 35%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      height: 100vh;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand span { font-size: 11px; color: var(--text-muted); display: block; }
+
+    .nav-menu { margin-top: 20px; display: flex; flex-direction: column; gap: 5px; }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.05); color: var(--text-main); }
+    .nav-btn.active { background: rgba(59, 130, 246, 0.15); color: var(--primary); font-weight: 600; }
+
+    .rate-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .rate-box label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px; }
+    .rate-input-group { display: flex; align-items: center; gap: 6px; }
+    .rate-input-group input {
+      width: 100%;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 260px;
+      flex: 1;
+      padding: 28px 36px;
+      max-width: 1440px;
+    }
+
+    header.topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .topbar h2 { font-size: 24px; font-weight: 700; }
+    .topbar p { color: var(--text-muted); font-size: 14px; margin-top: 2px; }
+
+    .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    select, input, textarea {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--primary); }
+    input[readonly] { background: rgba(15, 23, 42, 0.6); color: var(--accent); font-weight: 600; }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: rgba(16, 185, 129, 0.15); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .btn-success:hover { background: rgba(16, 185, 129, 0.25); }
+    .btn-ghost { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--bg-card-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .kpi-title { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+    .kpi-value { font-size: 26px; font-weight: 700; margin: 8px 0 4px; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); }
+
+    /* Views */
+    .view-section { display: none; animation: fadeIn 0.25s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Residence Cards Grid */
+    .residences-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+    .res-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .res-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .tenant-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    /* Tables */
+    .table-wrapper { overflow-x: auto; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    /* Avatar */
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, #3b82f6, #10b981);
+      display: inline-grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* Badges */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .badge-paid { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge-partial { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .badge-late { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .badge-info { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+
+    .progress-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+
+    /* Modals & Multi-Step Wizard */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: grid; }
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 720px;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .close-btn { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; }
+
+    /* Wizard Tabs */
+    .wizard-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .w-tab {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .w-tab.active {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: var(--primary);
+      color: var(--text-main);
+    }
+    .wizard-step { display: none; }
+    .wizard-step.active { display: block; animation: fadeIn 0.2s ease; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+    .photo-preview-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .photo-thumb { width: 74px; height: 74px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+
+    /* Dossier Detail View */
+    .dossier-section { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .dossier-section h4 { font-size: 13px; text-transform: uppercase; color: var(--primary); margin-bottom: 10px; letter-spacing: 0.5px; }
+    .dossier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; font-size: 13px; }
+    .dossier-item span { display: block; font-size: 11px; color: var(--text-muted); }
+
+    /* Receipt Print Styling */
+    .receipt-paper { background: #ffffff; color: #0f172a; padding: 32px; border-radius: 8px; }
+    .receipt-header { display: flex; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px; }
+    .receipt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; font-size: 13px; }
+    .receipt-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .receipt-table th, .receipt-table td { border: 1px solid #cbd5e1; padding: 10px; color: #0f172a; font-size: 13px; }
+    .receipt-table th { background: #f1f5f9; }
+    .receipt-footer { margin-top: 24px; display: flex; justify-content: space-between; font-size: 12px; color: #475569; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptModal, #receiptModal * { visibility: visible; }
+      #receiptModal { position: absolute; inset: 0; background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 72px; padding: 16px 8px; }
+      .brand h1, .brand span, .nav-btn span, .rate-box { display: none; }
+      .main-content { margin-left: 72px; padding: 20px; }
+      .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-icon">IG</div>
+        <div>
+          <h1>ImmoGest Pro</h1>
+          <span>Patrimoine & Loyers</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" onclick="switchView('dashboard', this)">📊 <span>Tableau de Bord</span></button>
+        <button class="nav-btn" onclick="switchView('residences', this)">🏢 <span>Résidences</span></button>
+        <button class="nav-btn" onclick="switchView('tenants', this)">👥 <span>Dossiers Locataires</span></button>
+        <button class="nav-btn" onclick="switchView('payments', this)">💵 <span>Loyers & Paiements</span></button>
+        <button class="nav-btn" onclick="switchView('meters', this)">⚡ <span>Compteurs Eau/Élec</span></button>
+        <button class="nav-btn" onclick="switchView('maintenance', this)">🔧 <span>Réparations</span></button>
+        <button class="nav-btn" onclick="switchView('archive', this)">🗂️ <span>Archives Baux</span></button>
+      </nav>
+    </div>
+
+    <div class="rate-box">
+      <label>Taux du jour (1 USD)</label>
+      <div class="rate-input-group">
+        <input type="number" id="exchangeRate" value="2850" onchange="updateRate(this.value)">
+        <span style="font-size:12px; font-weight:600;">CDF</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h2 id="pageTitle">Tableau de Bord Financier</h2>
+        <p id="pageSubtitle">Vue consolidée des résidences, locataires et encaissements</p>
+      </div>
+
+      <div class="controls">
+        <select id="ownerFilter" style="width:auto;" onchange="renderAll()">
+          <option value="ALL">🏢 Tous les Propriétaires</option>
+        </select>
+        <button class="btn btn-ghost" onclick="openModal('residenceModal')">+ Nouvelle Résidence</button>
+        <button class="btn btn-primary" onclick="openNewTenantModal()">+ Nouveau Locataire</button>
+      </div>
+    </header>
+
+    <!-- 1. DASHBOARD -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-title">Résidences & Occupation</div>
+          <div class="kpi-value" id="kpiResidencesCount">0</div>
+          <div class="kpi-sub" id="kpiTenantsCount">0 locataire(s) actif(s)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">Loyers Attendus (Ce mois)</div>
+          <div class="kpi-value" id="kpiExpected">$0</div>
+          <div class="kpi-sub" id="kpiExpectedCdf">0 CDF</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">Total Encaissé</div>
+          <div class="kpi-value" style="color: var(--accent);" id="kpiCollected">$0</div>
+          <div class="kpi-sub" id="kpiRatePercent">0% de recouvrement</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">Reste à Recouvrer / Retards</div>
+          <div class="kpi-value" style="color: var(--danger);" id="kpiRemaining">$0</div>
+          <div class="kpi-sub" id="kpiLateCount">0 locataire(s) hors délai</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>État des Loyers — Novembre 2026</h3>
+          <button class="btn btn-success btn-sm" onclick="openModal('paymentModal')">+ Encaisser un Loyer</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Locataire</th>
+                <th>Résidence & Appartement</th>
+                <th>Loyer</th>
+                <th>Payé</th>
+                <th>Reste</th>
+                <th>Statut & Pénalité</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GESTION DES RÉSIDENCES / BIENS -->
+    <section id="view-residences" class="view-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h3>Résidences</h3>
+            <p style="font-size:13px; color:var(--text-muted);">Enregistrez les résidences, immeubles ou parcelles appartenant aux propriétaires</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('residenceModal')">+ Ajouter une Résidence</button>
+        </div>
+        <div class="residences-grid" id="residencesGrid"></div>
+      </div>
+    </section>
+
+    <!-- 3. DOSSIERS LOCATAIRES -->
+    <section id="view-tenants" class="view-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3>Dossiers Locataires Actifs</h3>
+          <button class="btn btn-primary btn-sm" onclick="openNewTenantModal()">+ Enregistrer un Locataire</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Identité Complète</th>
+                <th>Contact & Urgence</th>
+                <th>Pièce d'Identité</th>
+                <th>Résidence & Appt</th>
+                <th>Bail & Loyer</th>
+                <th>Caution Versée</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tenantsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. HISTORIQUE DES PAIEMENTS -->
+    <section id="view-payments" class="view-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3>Journal des Encaissements & Reçus</h3>
+          <button class="btn btn-success btn-sm" onclick="openModal('paymentModal')">+ Enregistrer un Paiement</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>N° Reçu</th>
+                <th>Date</th>
+                <th>Locataire</th>
+                <th>Libellé / Mois</th>
+                <th>Montant Versé</th>
+                <th>Équivalent USD</th>
+                <th>Mode</th>
+                <th>Reçu PDF</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. COMPTEURS -->
+    <section id="view-meters" class="view-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3>Relevés des Compteurs Partagés (SNEL / REGIDESO)</h3>
+          <button class="btn btn-primary btn-sm" onclick="openModal('meterModal')">+ Nouveau Relevé</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Locataire / Résidence</th>
+                <th>Type</th>
+                <th>Ancien Index</th>
+                <th>Nouvel Index</th>
+                <th>Consommation</th>
+                <th>Montant Facturé</th>
+              </tr>
+            </thead>
+            <tbody id="metersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. MAINTENANCE -->
+    <section id="view-maintenance" class="view-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3>Signalements & Réparations</h3>
+          <button class="btn btn-primary btn-sm" onclick="openModal('ticketModal')">+ Signaler un Incident</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Résidence / Locataire</th>
+                <th>Description</th>
+                <th>Coût</th>
+                <th>Imputation</th>
+                <th>Statut</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ARCHIVES -->
+    <section id="view-archive" class="view-section">
+      <div class="card">
+        <h3>Historique des Anciens Locataires</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Ancien Locataire</th>
+                <th>Résidence & Appt</th>
+                <th>Période</th>
+                <th>Caution Versée</th>
+                <th>Caution Restituée</th>
+                <th>Observations de Sortie</th>
+              </tr>
+            </thead>
+            <tbody id="archiveTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: NOUVELLE RÉSIDENCE / BIEN -->
+  <div class="modal-overlay" id="residenceModal">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <button class="close-btn" onclick="closeModal('residenceModal')">&times;</button>
+        <h3>Ajouter une Résidenc</h3>
+      </div>
+      <form onsubmit="addResidence(event)">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Nom de la Résidence *</label>
+            <input type="text" id="resName" required placeholder="Ex: Résidence Les Palmiers ou Villa Gombe">
+          </div>
+          <div class="form-group">
+            <label>Propriétaire (Bailleur) *</label>
+            <input type="text" id="resOwner" required placeholder="Ex: M. Kabamba">
+          </div>
+          <div class="form-group">
+            <label>Type de Bien</label>
+            <select id="resType">
+              <option value="Immeuble / Résidence">Immeuble / Résidence</option>
+              <option value="Parcelle / Appartements">Parcelle / Appartements</option>
+              <option value="Villa">Villa</option>
+              <option value="Immeuble Commercial">Immeuble Commercial</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Commune / Quartier *</label>
+            <input type="text" id="resCommune" required placeholder="Ex: Gombe, Kinshasa">
+          </div>
+          <div class="form-group">
+            <label>Capacité (Nombre de portes / appts)</label>
+            <input type="number" id="resCapacity" min="1" value="4" required>
+          </div>
+          <div class="form-group full">
+            <label>Adresse complète *</label>
+            <input type="text" id="resAddress" required placeholder="Av. de la Justice N°14">
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('residenceModal')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer la Résidence</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: FORMULAIRE COMPLET NOUVEAU LOCATAIRE (6 SECTIONS) -->
+  <div class="modal-overlay" id="tenantModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Nouveau Dossier Locataire & Contrat de Bail</h3>
+        <button class="close-btn" onclick="closeModal('tenantModal')">&times;</button>
+      </div>
+
+      <div class="wizard-tabs">
+        <button type="button" class="w-tab active" onclick="goWizardStep(1)">1. Identité</button>
+        <button type="button" class="w-tab" onclick="goWizardStep(2)">2. Coordonnées</button>
+        <button type="button" class="w-tab" onclick="goWizardStep(3)">3. Documents ID</button>
+        <button type="button" class="w-tab" onclick="goWizardStep(4)">4. Bail & Résidence</button>
+        <button type="button" class="w-tab" onclick="goWizardStep(5)">5. Finances</button>
+        <button type="button" class="w-tab" onclick="goWizardStep(6)">6. État des lieux</button>
+      </div>
+
+      <form id="fullTenantForm" onsubmit="saveFullTenant(event)">
+        <!-- ÉTAPE 1 : INFORMATIONS PERSONNELLES -->
+        <div class="wizard-step active" id="step-1">
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label>Nom *</label>
+              <input type="text" id="tLastName" required placeholder="Ex: Mbala">
+            </div>
+            <div class="form-group">
+              <label>Postnom *</label>
+              <input type="text" id="tMiddleName" required placeholder="Ex: Kabeya">
+            </div>
+            <div class="form-group">
+              <label>Prénom *</label>
+              <input type="text" id="tFirstName" required placeholder="Ex: Jonathan">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Sexe</label>
+              <select id="tGender">
+                <option value="Masculin">Masculin</option>
+                <option value="Féminin">Féminin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Date de naissance</label>
+              <input type="date" id="tDob" value="1998-04-15">
+            </div>
+            <div class="form-group">
+              <label>Nationalité</label>
+              <input type="text" id="tNationality" value="Congolaise">
+            </div>
+            <div class="form-group">
+              <label>État civil</label>
+              <select id="tMarital">
+                <option value="Célibataire">Célibataire</option>
+                <option value="Marié(e)">Marié(e)</option>
+                <option value="Divorcé(e)">Divorcé(e)</option>
+                <option value="Veuf/Veuve">Veuf/Veuve</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Photo de profil du locataire</label>
+              <input type="file" id="tAvatarFile" accept="image/*" onchange="handleSingleImage(this, 'avatarPreview')">
+              <div id="avatarPreview" class="photo-preview-grid"></div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-primary" onclick="goWizardStep(2)">Suivant : Coordonnées →</button>
+          </div>
+        </div>
+
+        <!-- ÉTAPE 2 : COORDONNÉES -->
+        <div class="wizard-step" id="step-2">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Téléphone principal *</label>
+              <input type="text" id="tPhone1" required placeholder="+243 812 000 000">
+            </div>
+            <div class="form-group">
+              <label>Téléphone secondaire (Facultatif)</label>
+              <input type="text" id="tPhone2" placeholder="+243 990 000 000">
+            </div>
+            <div class="form-group">
+              <label>Adresse e-mail</label>
+              <input type="email" id="tEmail" placeholder="exemple@gmail.com">
+            </div>
+            <div class="form-group">
+              <label>Adresse actuelle</label>
+              <input type="text" id="tPrevAddress" placeholder="Gombe, Kinshasa">
+            </div>
+            <div class="form-group">
+              <label>Personne à contacter en urgence (Nom & Prénom) *</label>
+              <input type="text" id="tEmergName" required placeholder="Ex: Marie Mbala">
+            </div>
+            <div class="form-group">
+              <label>Téléphone d'urgence *</label>
+              <input type="text" id="tEmergPhone" required placeholder="+243 899 000 000">
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <button type="button" class="btn btn-ghost" onclick="goWizardStep(1)">← Précédent</button>
+            <button type="button" class="btn btn-primary" onclick="goWizardStep(3)">Suivant : Documents ID →</button>
+          </div>
+        </div>
+
+        <!-- ÉTAPE 3 : DOCUMENTS D'IDENTIFICATION -->
+        <div class="wizard-step" id="step-3">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Type de pièce d'identité *</label>
+              <select id="tDocType">
+                <option value="Carte d'électeur">Carte d'électeur</option>
+                <option value="Passeport">Passeport</option>
+                <option value="Permis de conduire">Permis de conduire</option>
+                <option value="Carte de résident">Carte de résident</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Numéro de la pièce *</label>
+              <input type="text" id="tDocNumber" required placeholder="Ex: 30984512098">
+            </div>
+            <div class="form-group">
+              <label>Date d'expiration (si applicable)</label>
+              <input type="date" id="tDocExpiry">
+            </div>
+            <div class="form-group">
+              <label>Copie numérique du document (Scan / Photo)</label>
+              <input type="file" id="tDocFile" accept="image/*" onchange="handleSingleImage(this, 'docPreview')">
+              <div id="docPreview" class="photo-preview-grid"></div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <button type="button" class="btn btn-ghost" onclick="goWizardStep(2)">← Précédent</button>
+            <button type="button" class="btn btn-primary" onclick="goWizardStep(4)">Suivant : Informations Locatives →</button>
+          </div>
+        </div>
+
+        <!-- ÉTAPE 4 : INFORMATIONS LOCATIVES -->
+        <div class="wizard-step" id="step-4">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Bien immobilier (Résidence / Immeuble) *</label>
+              <select id="tResidenceSelect" required></select>
+            </div>
+            <div class="form-group">
+              <label>Appartement / Numéro de porte *</label>
+              <input type="text" id="tApartment" required placeholder="Ex: Appt B2 ou Porte 04">
+            </div>
+            <div class="form-group">
+              <label>Date d'entrée (occupation) *</label>
+              <input type="date" id="tMoveInDate" required>
+            </div>
+            <div class="form-group">
+              <label>Date de début du bail *</label>
+              <input type="date" id="tLeaseStart" required>
+            </div>
+            <div class="form-group">
+              <label>Durée du bail</label>
+              <select id="tLeaseDuration">
+                <option value="6 mois">6 mois</option>
+                <option value="1 an" selected>1 an</option>
+                <option value="2 ans">2 ans</option>
+                <option value="Durée indéterminée">Durée indéterminée</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Fréquence de paiement</label>
+              <select id="tFrequency">
+                <option value="Mensuelle" selected>Mensuelle</option>
+                <option value="Trimestrielle">Trimestrielle</option>
+                <option value="Semestrielle">Semestrielle</option>
+              </select>
+            </div>
+            <div class="form-grid-3 full">
+              <div class="form-group">
+                <label>Montant du loyer *</label>
+                <input type="number" id="tRentAmount" required min="1" value="300" oninput="recalcFinancialPreview()">
+              </div>
+              <div class="form-group">
+                <label>Devise</label>
+                <select id="tCurrency" onchange="recalcFinancialPreview()">
+                  <option value="USD">USD ($)</option>
+                  <option value="CDF">CDF (FC)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Caution *</label>
+                <input type="number" id="tDepositRequired" required min="0" value="600">
+              </div>
+            </div>
+            <div class="form-group full">
+              <label>Jour d'échéance chaque mois (1 à 28)</label>
+              <input type="number" id="tDueDay" value="5" min="1" max="28" required>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <button type="button" class="btn btn-ghost" onclick="goWizardStep(3)">← Précédent</button>
+            <button type="button" class="btn btn-primary" onclick="goWizardStep(5)">Suivant : Finances →</button>
+          </div>
+        </div>
+
+        <!-- ÉTAPE 5 : INFORMATIONS FINANCIÈRES -->
+        <div class="wizard-step" id="step-5">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Mode de paiement préféré</label>
+              <select id="tPayMethod">
+                <option value="Espèces">Espèces (Cash)</option>
+                <option value="Mobile Money">Mobile Money (M-Pesa / Airtel / Orange)</option>
+                <option value="Virement Bancaire">Banque (Virement)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Numéro de compte ou téléphone Mobile Money (Facultatif)</label>
+              <input type="text" id="tPayAccount" placeholder="Ex: +243 812 XXX XXX ou IBAN">
+            </div>
+            <div class="form-group">
+              <label>Montant de la caution versée</label>
+              <input type="number" id="tDepositPaid" value="600" min="0">
+            </div>
+            <div class="form-group">
+              <label>Montant déjà payé (Loyer — enregistré dans la table Paiements)</label>
+              <input type="number" id="tInitialRentPaid" value="0" min="0" oninput="recalcFinancialPreview()">
+            </div>
+            <div class="form-group full">
+              <label>Solde restant à payer sur le premier mois (Calculé automatiquement)</label>
+              <input type="text" id="tInitialBalance" readonly value="300 USD">
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <button type="button" class="btn btn-ghost" onclick="goWizardStep(4)">← Précédent</button>
+            <button type="button" class="btn btn-primary" onclick="goWizardStep(6)">Suivant : État des lieux →</button>
+          </div>
+        </div>
+
+        <!-- ÉTAPE 6 : INFORMATIONS COMPLÉMENTAIRES & ÉTAT DES LIEUX -->
+        <div class="wizard-step" id="step-6">
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label>Nombre de personnes occupant le logement</label>
+              <input type="number" id="tOccupants" value="1" min="1">
+            </div>
+            <div class="form-group">
+              <label>Nombre d'enfants</label>
+              <input type="number" id="tChildren" value="0" min="0">
+            </div>
+            <div class="form-group">
+              <label>Animaux domestiques</label>
+              <select id="tPets">
+                <option value="Aucun">Aucun</option>
+                <option value="Chien">Chien</option>
+                <option value="Chat">Chat</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Observations particulières & État des lieux à l'entrée</label>
+            <textarea id="tNotes" rows="3" placeholder="Ex: Peinture neuve, clés remises (3 jeux), compteur SNEL à 4120 kWh..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>État des lieux à l'entrée avec photos</label>
+            <input type="file" id="tInspectionFiles" accept="image/*" multiple onchange="handleMultipleImages(this, 'inspectionPreview')">
+            <div id="inspectionPreview" class="photo-preview-grid"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:16px;">
+            <button type="button" class="btn btn-ghost" onclick="goWizardStep(5)">← Précédent</button>
+            <button type="submit" class="btn btn-success">✓ Valider le Dossier & Créer le Bail</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: FICHE DÉTAILLÉE LOCATAIRE -->
+  <div class="modal-overlay" id="dossierModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Fiche Complète du Locataire</h3>
+        <button class="close-btn" onclick="closeModal('dossierModal')">&times;</button>
+      </div>
+      <div id="dossierContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ENREGISTRER PAIEMENT -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3>Encaisser un Loyer (Total ou Partiel)</h3>
+        <button class="close-btn" onclick="closeModal('paymentModal')">&times;</button>
+      </div>
+      <form onsubmit="addPayment(event)">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Sélectionner le Locataire</label>
+            <select id="pTenantId" required></select>
+          </div>
+          <div class="form-group">
+            <label>Mois concerné</label>
+            <input type="text" id="pMonth" value="Novembre 2026" required>
+          </div>
+          <div class="form-group">
+            <label>Devise de paiement</label>
+            <select id="pCurrency">
+              <option value="USD">USD ($)</option>
+              <option value="CDF">CDF (Franc Congolais)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Montant versé</label>
+            <input type="number" id="pAmount" required min="1" step="any" placeholder="Ex: 250">
+          </div>
+          <div class="form-group">
+            <label>Mode de règlement</label>
+            <select id="pMethod">
+              <option value="Espèces">Espèces (Cash)</option>
+              <option value="Mobile Money">Mobile Money</option>
+              <option value="Virement Bancaire">Virement Bancaire</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('paymentModal')">Annuler</button>
+          <button type="submit" class="btn btn-success">Valider & Générer Reçu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: RELEVE COMPTEUR -->
+  <div class="modal-overlay" id="meterModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3>Nouveau Relevé d'Index</h3>
+        <button class="close-btn" onclick="closeModal('meterModal')">&times;</button>
+      </div>
+      <form onsubmit="addMeterReading(event)">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Locataire</label>
+            <select id="mTenantId" required></select>
+          </div>
+          <div class="form-group">
+            <label>Type de compteur</label>
+            <select id="mType">
+              <option value="Électricité (kWh)">Électricité (SNEL - kWh)</option>
+              <option value="Eau (m³)">Eau (REGIDESO - m³)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tarif Unitaire (USD)</label>
+            <input type="number" id="mRate" step="0.01" value="0.15" required>
+          </div>
+          <div class="form-group">
+            <label>Ancien Index</label>
+            <input type="number" id="mPrev" required min="0">
+          </div>
+          <div class="form-group">
+            <label>Nouvel Index</label>
+            <input type="number" id="mCurr" required min="0">
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('meterModal')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: TICKET REPARATION -->
+  <div class="modal-overlay" id="ticketModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3>Signaler une Réparation</h3>
+        <button class="close-btn" onclick="closeModal('ticketModal')">&times;</button>
+      </div>
+      <form onsubmit="addTicket(event)">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Locataire / Résidence concernée</label>
+            <select id="kTenantId" required></select>
+          </div>
+          <div class="form-group full">
+            <label>Description de la panne</label>
+            <input type="text" id="kDesc" required placeholder="Ex: Fuite d'eau sous évier cuisine">
+          </div>
+          <div class="form-group">
+            <label>Coût estimé (USD)</label>
+            <input type="number" id="kCost" required min="0" value="35">
+          </div>
+          <div class="form-group">
+            <label>À la charge de</label>
+            <select id="kPayer">
+              <option value="Propriétaire">Propriétaire</option>
+              <option value="Locataire">Locataire</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('ticketModal')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Créer le Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 7: APERCU RECU PDF -->
+  <div class="modal-overlay" id="receiptModal">
+    <div class="modal" style="max-width: 650px;">
+      <div class="modal-header no-print">
+        <h3>Quittance / Reçu Officiel</h3>
+        <button class="close-btn" onclick="closeModal('receiptModal')">&times;</button>
+      </div>
+      <div id="receiptContent" class="receipt-paper"></div>
+      <div class="no-print" style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button class="btn btn-ghost" onclick="closeModal('receiptModal')">Fermer</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer / Sauvegarder PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- BASE DE DONNÉES RELATIONNELLE INITIALE ---
+    const defaultData = {
+      rate: 2850,
+      residences: [
+        { id: 101, name: "Résidence Les Palmiers", owner: "M. Kabamba", type: "Immeuble / Résidence", commune: "Limete", capacity: 6, address: "12ème Rue Résidentiel, N°45" },
+        { id: 102, name: "Immeuble Étoile", owner: "Mme Ngalula", type: "Immeuble / Résidence", commune: "Gombe", capacity: 4, address: "Av. Colonel Ebeya, N°18" }
+      ],
+      tenants: [
+        {
+          id: 1, lastName: "Mbala", middleName: "Kabeya", firstName: "Jonathan", gender: "Masculin", dob: "1998-04-15", nationality: "Congolaise", marital: "Célibataire", avatar: "",
+          phone1: "+243 812 345 678", phone2: "+243 998 111 222", email: "jonathan.mbala@gmail.com", prevAddress: "Gombe, Kinshasa", emergName: "Hélène Kabeya", emergPhone: "+243 899 444 555",
+          docType: "Carte d'électeur", docNumber: "30981245789", docExpiry: "2028-12-31", docImage: "",
+          residenceId: 101, apartment: "Appt A1", moveInDate: "2026-01-01", leaseStart: "2026-01-01", leaseDuration: "1 an",
+          rent: 400, currency: "USD", depositRequired: 800, depositPaid: 800, frequency: "Mensuelle", dueDay: 5,
+          payMethod: "Virement Bancaire", payAccount: "Rawbank 05100-0192837-01",
+          occupants: 2, children: 0, pets: "Aucun", notes: "Peinture refaite à neuf. Compteur SNEL initial : 4120.", inspectionPhotos: []
+        },
+        {
+          id: 2, lastName: "Mbuyi", middleName: "Tshilombo", firstName: "Sarah", gender: "Féminin", dob: "1994-09-22", nationality: "Congolaise", marital: "Marié(e)", avatar: "",
+          phone1: "+243 998 765 432", phone2: "", email: "sarah.mbuyi@yahoo.fr", prevAddress: "Ngaliema, Kinshasa", emergName: "David Mbuyi", emergPhone: "+243 810 222 333",
+          docType: "Passeport", docNumber: "OP0982341", docExpiry: "2029-06-15", docImage: "",
+          residenceId: 101, apartment: "Appt A2", moveInDate: "2026-03-01", leaseStart: "2026-03-01", leaseDuration: "1 an",
+          rent: 350, currency: "USD", depositRequired: 700, depositPaid: 700, frequency: "Mensuelle", dueDay: 5,
+          payMethod: "Mobile Money", payAccount: "+243 998 765 432",
+          occupants: 4, children: 2, pets: "Aucun", notes: "Famille avec 2 enfants. 2 jeux de clés remis.", inspectionPhotos: []
+        },
+        {
+          id: 3, lastName: "Lumumba", middleName: "Kanku", firstName: "Hervé", gender: "Masculin", dob: "1990-11-10", nationality: "Congolaise", marital: "Marié(e)", avatar: "",
+          phone1: "+243 824 111 222", phone2: "", email: "h.lumumba@outlook.com", prevAddress: "Bandalungwa", emergName: "Claire Kanku", emergPhone: "+243 850 777 888",
+          docType: "Carte d'électeur", docNumber: "40129834712", docExpiry: "", docImage: "",
+          residenceId: 102, apartment: "Appt 3B", moveInDate: "2026-06-01", leaseStart: "2026-06-01", leaseDuration: "2 ans",
+          rent: 600, currency: "USD", depositRequired: 1200, depositPaid: 1200, frequency: "Mensuelle", dueDay: 10,
+          payMethod: "Espèces", payAccount: "",
+          occupants: 3, children: 1, pets: "Chat", notes: "Climatiseurs vérifiés à l'entrée.", inspectionPhotos: []
+        }
+      ],
+      payments: [
+        { id: "REC-2026-001", date: "2026-11-03", tenantId: 1, month: "Novembre 2026", amount: 400, currency: "USD", usdEquivalent: 400, method: "Virement Bancaire" },
+        { id: "REC-2026-002", date: "2026-11-04", tenantId: 2, month: "Novembre 2026", amount: 570000, currency: "CDF", usdEquivalent: 200, method: "Mobile Money" }
+      ],
+      meters: [
+        { id: 1, date: "2026-11-01", tenantId: 1, type: "Électricité (kWh)", prev: 4120, curr: 4380, rate: 0.15, total: 39.00 }
+      ],
+      tickets: [
+        { id: 1, date: "2026-11-12", tenantId: 2, desc: "Remplacement serrure porte principale", cost: 45, payer: "Propriétaire", status: "En cours" }
+      ],
+      archives: [
+        { name: "Didier Ilunga", location: "Résidence Les Palmiers — Appt A1", period: "Jan 2024 - Déc 2025", depositPaid: 800, depositReturned: 720, reason: "Mutation professionnelle (80$ retenus pour peinture)" }
+      ]
+    };
+
+    let db = JSON.parse(localStorage.getItem('immogest_v3_db')) || defaultData;
+    let tempUploads = { avatar: "", docImage: "", inspectionPhotos: [] };
+
+    function saveDB() {
+      localStorage.setItem('immogest_v3_db', JSON.stringify(db));
+    }
+
+    // --- GESTION DES UPLOADS IMAGES ---
+    function handleSingleImage(input, previewId) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if (previewId === 'avatarPreview') tempUploads.avatar = e.target.result;
+        if (previewId === 'docPreview') tempUploads.docImage = e.target.result;
+        document.getElementById(previewId).innerHTML = `<img src="${e.target.result}" class="photo-thumb">`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleMultipleImages(input, previewId) {
+      tempUploads.inspectionPhotos = [];
+      const container = document.getElementById(previewId);
+      container.innerHTML = "";
+      Array.from(input.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          tempUploads.inspectionPhotos.push(e.target.result);
+          container.innerHTML += `<img src="${e.target.result}" class="photo-thumb">`;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // --- NAVIGATION & MODALS ---
+    function switchView(viewName, btn) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`view-${viewName}`).classList.add('active');
+      btn.classList.add('active');
+
+      const titles = {
+        dashboard: ["Tableau de Bord Financier", "Vue consolidée des résidences, locataires et encaissements"],
+        residences: ["Résidences", "Gestion des résidences, immeubles et parcelles des bailleurs"],
+        tenants: ["Dossiers Locataires", "Fiches complètes d'identité, baux, pièces justificatives et états des lieux"],
+        payments: ["Loyers & Paiements", "Journal comptable des encaissements en USD/CDF et quittances PDF"],
+        meters: ["Compteurs Eau & Électricité", "Relevés d'index SNEL / REGIDESO"],
+        maintenance: ["Réparations & Incidents", "Suivi des travaux et imputation des coûts"],
+        archive: ["Historique des Anciens Locataires", "Registre des baux clôturés"]
+      };
+      document.getElementById('pageTitle').innerText = titles[viewName][0];
+      document.getElementById('pageSubtitle').innerText = titles[viewName][1];
+    }
+
+    function openModal(id) {
+      populateCommonSelects();
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function goWizardStep(stepNum) {
+      document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.w-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(`step-${stepNum}`).classList.add('active');
+      document.querySelectorAll('.w-tab')[stepNum - 1].classList.add('active');
+    }
+
+    function openNewTenantModal() {
+      if (db.residences.length === 0) {
+        alert("Veuillez d'abord ajouter une résidence.");
+        return;
+      }
+      document.getElementById('fullTenantForm').reset();
+      tempUploads = { avatar: "", docImage: "", inspectionPhotos: [] };
+      document.getElementById('avatarPreview').innerHTML = "";
+      document.getElementById('docPreview').innerHTML = "";
+      document.getElementById('inspectionPreview').innerHTML = "";
+
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('tMoveInDate').value = today;
+      document.getElementById('tLeaseStart').value = today;
+
+      document.getElementById('tResidenceSelect').innerHTML = db.residences
+        .map(r => `<option value="${r.id}">${r.name} (${r.owner} — ${r.commune})</option>`)
+        .join('');
+
+      recalcFinancialPreview();
+      goWizardStep(1);
+      document.getElementById('tenantModal').classList.add('open');
+    }
+
+    function recalcFinancialPreview() {
+      const rent = parseFloat(document.getElementById('tRentAmount').value) || 0;
+      const paid = parseFloat(document.getElementById('tInitialRentPaid').value) || 0;
+      const curr = document.getElementById('tCurrency').value;
+      const bal = Math.max(0, rent - paid);
+      document.getElementById('tInitialBalance').value = `${bal.toLocaleString()} ${curr}`;
+    }
+
+    function updateRate(newRate) {
+      db.rate = parseFloat(newRate) || 2850;
+      saveDB();
+      renderAll();
+    }
+
+    // --- HELPERS RELATIONNELS ---
+    function getFullName(t) {
+      return `${t.lastName.toUpperCase()} ${t.middleName} ${t.firstName}`;
+    }
+
+    function getLocationLabel(t) {
+      const r = db.residences.find(x => x.id === t.residenceId);
+      return `${r ? r.name : 'Résidence'} — ${t.apartment}`;
+    }
+
+    function getResidenceOwner(residenceId) {
+      const r = db.residences.find(x => x.id === residenceId);
+      return r ? r.owner : "Propriétaire";
+    }
+
+    function getRentUsd(t) {
+      return t.currency === "CDF" ? (t.rent / db.rate) : t.rent;
+    }
+
+    function getTenantPaidForMonth(tenantId, month = "Novembre 2026") {
+      return db.payments
+        .filter(p => p.tenantId === tenantId && p.month === month)
+        .reduce((sum, p) => sum + p.usdEquivalent, 0);
+    }
+
+    function getLateStatus(tenant, balance) {
+      const currentDay = 22;
+      if (balance <= 0.01) return { label: "Soldé", class: "badge-paid", penalty: 0 };
+      if (currentDay > tenant.dueDay) {
+        const daysLate = currentDay - tenant.dueDay;
+        const penalty = Math.round(balance * 0.05);
+        return { label: `Retard (${daysLate}j) +$${penalty} pén.`, class: "badge-late", penalty };
+      }
+      return { label: "Paiement Partiel", class: "badge-partial", penalty: 0 };
+    }
+
+    // --- RENDU GLOBAL ---
+    function renderAll() {
+      document.getElementById('exchangeRate').value = db.rate;
+      const selectedOwner = document.getElementById('ownerFilter').value;
+
+      const owners = [...new Set(db.residences.map(r => r.owner))];
+      document.getElementById('ownerFilter').innerHTML =
+        `<option value="ALL">🏢 Tous les Propriétaires (${owners.length})</option>` +
+        owners.map(o => `<option value="${o}" ${o === selectedOwner ? 'selected' : ''}>👤 ${o}</option>`).join('');
+
+      const filteredResidences = selectedOwner === "ALL" ? db.residences : db.residences.filter(r => r.owner === selectedOwner);
+      const resIds = filteredResidences.map(r => r.id);
+      const filteredTenants = db.tenants.filter(t => resIds.includes(t.residenceId));
+      const tenantIds = filteredTenants.map(t => t.id);
+
+      // KPIs
+      document.getElementById('kpiResidencesCount').innerText = `${filteredResidences.length} Bien(s)`;
+      document.getElementById('kpiTenantsCount').innerText = `${filteredTenants.length} locataire(s) actif(s)`;
+
+      let totalExpected = 0, totalCollected = 0, lateCount = 0;
+      filteredTenants.forEach(t => {
+        const rentUsd = getRentUsd(t);
+        const paid = getTenantPaidForMonth(t.id);
+        const bal = Math.max(0, rentUsd - paid);
+        totalExpected += rentUsd;
+        totalCollected += paid;
+        if (bal > 0.01 && 22 > t.dueDay) lateCount++;
+      });
+
+      const remaining = Math.max(0, totalExpected - totalCollected);
+      const pct = totalExpected > 0 ? Math.round((totalCollected / totalExpected) * 100) : 0;
+
+      document.getElementById('kpiExpected').innerText = `$${totalExpected.toFixed(0)}`;
+      document.getElementById('kpiExpectedCdf').innerText = `${Math.round(totalExpected * db.rate).toLocaleString()} CDF`;
+      document.getElementById('kpiCollected').innerText = `$${totalCollected.toFixed(2)}`;
+      document.getElementById('kpiRatePercent').innerText = `${pct}% de recouvrement`;
+      document.getElementById('kpiRemaining').innerText = `$${remaining.toFixed(2)}`;
+      document.getElementById('kpiLateCount').innerText = `${lateCount} locataire(s) en retard`;
+
+      // Dashboard Table
+      document.getElementById('dashboardTableBody').innerHTML = filteredTenants.map(t => {
+        const rentUsd = getRentUsd(t);
+        const paid = getTenantPaidForMonth(t.id);
+        const bal = Math.max(0, rentUsd - paid);
+        const status = getLateStatus(t, bal);
+        const progress = Math.min(100, Math.round((paid / rentUsd) * 100));
+
+        return `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${t.avatar ? `<img src="${t.avatar}" class="avatar">` : `<div class="avatar">${t.lastName[0]}${t.firstName[0]}</div>`}
+                <div>
+                  <strong>${getFullName(t)}</strong><br>
+                  <span style="font-size:11px; color:var(--text-muted)">${t.phone1}</span>
+                </div>
+              </div>
+            </td>
+            <td>${getLocationLabel(t)}</td>
+            <td><strong>$${rentUsd.toFixed(0)}</strong> <span style="font-size:11px;color:var(--text-muted)">(${t.rent} ${t.currency})</span></td>
+            <td>
+              $${paid.toFixed(2)}
+              <div class="progress-bg"><div class="progress-fill" style="width:${progress}%"></div></div>
+            </td>
+            <td style="color:${bal > 0.01 ? 'var(--danger)' : 'var(--accent)'}; font-weight:600;">$${bal.toFixed(2)}</td>
+            <td><span class="badge ${status.class}">${status.label}</span></td>
+            <td>
+              <button class="btn btn-ghost btn-sm" onclick="viewDossier(${t.id})">Dossier</button>
+              ${bal > 0.01 ? `<button class="btn btn-success btn-sm" onclick="quickPay(${t.id}, ${bal.toFixed(2)})">Encaisser</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Résidences Grid
+      document.getElementById('residencesGrid').innerHTML = filteredResidences.map(r => {
+        const occupants = db.tenants.filter(t => t.residenceId === r.id);
+        return `
+          <div class="res-card">
+            <div>
+              <div class="res-header">
+                <div>
+                  <h4 style="font-size:16px;">🏢 ${r.name}</h4>
+                  <span style="font-size:12px; color:var(--text-muted);">${r.type} • ${r.commune}</span><br>
+                  <span style="font-size:11px; color:var(--text-muted);">${r.address}</span>
+                </div>
+                <span class="badge badge-info">${r.owner}</span>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
+                Occupation : <strong>${occupants.length} / ${r.capacity}</strong> logement(s) occupé(s)
+              </div>
+              ${occupants.length > 0 ? occupants.map(t => `
+                <div class="tenant-chip">
+                  <div>
+                    <strong>${t.apartment}</strong> — ${getFullName(t)}
+                  </div>
+                  <span class="badge badge-paid">${t.rent} ${t.currency}</span>
+                </div>
+              `).join('') : `<div style="font-size:12px; color:var(--text-muted); font-style:italic; padding:8px 0;">Aucun locataire enregistré dans cette résidence.</div>`}
+            </div>
+            <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+              <button class="btn btn-ghost btn-sm" onclick="openTenantForResidence(${r.id})">+ Placer un locataire ici</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Table Dossiers Locataires
+      document.getElementById('tenantsTableBody').innerHTML = filteredTenants.map(t => `
+        <tr>
+          <td>
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${t.avatar ? `<img src="${t.avatar}" class="avatar">` : `<div class="avatar">${t.lastName[0]}${t.firstName[0]}</div>`}
+              <div>
+                <strong>${getFullName(t)}</strong><br>
+                <span style="font-size:11px; color:var(--text-muted)">${t.gender} • ${t.nationality} • ${t.marital}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            ${t.phone1}<br>
+            <span style="font-size:11px; color:var(--warning)">Urgence: ${t.emergName} (${t.emergPhone})</span>
+          </td>
+          <td>
+            <strong>${t.docType}</strong><br>
+            <span style="font-size:11px; color:var(--text-muted)">N° ${t.docNumber}</span>
+          </td>
+          <td>${getLocationLabel(t)}</td>
+          <td>
+            <strong>${t.rent} ${t.currency}</strong> / ${t.frequency}<br>
+            <span style="font-size:11px; color:var(--text-muted)">Bail: ${t.leaseDuration} (Éch. le ${t.dueDay})</span>
+          </td>
+          <td><span class="badge badge-paid">${t.depositPaid} ${t.currency}</span></td>
+          <td>
+            <button class="btn btn-primary btn-sm" onclick="viewDossier(${t.id})">👁️ Fiche</button>
+            <button class="btn btn-ghost btn-sm" onclick="archiveTenant(${t.id})">Clôturer</button>
+          </td>
+        </tr>
+      `).join('');
+
+      // Table Paiements
+      const filteredPayments = db.payments.filter(p => tenantIds.includes(p.tenantId));
+      document.getElementById('paymentsTableBody').innerHTML = filteredPayments.slice().reverse().map(p => {
+        const t = db.tenants.find(x => x.id === p.tenantId);
+        return `
+          <tr>
+            <td><strong>${p.id}</strong></td>
+            <td>${p.date}</td>
+            <td>${t ? getFullName(t) : 'Locataire'}</td>
+            <td>${p.month}</td>
+            <td><strong>${p.amount.toLocaleString()} ${p.currency}</strong></td>
+            <td>$${p.usdEquivalent.toFixed(2)}</td>
+            <td>${p.method}</td>
+            <td><button class="btn btn-primary btn-sm" onclick="showReceipt('${p.id}')">📄 Reçu PDF</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      // Table Compteurs
+      document.getElementById('metersTableBody').innerHTML = db.meters.filter(m => tenantIds.includes(m.tenantId)).slice().reverse().map(m => {
+        const t = db.tenants.find(x => x.id === m.tenantId);
+        return `
+          <tr>
+            <td>${m.date}</td>
+            <td><strong>${t ? getFullName(t) : ''}</strong><br><span style="font-size:11px;color:var(--text-muted)">${t ? getLocationLabel(t) : ''}</span></td>
+            <td>${m.type}</td>
+            <td>${m.prev}</td>
+            <td>${m.curr}</td>
+            <td><strong>${m.curr - m.prev} unités</strong></td>
+            <td style="color:var(--warning); font-weight:700;">$${m.total.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Table Tickets
+      document.getElementById('ticketsTableBody').innerHTML = db.tickets.filter(k => tenantIds.includes(k.tenantId)).slice().reverse().map(k => {
+        const t = db.tenants.find(x => x.id === k.tenantId);
+        const isRes = k.status === "Résolu";
+        return `
+          <tr>
+            <td>${k.date}</td>
+            <td><strong>${t ? getLocationLabel(t) : ''}</strong></td>
+            <td>${k.desc}</td>
+            <td>$${k.cost}</td>
+            <td>${k.payer}</td>
+            <td><span class="badge ${isRes ? 'badge-paid' : 'badge-partial'}">${k.status}</span></td>
+            <td>${!isRes ? `<button class="btn btn-success btn-sm" onclick="resolveTicket(${k.id})">Résoudre</button>` : '✓'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Table Archives
+      document.getElementById('archiveTableBody').innerHTML = db.archives.map(a => `
+        <tr>
+          <td><strong>${a.name}</strong></td>
+          <td>${a.location}</td>
+          <td>${a.period}</td>
+          <td>$${a.depositPaid}</td>
+          <td style="color:var(--accent); font-weight:600;">$${a.depositReturned}</td>
+          <td>${a.reason}</td>
+        </tr>
+      `).join('');
+    }
+
+    // --- ACTIONS & ENREGISTREMENTS ---
+    function populateCommonSelects() {
+      const tOpts = db.tenants.map(t => `<option value="${t.id}">${getFullName(t)} — ${getLocationLabel(t)}</option>`).join('');
+      document.getElementById('pTenantId').innerHTML = tOpts;
+      document.getElementById('mTenantId').innerHTML = tOpts;
+      document.getElementById('kTenantId').innerHTML = tOpts;
+    }
+
+    function addResidence(e) {
+      e.preventDefault();
+      db.residences.push({
+        id: Date.now(),
+        name: document.getElementById('resName').value,
+        owner: document.getElementById('resOwner').value,
+        type: document.getElementById('resType').value,
+        commune: document.getElementById('resCommune').value,
+        capacity: parseInt(document.getElementById('resCapacity').value) || 1,
+        address: document.getElementById('resAddress').value
+      });
+      saveDB();
+      closeModal('residenceModal');
+      e.target.reset();
+      renderAll();
+    }
+
+    function openTenantForResidence(resId) {
+      openNewTenantModal();
+      document.getElementById('tResidenceSelect').value = resId;
+    }
+
+    function saveFullTenant(e) {
+      e.preventDefault();
+      const tenantId = Date.now();
+      const rent = parseFloat(document.getElementById('tRentAmount').value);
+      const currency = document.getElementById('tCurrency').value;
+      const initialRentPaid = parseFloat(document.getElementById('tInitialRentPaid').value) || 0;
+      const payMethod = document.getElementById('tPayMethod').value;
+
+      const newTenant = {
+        id: tenantId,
+        lastName: document.getElementById('tLastName').value,
+        middleName: document.getElementById('tMiddleName').value,
+        firstName: document.getElementById('tFirstName').value,
+        gender: document.getElementById('tGender').value,
+        dob: document.getElementById('tDob').value,
+        nationality: document.getElementById('tNationality').value,
+        marital: document.getElementById('tMarital').value,
+        avatar: tempUploads.avatar,
+        phone1: document.getElementById('tPhone1').value,
+        phone2: document.getElementById('tPhone2').value,
+        email: document.getElementById('tEmail').value,
+        prevAddress: document.getElementById('tPrevAddress').value,
+        emergName: document.getElementById('tEmergName').value,
+        emergPhone: document.getElementById('tEmergPhone').value,
+        docType: document.getElementById('tDocType').value,
+        docNumber: document.getElementById('tDocNumber').value,
+        docExpiry: document.getElementById('tDocExpiry').value,
+        docImage: tempUploads.docImage,
+        residenceId: parseInt(document.getElementById('tResidenceSelect').value),
+        apartment: document.getElementById('tApartment').value,
+        moveInDate: document.getElementById('tMoveInDate').value,
+        leaseStart: document.getElementById('tLeaseStart').value,
+        leaseDuration: document.getElementById('tLeaseDuration').value,
+        rent: rent,
+        currency: currency,
+        depositRequired: parseFloat(document.getElementById('tDepositRequired').value) || 0,
+        depositPaid: parseFloat(document.getElementById('tDepositPaid').value) || 0,
+        frequency: document.getElementById('tFrequency').value,
+        dueDay: parseInt(document.getElementById('tDueDay').value),
+        payMethod: payMethod,
+        payAccount: document.getElementById('tPayAccount').value,
+        occupants: parseInt(document.getElementById('tOccupants').value) || 1,
+        children: parseInt(document.getElementById('tChildren').value) || 0,
+        pets: document.getElementById('tPets').value,
+        notes: document.getElementById('tNotes').value,
+        inspectionPhotos: tempUploads.inspectionPhotos
+      };
+
+      // 1. Enregistrer le locataire
+      db.tenants.push(newTenant);
+
+      // 2. Si un loyer initial a été versé, l'enregistrer dans la table PAYMENTS
+      if (initialRentPaid > 0) {
+        const usdEq = currency === "USD" ? initialRentPaid : (initialRentPaid / db.rate);
+        db.payments.push({
+          id: `REC-2026-00${db.payments.length + 1}`,
+          date: new Date().toISOString().split('T')[0],
+          tenantId: tenantId,
+          month: "Novembre 2026",
+          amount: initialRentPaid,
+          currency: currency,
+          usdEquivalent: usdEq,
+          method: payMethod
+        });
+      }
+
+      saveDB();
+      closeModal('tenantModal');
+      renderAll();
+    }
+
+    function viewDossier(id) {
+      const t = db.tenants.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('dossierContent').innerHTML = `
+        <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
+          ${t.avatar ? `<img src="${t.avatar}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;">` : `<div class="avatar" style="width:68px;height:68px;font-size:22px;">${t.lastName[0]}${t.firstName[0]}</div>`}
+          <div>
+            <h3 style="font-size:19px;">${getFullName(t)}</h3>
+            <p style="font-size:13px; color:var(--text-muted);">${getLocationLabel(t)} • Bailleur : ${getResidenceOwner(t.residenceId)}</p>
+          </div>
+        </div>
+
+        <div class="dossier-section">
+          <h4>1. Informations Personnelles & Coordonnées</h4>
+          <div class="dossier-grid">
+            <div class="dossier-item"><span>Sexe / État civil</span>${t.gender} • ${t.marital}</div>
+            <div class="dossier-item"><span>Date naissance / Nationalité</span>${t.dob} • ${t.nationality}</div>
+            <div class="dossier-item"><span>Téléphones</span>${t.phone1} ${t.phone2 ? '/ ' + t.phone2 : ''}</div>
+            <div class="dossier-item"><span>E-mail</span>${t.email || 'Non renseigné'}</div>
+            <div class="dossier-item"><span>Contact d'urgence</span>${t.emergName} (${t.emergPhone})</div>
+            <div class="dossier-item"><span>Occupation logement</span>${t.occupants} pers. (${t.children} enfant(s)) • Animaux: ${t.pets}</div>
+          </div>
+        </div>
+
+        <div class="dossier-section">
+          <h4>2. Documents d'Identification</h4>
+          <div class="dossier-grid">
+            <div class="dossier-item"><span>Pièce présentée</span>${t.docType}</div>
+            <div class="dossier-item"><span>Numéro</span>${t.docNumber}</div>
+            <div class="dossier-item"><span>Expiration</span>${t.docExpiry || 'N/A'}</div>
+          </div>
+          ${t.docImage ? `<div style="margin-top:10px;"><img src="${t.docImage}" style="max-height:140px; border-radius:8px; border:1px solid var(--border);"></div>` : ''}
+        </div>
+
+        <div class="dossier-section">
+          <h4>3. Contrat de Bail & Finances</h4>
+          <div class="dossier-grid">
+            <div class="dossier-item"><span>Entrée / Début bail</span>${t.moveInDate} / ${t.leaseStart}</div>
+            <div class="dossier-item"><span>Durée / Fréquence</span>${t.leaseDuration} (${t.frequency})</div>
+            <div class="dossier-item"><span>Loyer Mensuel</span><strong>${t.rent} ${t.currency}</strong> (Échéance le ${t.dueDay})</div>
+            <div class="dossier-item"><span>Caution Versée</span><strong>${t.depositPaid} / ${t.depositRequired} ${t.currency}</strong></div>
+            <div class="dossier-item"><span>Mode préféré</span>${t.payMethod} ${t.payAccount ? '(' + t.payAccount + ')' : ''}</div>
+          </div>
+        </div>
+
+        <div class="dossier-section" style="border:none;">
+          <h4>4. État des Lieux & Observations</h4>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">${t.notes || 'Aucune observation particulière.'}</p>
+          <div class="photo-preview-grid">
+            ${(t.inspectionPhotos || []).map(src => `<img src="${src}" class="photo-thumb" style="width:100px;height:100px;">`).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('dossierModal').classList.add('open');
+    }
+
+    function quickPay(tenantId, balance) {
+      openModal('paymentModal');
+      document.getElementById('pTenantId').value = tenantId;
+      document.getElementById('pCurrency').value = "USD";
+      document.getElementById('pAmount').value = balance;
+    }
+
+    function addPayment(e) {
+      e.preventDefault();
+      const tenantId = parseInt(document.getElementById('pTenantId').value);
+      const currency = document.getElementById('pCurrency').value;
+      const amount = parseFloat(document.getElementById('pAmount').value);
+      const usdEquivalent = currency === "USD" ? amount : (amount / db.rate);
+      const receiptId = `REC-2026-00${db.payments.length + 1}`;
+
+      db.payments.push({
+        id: receiptId,
+        date: new Date().toISOString().split('T')[0],
+        tenantId,
+        month: document.getElementById('pMonth').value,
+        amount,
+        currency,
+        usdEquivalent,
+        method: document.getElementById('pMethod').value
+      });
+
+      saveDB();
+      closeModal('paymentModal');
+      renderAll();
+      showReceipt(receiptId);
+    }
+
+    function addMeterReading(e) {
+      e.preventDefault();
+      const prev = parseFloat(document.getElementById('mPrev').value);
+      const curr = parseFloat(document.getElementById('mCurr').value);
+      if (curr < prev) { alert("Le nouvel index doit être supérieur ou égal à l'ancien."); return; }
+      const rate = parseFloat(document.getElementById('mRate').value);
+
+      db.meters.push({
+        id: Date.now(),
+        date: new Date().toISOString().split('T')[0],
+        tenantId: parseInt(document.getElementById('mTenantId').value),
+        type: document.getElementById('mType').value,
+        prev, curr, rate,
+        total: (curr - prev) * rate
+      });
+      saveDB();
+      closeModal('meterModal');
+      renderAll();
+    }
+
+    function addTicket(e) {
+      e.preventDefault();
+      db.tickets.push({
+        id: Date.now(),
+        date: new Date().toISOString().split('T')[0],
+        tenantId: parseInt(document.getElementById('kTenantId').value),
+        desc: document.getElementById('kDesc').value,
+        cost: parseFloat(document.getElementById('kCost').value),
+        payer: document.getElementById('kPayer').value,
+        status: "En cours"
+      });
+      saveDB();
+      closeModal('ticketModal');
+      renderAll();
+    }
+
+    function resolveTicket(id) {
+      const ticket = db.tickets.find(t => t.id === id);
+      if (ticket) ticket.status = "Résolu";
+      saveDB();
+      renderAll();
+    }
+
+    function archiveTenant(id) {
+      const idx = db.tenants.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const t = db.tenants[idx];
+      const returned = prompt(`Clôture du bail de ${getFullName(t)}.\nCaution versée : ${t.depositPaid} ${t.currency}.\nMontant restitué après état des lieux :`, t.depositPaid);
+      if (returned === null) return;
+
+      db.archives.push({
+        name: getFullName(t),
+        location: getLocationLabel(t),
+        period: `${t.leaseStart} au ${new Date().toISOString().split('T')[0]}`,
+        depositPaid: t.depositPaid,
+        depositReturned: parseFloat(returned) || 0,
+        reason: "Clôture de bail & Libération du logement"
+      });
+      db.tenants.splice(idx, 1);
+      saveDB();
+      renderAll();
+    }
+
+    function showReceipt(receiptId) {
+      const p = db.payments.find(x => x.id === receiptId);
+      const t = db.tenants.find(x => x.id === p.tenantId);
+      const rentUsd = t ? getRentUsd(t) : p.usdEquivalent;
+      const totalPaidMonth = t ? getTenantPaidForMonth(t.id, p.month) : p.usdEquivalent;
+      const remaining = Math.max(0, rentUsd - totalPaidMonth);
+
+      document.getElementById('receiptContent').innerHTML = `
+        <div class="receipt-header">
+          <div>
+            <h2 style="margin:0; font-size:20px;">QUITTANCE DE LOYER</h2>
+            <p style="margin:4px 0 0; font-size:12px; color:#475569;">ImmoGest Pro — Gestion Immobilière Certifiée</p>
+          </div>
+          <div style="text-align:right;">
+            <strong>N° ${p.id}</strong><br>
+            <span style="font-size:12px;">Date : ${p.date}</span>
+          </div>
+        </div>
+
+        <div class="receipt-grid">
+          <div>
+            <strong>BAILLEUR / PROPRIÉTAIRE :</strong><br>
+            ${t ? getResidenceOwner(t.residenceId) : '-'}<br>
+            Résidence louée : ${t ? getLocationLabel(t) : '-'}
+          </div>
+          <div>
+            <strong>LOCATAIRE :</strong><br>
+            ${t ? getFullName(t) : 'Locataire Archivé'}<br>
+            Tél : ${t ? t.phone1 : 'N/A'}
+          </div>
+        </div>
+
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>Désignation</th>
+              <th>Période</th>
+              <th>Mode</th>
+              <th>Montant Versé</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Loyer (${remaining <= 0.01 ? 'Soldé' : 'Paiement Partiel'})</td>
+              <td>${p.month}</td>
+              <td>${p.method}</td>
+              <td><strong>${p.amount.toLocaleString()} ${p.currency}</strong> ($${p.usdEquivalent.toFixed(2)})</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="background:#f8fafc; padding:12px; border-radius:6px; font-size:13px; border:1px solid #e2e8f0;">
+          <strong>Situation du mois (${p.month}) :</strong><br>
+          Loyer contractuel : $${rentUsd.toFixed(2)} | Total versé : $${totalPaidMonth.toFixed(2)} | 
+          <span style="color:${remaining > 0.01 ? '#dc2626' : '#059669'}; font-weight:700;">
+            Reste à payer : $${remaining.toFixed(2)}
+          </span>
+        </div>
+
+        <div class="receipt-footer">
+          <div>Taux appliqué : 1 USD = ${db.rate} CDF</div>
+          <div style="text-align:right;">
+            <strong>Cachet & Signature du Bailleur</strong><br><br>
+            ___________________________
+          </div>
+        </div>
+      `;
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
