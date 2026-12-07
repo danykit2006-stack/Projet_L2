@@ -185,13 +185,13 @@
 
     @keyframes notebook-open {
       from {
-        width: 390px;
-        height: 510px;
-        transform: rotateZ(7deg) rotateY(-12deg) rotateX(6deg);
+        width: var(--notebook-closed-width, 390px);
+        height: var(--notebook-closed-height, 510px);
+        transform: var(--notebook-closed-transform, rotateZ(7deg) rotateY(-12deg) rotateX(6deg));
       }
       to {
         width: var(--notebook-open-width, 670px);
-        height: 495px;
+        height: var(--notebook-open-height, 495px);
         transform: rotateZ(0) rotateY(0) rotateX(0);
       }
     }
@@ -199,13 +199,13 @@
     @keyframes notebook-close {
       from {
         width: var(--notebook-open-width, 670px);
-        height: 495px;
+        height: var(--notebook-open-height, 495px);
         transform: rotateZ(0) rotateY(0) rotateX(0);
       }
       to {
-        width: 390px;
-        height: 510px;
-        transform: rotateZ(7deg) rotateY(-12deg) rotateX(6deg);
+        width: var(--notebook-closed-width, 390px);
+        height: var(--notebook-closed-height, 510px);
+        transform: var(--notebook-closed-transform, rotateZ(7deg) rotateY(-12deg) rotateX(6deg));
       }
     }
 
@@ -286,10 +286,15 @@
     /* Conteneur principal du carnet */
     .notebook-wrapper {
       position: relative;
-      width: 390px;
-      height: 510px;
+      --notebook-closed-width: 390px;
+      --notebook-closed-height: 510px;
+      --notebook-open-width: 670px;
+      --notebook-open-height: 495px;
+      --notebook-closed-transform: rotateZ(7deg) rotateY(-12deg) rotateX(6deg);
+      width: var(--notebook-closed-width);
+      height: var(--notebook-closed-height);
       transform-style: preserve-3d;
-      transform: rotateZ(7deg) rotateY(-12deg) rotateX(6deg);
+      transform: var(--notebook-closed-transform);
       cursor: pointer;
     }
 
@@ -359,7 +364,7 @@
       position: absolute;
       inset: 11px 13px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       border-radius: 10px;
       overflow: hidden;
       opacity: 0;
@@ -376,6 +381,104 @@
 
     .notebook-wrapper.is-closing .open-spread {
       animation: pages-close 0.65s ease both;
+    }
+
+    .page-turn-stack {
+      position: absolute;
+      z-index: 5;
+      inset: 11px 13px;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .page-turn {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 50%;
+      border-left: 1px solid rgba(160, 134, 100, 0.32);
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0 13px,
+          rgba(143, 116, 82, 0.08) 13px 14px
+        ),
+        linear-gradient(90deg, #f5eddf, #fffdf7 18%, #f3ead9);
+      box-shadow: 3px 1px 5px rgba(67, 45, 27, 0.14);
+      transform-origin: left center;
+      transform: rotateY(0);
+      transform-style: preserve-3d;
+      opacity: 0;
+      backface-visibility: hidden;
+    }
+
+    .page-turn::after {
+      position: absolute;
+      inset: 0;
+      border-left: 1px solid rgba(160, 134, 100, 0.24);
+      background: linear-gradient(270deg, #eee3d1, #fbf7ee 24%, #f4eddf);
+      transform: rotateY(180deg);
+      backface-visibility: hidden;
+      content: "";
+    }
+
+    .page-turn--one {
+      z-index: 3;
+    }
+
+    .page-turn--two {
+      z-index: 2;
+    }
+
+    .page-turn--three {
+      z-index: 1;
+    }
+
+    .notebook-wrapper.is-open .page-turn {
+      animation: page-turn-open 0.48s ease-in-out 0.08s forwards;
+    }
+
+    .notebook-wrapper.is-open .page-turn--two {
+      animation-delay: 0.2s;
+    }
+
+    .notebook-wrapper.is-open .page-turn--three {
+      animation-delay: 0.32s;
+    }
+
+    .notebook-wrapper.is-closing .page-turn {
+      animation: page-turn-close 0.48s ease-in-out both;
+    }
+
+    .notebook-wrapper.is-closing .page-turn--two {
+      animation-delay: 0.12s;
+    }
+
+    .notebook-wrapper.is-closing .page-turn--three {
+      animation-delay: 0.24s;
+    }
+
+    @keyframes page-turn-open {
+      from {
+        opacity: 1;
+        transform: rotateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: rotateY(-180deg);
+      }
+    }
+
+    @keyframes page-turn-close {
+      from {
+        opacity: 0;
+        transform: rotateY(-180deg);
+      }
+      to {
+        opacity: 1;
+        transform: rotateY(0);
+      }
     }
 
     /* Pliure centrale réaliste du carnet ouvert */
@@ -401,6 +504,8 @@
 
     /* Page de gauche : Infos du locataire actif */
     .page-left {
+      min-width: 0;
+      min-height: 0;
       padding: 24px 24px 20px 26px;
       border-right: 1px solid rgba(160, 134, 100, 0.25);
       display: flex;
@@ -484,6 +589,8 @@
 
     /* Page de droite : Tableau REGIDESO / SNEL & Bas de fiche */
     .page-right {
+      min-width: 0;
+      min-height: 0;
       padding: 20px 22px 18px 24px;
       display: flex;
       flex-direction: column;
@@ -532,6 +639,7 @@
     .utility-table {
       width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
       font-size: 0.58rem;
       color: #4f3d2b;
       margin-bottom: 8px;
@@ -606,6 +714,15 @@
       transform: rotateY(0);
       opacity: 1;
       z-index: 10;
+    }
+
+    .front-cover-window {
+      position: absolute;
+      z-index: 10;
+      inset: 0;
+      overflow: clip;
+      pointer-events: none;
+      transform-style: preserve-3d;
     }
 
     .notebook-wrapper.is-open .front-cover-flap {
@@ -1302,6 +1419,7 @@
       }
       .notebook-wrapper {
         --notebook-open-width: min(94vw, 650px);
+        --notebook-open-height: 495px;
         max-width: 650px;
       }
     }
@@ -1311,6 +1429,8 @@
       .notebook-wrapper .book-pages-edge,
       .notebook-wrapper .open-spread,
       .notebook-wrapper .front-cover-flap,
+      .notebook-wrapper.is-open .page-turn,
+      .notebook-wrapper.is-closing .page-turn,
       .notebook-wrapper .leather-case,
       .topbar,
       .workspace-grid > .barre-laterale,
@@ -1319,9 +1439,792 @@
         animation-duration: 0.01ms;
         animation-delay: 0ms;
       }
+    }
+
+    @media (max-width: 520px) {
+      .app-container {
+        padding: 14px 14px 28px;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: 46px minmax(0, 1fr) 42px;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .brand-home-btn {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .top-user-badge {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+      }
+
+      .topbar .onglets-filtres {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        padding: 4px;
+        border-radius: 16px;
+      }
+
+      .topbar .bouton-onglet {
+        min-width: 0;
+        padding: 8px 4px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+      }
+
+      .workspace-grid {
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+      }
+
+      .workspace-grid > .barre-laterale {
+        display: none;
+      }
+
+      .center-stage,
+      .right-sidebar {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .center-stage {
+        min-height: 0;
+      }
+
+      .center-stage > .entete-titre {
+        text-align: center;
+      }
+
+      .titre-tableau {
+        font-size: clamp(1.35rem, 6vw, 1.65rem);
+      }
+
+      .sous-titre-tableau {
+        font-size: 0.86rem;
+      }
+
+      .notebook-wrapper {
+        --notebook-closed-width: min(338px, calc(100vw - 56px));
+        --notebook-closed-height: min(432px, calc(130.77vw - 57.54px));
+        --notebook-open-width: min(94vw, 650px);
+        --notebook-open-height: min(410px, 112vw);
+        --notebook-closed-transform: rotateZ(1deg) rotateY(-3deg) rotateX(1.5deg);
+        max-width: 100%;
+        margin: 0 auto;
+      }
+
+      .page-left,
+      .page-right {
+        min-width: 0;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+
+      .page-left {
+        padding: 14px 10px 12px;
+      }
+
+      .page-right {
+        padding: 14px 9px 12px;
+      }
+
+      .page-header-ornament {
+        margin-bottom: 9px;
+      }
+
+      .ornament-flourish {
+        font-size: 0.68rem;
+        letter-spacing: 2px;
+      }
+
+      .page-title-serif {
+        font-size: 0.68rem;
+        letter-spacing: 0.04em;
+      }
+
+      .tenant-sheet-list {
+        gap: 7px;
+      }
+
+      .sheet-field {
+        padding-bottom: 5px;
+      }
+
+      .sheet-label {
+        font-size: 0.61rem;
+      }
+
+      .sheet-value {
+        font-size: 0.68rem;
+        overflow-wrap: anywhere;
+      }
+
+      .sheet-value.highlight-name {
+        font-size: 0.76rem;
+      }
+
+      .close-book-btn {
+        max-width: 100%;
+        padding: 4px 6px;
+        font-size: 0.58rem;
+      }
+
+      .utility-header {
+        font-size: 0.72rem;
+      }
+
+      .year-line {
+        gap: 3px;
+        font-size: 0.58rem;
+      }
+
+      .year-line input {
+        width: 56px;
+      }
+
+      .utility-table {
+        font-size: 0.48rem;
+      }
+
+      .utility-table th,
+      .utility-table td {
+        padding: 1px;
+      }
+
+      .utility-table th {
+        font-size: 0.43rem;
+        overflow-wrap: anywhere;
+      }
+
+      .utility-entry {
+        padding: 1px 0;
+        font-size: 0.46rem;
+      }
+
+      .utility-notes {
+        gap: 4px;
+        font-size: 0.5rem;
+        overflow-wrap: anywhere;
+      }
+
+      .note-row {
+        min-width: 0;
+      }
+
+      .note-row span {
+        white-space: normal;
+      }
+
+      .note-row-triple {
+        gap: 3px;
+      }
+
+      .cover-front-face {
+        padding: 18px 14px;
+      }
+
+      .cover-embossed-title {
+        font-size: clamp(1.45rem, 7.2vw, 2rem);
+        overflow-wrap: anywhere;
+      }
+
+      .cover-embossed-subtitle {
+        font-size: 0.68rem;
+      }
+
+      .bottom-cta-zone {
+        width: 100%;
+        margin-top: 20px;
+      }
+
+      .right-sidebar {
+        max-width: 100%;
+        gap: 12px;
+      }
+
+      .info-card {
+        min-width: 0;
+        padding: 15px;
+      }
 
       .modal-backdrop,
       .modal-card {
         transition-duration: 0.01ms;
+      }
+    }
+ 
+    .book-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .close-book-btn,
+    .terminate-contract-btn,
+    .view-all-tenants-btn,
+    .tenant-detail-dialog button {
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .close-book-btn:hover,
+    .terminate-contract-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(74, 53, 37, 0.12);
+    }
+
+    .terminate-contract-btn {
+      padding: 5px 10px;
+      border: 1px solid rgba(151, 79, 62, 0.3);
+      border-radius: 7px;
+      color: #854638;
+      background: rgba(179, 91, 72, 0.09);
+      font: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .terminate-contract-btn:hover:not(:disabled) {
+      color: #fffaf2;
+      background: #8c4d3e;
+    }
+
+    .terminate-contract-btn:disabled {
+      border-color: rgba(84, 105, 78, 0.18);
+      color: #61745b;
+      background: rgba(91, 132, 89, 0.1);
+      cursor: not-allowed;
+    }
+
+    .view-all-tenants-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      padding: 6px 10px;
+      border: 1px solid rgba(184, 156, 114, 0.3);
+      border-radius: 999px;
+      color: #745532;
+      background: rgba(255, 252, 246, 0.7);
+      font: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .view-all-tenants-btn:hover {
+      color: #fffaf2;
+      background: #65482e;
+      transform: translateY(-1px);
+    }
+
+    .view-all-tenants-btn:focus-visible,
+    .terminate-contract-btn:focus-visible,
+    .tenant-detail-dialog button:focus-visible {
+      outline: 3px solid rgba(167, 124, 78, 0.38);
+      outline-offset: 3px;
+    }
+
+    .btn-fiche:hover,
+    .btn-cloturer:hover:not(:disabled) {
+      box-shadow: 0 5px 12px rgba(74, 53, 37, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .btn-cloturer:disabled {
+      background: #8b8b7b;
+      cursor: not-allowed;
+    }
+
+    .tenant-detail-dialog {
+      width: min(700px, calc(100vw - 32px));
+      max-width: none;
+      max-height: 88vh;
+      margin: auto;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      color: var(--ink-dark);
+      background: transparent;
+    }
+
+    .tenant-detail-dialog[open] {
+      animation: tenant-detail-dialog-in 280ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    }
+
+    .tenant-detail-dialog.is-closing {
+      animation: tenant-detail-dialog-out 180ms ease both;
+    }
+
+    .tenant-detail-dialog::backdrop {
+      background: rgba(35, 24, 16, 0.42);
+      backdrop-filter: blur(7px);
+      animation: tenant-detail-backdrop-in 220ms ease both;
+    }
+
+    .tenant-detail-dialog.is-closing::backdrop {
+      animation: tenant-detail-backdrop-out 180ms ease both;
+    }
+
+    .tenant-detail-dialog__panel {
+      position: relative;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 26px;
+      background:
+        radial-gradient(ellipse at 100% 0, rgba(226, 198, 161, 0.28), transparent 38%),
+        linear-gradient(145deg, #fffdf9, #f8efe3);
+      box-shadow: 0 28px 80px rgba(46, 31, 18, 0.3), inset 0 1px 0 #fff;
+      scrollbar-color: #cdb394 transparent;
+      scrollbar-width: thin;
+    }
+
+    .tenant-detail-dialog__panel::before {
+      position: absolute;
+      top: 0;
+      left: 28px;
+      width: 64px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, #9d7043, #d6b58c);
+      content: "";
+    }
+
+    .tenant-detail-dialog__header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .tenant-detail-dialog__eyebrow {
+      margin-bottom: 7px;
+      color: #9a7752;
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .tenant-detail-dialog__title {
+      max-width: 560px;
+      color: #38291c;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.55rem, 4vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.05;
+      overflow-wrap: anywhere;
+    }
+
+    .tenant-detail-dialog__close {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      place-items: center;
+      border: 1px solid rgba(113, 83, 54, 0.12);
+      border-radius: 50%;
+      color: #674d34;
+      background: rgba(255, 255, 255, 0.68);
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .tenant-detail-dialog__close:hover {
+      color: #fffaf2;
+      background: #684a2e;
+      transform: rotate(90deg);
+    }
+
+    .tenant-detail-overview {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 16px;
+      border: 1px solid rgba(139, 103, 66, 0.13);
+      border-radius: 17px;
+      background: rgba(239, 225, 206, 0.42);
+    }
+
+    .tenant-detail-avatar,
+    .tenant-all-avatar {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      border: 1px solid rgba(184, 156, 114, 0.2);
+      border-radius: 15px;
+      color: #765735;
+      background: linear-gradient(145deg, #fff9ee, #e8d5b8);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .tenant-detail-overview p {
+      margin-bottom: 4px;
+      color: #8a765f;
+      font-size: 0.72rem;
+    }
+
+    .tenant-detail-overview strong {
+      color: #493622;
+      font-size: 0.9rem;
+    }
+
+    .tenant-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .tenant-detail-field {
+      display: grid;
+      min-width: 0;
+      gap: 7px;
+      padding: 13px;
+      border: 1px solid rgba(139, 103, 66, 0.11);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.68);
+      transition: transform 170ms ease, box-shadow 170ms ease;
+    }
+
+    .tenant-detail-field:hover {
+      box-shadow: 0 8px 18px rgba(90, 62, 37, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .tenant-detail-field > span:first-child {
+      color: #8a765f;
+      font-size: 0.67rem;
+      font-weight: 700;
+    }
+
+    .tenant-detail-field > strong {
+      min-width: 0;
+      color: #493a2b;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .tenant-detail-field .tenant-status {
+      justify-self: start;
+    }
+
+    .tenant-detail-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .tenant-detail-primary,
+    .tenant-detail-secondary,
+    .tenant-all-view-button,
+    .tenant-termination-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 15px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .tenant-detail-primary {
+      color: #fffaf2;
+      background: #65482e;
+      box-shadow: 0 7px 16px rgba(90, 62, 37, 0.16);
+    }
+
+    .tenant-detail-primary:hover {
+      background: #795a3a;
+      box-shadow: 0 10px 20px rgba(90, 62, 37, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .tenant-detail-secondary {
+      border-color: rgba(113, 83, 54, 0.17);
+      color: #745d43;
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .tenant-detail-secondary:hover,
+    .tenant-all-view-button:hover {
+      background: #f0e2d0;
+      transform: translateY(-1px);
+    }
+
+    .tenant-all-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .tenant-all-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid rgba(139, 103, 66, 0.13);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.66);
+      transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
+    }
+
+    .tenant-all-row:hover {
+      border-color: rgba(139, 103, 66, 0.25);
+      box-shadow: 0 8px 18px rgba(90, 62, 37, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .tenant-all-meta {
+      display: grid;
+      min-width: 0;
+      gap: 4px;
+    }
+
+    .tenant-all-meta strong {
+      color: #493a2b;
+      font-size: 0.8rem;
+    }
+
+    .tenant-all-meta > span {
+      color: #83715e;
+      font-size: 0.7rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .tenant-all-view-button {
+      min-height: 36px;
+      padding: 0 11px;
+      border-color: rgba(113, 83, 54, 0.16);
+      color: #684a2e;
+      background: rgba(255, 255, 255, 0.68);
+      white-space: nowrap;
+    }
+
+    .tenant-termination-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 17px;
+      border: 1px solid rgba(161, 77, 67, 0.16);
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(249, 235, 228, 0.9), rgba(255, 250, 243, 0.8));
+    }
+
+    .tenant-termination-icon {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      place-items: center;
+      border-radius: 12px;
+      color: #9b5142;
+      background: #f4dfd8;
+      font-weight: 800;
+    }
+
+    .tenant-termination-notice strong {
+      color: #553b2d;
+      font-size: 0.86rem;
+    }
+
+    .tenant-termination-notice p {
+      margin-top: 5px;
+      color: #796352;
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+
+    .tenant-termination-button {
+      color: #fffaf2;
+      background: #8c4d3e;
+      box-shadow: 0 7px 16px rgba(105, 51, 42, 0.17);
+    }
+
+    .tenant-termination-button:hover {
+      background: #a25644;
+      box-shadow: 0 10px 20px rgba(105, 51, 42, 0.23);
+      transform: translateY(-2px);
+    }
+
+    .tenant-dialog-error {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid rgba(161, 77, 67, 0.18);
+      border-radius: 11px;
+      color: #96473e;
+      background: #fbebe8;
+      font-size: 0.76rem;
+      line-height: 1.4;
+    }
+
+    .tenant-termination-success {
+      display: grid;
+      justify-items: center;
+      gap: 16px;
+      padding: 8px 0 2px;
+      text-align: center;
+    }
+
+    .tenant-termination-success > span {
+      display: grid;
+      width: 56px;
+      height: 56px;
+      place-items: center;
+      border-radius: 50%;
+      color: #3e7657;
+      background: #e5f1e7;
+      box-shadow: 0 0 0 8px rgba(229, 241, 231, 0.55);
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .tenant-termination-success p {
+      max-width: 440px;
+      color: #71604e;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .tenant-dialog-empty {
+      padding: 24px 12px;
+      color: #76634f;
+      text-align: center;
+    }
+
+    @keyframes tenant-detail-dialog-in {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes tenant-detail-dialog-out {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(8px) scale(0.985); }
+    }
+
+    @keyframes tenant-detail-backdrop-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes tenant-detail-backdrop-out {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @media (max-width: 520px) {
+      .book-actions {
+        gap: 6px;
+      }
+
+      .view-all-tenants-btn {
+        padding: 5px 8px;
+        font-size: 0.66rem;
+      }
+
+      .tenant-detail-dialog {
+        width: calc(100vw - 20px);
+        max-height: 90vh;
+      }
+
+      .tenant-detail-dialog__panel {
+        max-height: 90vh;
+        padding: 23px 18px 18px;
+        border-radius: 21px;
+      }
+
+      .tenant-detail-dialog__panel::before {
+        left: 18px;
+      }
+
+      .tenant-detail-dialog__header {
+        margin-bottom: 18px;
+      }
+
+      .tenant-detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .tenant-detail-field {
+        padding: 10px;
+      }
+
+      .tenant-all-row {
+        grid-template-columns: 38px minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .tenant-all-avatar {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+        border-radius: 12px;
+      }
+
+      .tenant-all-meta strong {
+        font-size: 0.73rem;
+      }
+
+      .tenant-all-meta > span {
+        font-size: 0.65rem;
+      }
+
+      .tenant-all-view-button {
+        grid-column: 2 / -1;
+        justify-self: end;
+        min-height: 32px;
+      }
+
+      .tenant-detail-actions {
+        justify-content: stretch;
+      }
+
+      .tenant-detail-actions > button {
+        flex: 1 1 auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tenant-detail-dialog[open],
+      .tenant-detail-dialog.is-closing,
+      .tenant-detail-dialog::backdrop,
+      .tenant-detail-dialog.is-closing::backdrop {
+        animation-duration: 0.01ms;
+        animation-delay: 0ms;
       }
     }

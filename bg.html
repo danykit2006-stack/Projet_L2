@@ -100,7 +100,7 @@
                ========================================================= -->
           <div class="cadre-visuel-maison">
             <img
-              src="../images/house.png"
+              src="images/house.png"
               alt="Résidence moderne avec garage et éclairage chaleureux"
               class="image-maison"
             />
@@ -114,7 +114,7 @@
                   <span class="pastille-icone">⌂</span>
                   <span>Résidence et occupation</span>
                 </h2>
-                <span class="chevron-carte">›</span>
+                <button type="button" class="chevron-carte bouton-agrandir" data-dashboard-dialog="occupation" aria-label="Voir le détail des résidences et de l’occupation" aria-haspopup="dialog">›</button>
               </div>
 
               <div class="bloc-anneau-chiffre">
@@ -136,7 +136,7 @@
             <article class="carte-interface carte-loyer-attendu">
               <div class="entete-carte">
                 <span class="titre-loyer-centre">Loyer Attendu</span>
-                <span class="icone-calendrier" aria-hidden="true">◫</span>
+                <button type="button" class="icone-calendrier bouton-agrandir" data-dashboard-dialog="loyer" aria-label="Voir le détail des loyers" aria-haspopup="dialog">◫</button>
               </div>
 
               <div class="montant-attendu">$1350</div>
@@ -168,6 +168,7 @@
                 <span class="pastille-icone">▤</span>
                 <span>État de loyer</span>
               </h2>
+              <button type="button" class="chevron-carte bouton-agrandir" data-dashboard-dialog="etat-loyer" aria-label="Agrandir l’état des loyers" aria-haspopup="dialog">›</button>
             </div>
 
             <div class="tableau-loyers">
@@ -201,19 +202,15 @@
           <article class="carte-interface carte-ajouter">
             <div class="entete-carte">
               <h2 class="titre-carte">+ Ajouter</h2>
-              <span class="chevron-carte">›</span>
+              <button type="button" class="chevron-carte bouton-agrandir" data-dashboard-dialog="ajouter" aria-label="Ouvrir les actions d’ajout" aria-haspopup="dialog">›</button>
             </div>
 
             <div class="actions-ajout">
-              <button type="button" class="bouton-ajout">
+              <button type="button" class="bouton-ajout" data-add-kind="locataire">
                 <span class="symbole-ajout">+</span>
                 <span class="texte-ajout">Locataire</span>
               </button>
-              <button type="button" class="bouton-ajout">
-                <span class="symbole-ajout">◔</span>
-                <span class="texte-ajout">Client</span>
-              </button>
-              <button type="button" class="bouton-ajout">
+              <button type="button" class="bouton-ajout" data-add-kind="bien">
                 <span class="symbole-ajout">⌂</span>
                 <span class="texte-ajout">Bien<br />Immobilier</span>
               </button>
@@ -226,7 +223,7 @@
                 <span class="icone-cloche" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
                 <span>Notification</span>
               </h2>
-              <span class="chevron-carte">›</span>
+              <button type="button" class="chevron-carte bouton-agrandir" data-dashboard-dialog="notifications" aria-label="Voir toutes les notifications" aria-haspopup="dialog">›</button>
             </div>
 
             <div class="liste-notifications">
@@ -264,5 +261,20 @@
       </main>
     </div>
   </div>
+
+  <dialog class="dashboard-dialog" id="dashboardDialog" aria-labelledby="dashboardDialogTitle">
+    <div class="dashboard-dialog__panel">
+      <header class="dashboard-dialog__header">
+        <div>
+          <p class="dashboard-dialog__eyebrow" id="dashboardDialogEyebrow"></p>
+          <h2 class="dashboard-dialog__title" id="dashboardDialogTitle"></h2>
+        </div>
+        <button type="button" class="dashboard-dialog__close" id="dashboardDialogClose" aria-label="Fermer la fenêtre">×</button>
+      </header>
+      <div class="dashboard-dialog__content" id="dashboardDialogContent"></div>
+    </div>
+  </dialog>
+
+  <script src="js/script.js"></script>
 </body>
 </html>

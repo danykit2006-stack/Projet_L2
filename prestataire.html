@@ -215,12 +215,14 @@
 
                 <!-- 2. Carte + Ajouter -->
                 <article class="carte carte-ajouter">
-                    <div class="entete-carte-fleche" id="btn-ouvrir-ajout">
+                    <div class="entete-carte-fleche">
                         <div class="titre-avec-icone">
                             <i class="fa-solid fa-plus"></i>
                             <h2>Ajouter</h2>
                         </div>
-                        <i class="fa-solid fa-chevron-right fleche-droite"></i>
+                        <button type="button" class="fleche-droite bouton-chevron-prestataire" data-open-prestataire-dialog="ajout" aria-label="Voir les options d’ajout" aria-haspopup="dialog">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
                     </div>
 
                     <div class="actions-rapides">
@@ -247,7 +249,9 @@
                             <i class="fa-regular fa-bell"></i>
                             <h2>Intervention</h2>
                         </div>
-                        <i class="fa-solid fa-chevron-right fleche-droite"></i>
+                        <button type="button" class="fleche-droite bouton-chevron-prestataire" data-open-prestataire-dialog="interventions" aria-label="Voir toutes les interventions" aria-haspopup="dialog">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
                     </div>
 
                     <table class="tableau-interventions">
@@ -281,12 +285,26 @@
         </div>
     </div>
 
-    <!-- MODALE SIMPLE POUR AJOUTER UNE INTERVENTION OU UN PRESTATAIRE -->
-    <div class="modale-overlay" id="modale-ajout">
+    <dialog class="prestataire-view-dialog" id="prestataire-view-dialog" aria-labelledby="prestataire-view-title">
+        <div class="prestataire-view-dialog__panel">
+            <header class="prestataire-view-dialog__header">
+                <div>
+                    <span class="prestataire-view-dialog__eyebrow" id="prestataire-view-eyebrow">Espace prestataires</span>
+                    <h2 class="prestataire-view-dialog__title" id="prestataire-view-title"></h2>
+                    <p class="prestataire-view-dialog__description" id="prestataire-view-description"></p>
+                </div>
+                <button type="button" class="prestataire-view-dialog__close" id="prestataire-view-close" aria-label="Fermer la fenêtre">&times;</button>
+            </header>
+            <div class="prestataire-view-dialog__content" id="prestataire-view-content"></div>
+        </div>
+    </dialog>
+
+    <!-- Fenêtre d'ajout d'un prestataire ou d'une intervention -->
+    <div class="modale-overlay" id="modale-ajout" role="dialog" aria-modal="true" aria-labelledby="titre-modale">
         <div class="modale-contenu">
             <div class="modale-entete">
                 <h3 id="titre-modale">Ajouter un élément</h3>
-                <button class="fermer-modale" id="btn-fermer-modale">&times;</button>
+                <button type="button" class="fermer-modale" id="btn-fermer-modale" aria-label="Fermer la fenêtre">&times;</button>
             </div>
             <form id="formulaire-ajout">
                 <div class="groupe-champ">

@@ -142,7 +142,10 @@
                 </div>
               </div>
 
-              <button type="button" class="close-book-btn" id="closeBookBtn">← Refermer le carnet</button>
+              <div class="book-actions">
+                <button type="button" class="close-book-btn" id="closeBookBtn">← Refermer le carnet</button>
+                <button type="button" class="terminate-contract-btn" id="terminateContractBtn">Rompre le contrat</button>
+              </div>
             </div>
 
             <!-- PAGE DE DROITE (Tableau REGIDESO / SNEL) -->
@@ -195,14 +198,22 @@
             </div>
           </div>
 
+          <div class="page-turn-stack" aria-hidden="true">
+            <span class="page-turn page-turn--one"></span>
+            <span class="page-turn page-turn--two"></span>
+            <span class="page-turn page-turn--three"></span>
+          </div>
+
           <!-- COUVERTURE AVANT QUI PIVOTE EN 3D -->
-          <div class="front-cover-flap">
-            <div class="cover-front-face">
-              <div class="spine-crease"></div>
-              <div class="brass-stud top"></div>
-              <div class="brass-stud bottom"></div>
-              <h1 class="cover-embossed-title">CARNET DE LOYER</h1>
-              <p class="cover-embossed-subtitle">Carnet de Loyer • Gestion Locative</p>
+          <div class="front-cover-window">
+            <div class="front-cover-flap">
+              <div class="cover-front-face">
+                <div class="spine-crease"></div>
+                <div class="brass-stud top"></div>
+                <div class="brass-stud bottom"></div>
+                <h1 class="cover-embossed-title">CARNET DE LOYER</h1>
+                <p class="cover-embossed-subtitle">Carnet de Loyer • Gestion Locative</p>
+              </div>
             </div>
           </div>
         </div>
@@ -278,6 +289,20 @@
       </form>
     </div>
   </div>
+
+  <dialog class="tenant-detail-dialog" id="tenantDetailDialog" aria-labelledby="tenantDetailTitle">
+    <div class="tenant-detail-dialog__panel">
+      <header class="tenant-detail-dialog__header">
+        <div>
+          <p class="tenant-detail-dialog__eyebrow" id="tenantDetailEyebrow"></p>
+          <h2 class="tenant-detail-dialog__title" id="tenantDetailTitle"></h2>
+        </div>
+        <button type="button" class="tenant-detail-dialog__close" id="tenantDetailClose" aria-label="Fermer la fenêtre">×</button>
+      </header>
+      <div class="tenant-detail-dialog__content" id="tenantDetailContent"></div>
+    </div>
+  </dialog>
+
   <script src="./js/locataire.js"></script>
 </body>
 </html>

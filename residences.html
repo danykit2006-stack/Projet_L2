@@ -246,7 +246,9 @@
             <span class="panneau-inferieur__icone" aria-hidden="true">◴</span>
             Activités récentes
           </h2>
-          <a class="panneau-inferieur__lien" href="locataire.html">Voir tout <span aria-hidden="true">→</span></a>
+          <button type="button" class="panneau-inferieur__lien" data-residence-view="activities" aria-haspopup="dialog">
+            Voir tout <span aria-hidden="true">→</span>
+          </button>
         </div>
         <div class="activites-recentes">
           <article class="activite-recente">
@@ -273,7 +275,9 @@
             <span class="panneau-inferieur__icone" aria-hidden="true">⌂</span>
             Biens occupés
           </h2>
-          <a class="panneau-inferieur__lien" href="locataire.html">Voir tous <span aria-hidden="true">→</span></a>
+          <button type="button" class="panneau-inferieur__lien" data-residence-view="occupants" aria-haspopup="dialog">
+            Voir tous <span aria-hidden="true">→</span>
+          </button>
         </div>
         <div class="occupants-recents">
           <div class="occupants-recents__avatars" id="occupantsRecents" aria-label="Locataires actuellement associés"></div>
@@ -288,16 +292,18 @@
   </div>
   </div>
 
-  <!-- Fenêtre qui affiche les détails du bien sélectionné -->
-  <div class="modal" id="modal">
-    <div class="modal-box">
-      <button type="button" class="modal-close" id="closeModal">✕</button>
-      <p class="modal-region" id="modalRegion"></p>
-      <h2 id="modalTitle"></h2>
-      <p id="modalDesc"></p>
-      <p class="modal-tip" id="modalTip"></p>
+  <dialog class="residence-view-dialog" id="residenceViewDialog" aria-labelledby="residenceViewTitle">
+    <div class="residence-view-dialog__panel">
+      <header class="residence-view-dialog__header">
+        <div>
+          <p class="residence-view-dialog__eyebrow" id="residenceViewEyebrow"></p>
+          <h2 class="residence-view-dialog__title" id="residenceViewTitle"></h2>
+        </div>
+        <button type="button" class="residence-view-dialog__close" id="closeResidenceView" aria-label="Fermer la fenêtre">×</button>
+      </header>
+      <div class="residence-view-dialog__content" id="residenceViewContent"></div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Fenêtre et formulaire pour ajouter un bien -->
   <div class="modal" id="ajoutBienModal" aria-hidden="true">
@@ -340,6 +346,16 @@
           <label class="bien-form__champ">
             Capacité (nombre de logements)
             <input name="capacite" type="number" min="1" step="1" inputmode="numeric" required />
+          </label>
+
+          <label class="bien-form__champ">
+            Nombre de chambres
+            <input name="chambres" type="number" min="0" step="1" inputmode="numeric" placeholder="Facultatif" />
+          </label>
+
+          <label class="bien-form__champ">
+            Nombre de pièces
+            <input name="pieces" type="number" min="0" step="1" inputmode="numeric" placeholder="Facultatif" />
           </label>
 
           <label class="bien-form__champ bien-form__champ--large">
