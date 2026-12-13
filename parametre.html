@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Métadonnées essentielles et configuration responsive -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paramètres — ImmoGest</title>
+
+  <style>
+    /* ==========================================================================
+       VARIABLES DE DESIGN & RÉINITIALISATION
+       ========================================================================== */
+    :root {
+      --bg-dark-panel: #f7efe3;
+      --bg-dark-elevated: #fffaf2;
+      --bg-hero-deep: #f5ead8;
+      --bg-hero-mid: #ead7b7;
+      --bg-hero-glow: #cfad77;
+      --accent-yellow: #a77a3f;
+      --accent-lavender: #927b5c;
+      --accent-rose: #c39b61;
+      --accent-rose-hover: #d3b27e;
+      --text-white: #3d3126;
+      --text-muted: rgba(61, 49, 38, 0.68);
+      --border-subtle: rgba(104, 78, 44, 0.16);
+      --font-display: "Helvetica Neue", Arial, sans-serif;
+      --font-sans: "Helvetica Neue", Arial, sans-serif;
+      --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-dark-panel);
+      color: var(--text-white);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent-yellow);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       STRUCTURE PRINCIPALE : BANNIÈRE SUPÉRIEURE + ÉCRAN PARTAGÉ
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* 1. Barre d'annonce supérieure au coucher de soleil tropical */
+    .announcement-bar {
+      position: relative;
+      width: 100%;
+      min-height: 44px;
+      background: linear-gradient(
+        90deg,
+        #6d4779 0%,
+        #b86f8c 22%,
+        #f2b2a8 48%,
+        #e79f9c 74%,
+        #664374 100%
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      overflow: hidden;
+      z-index: 30;
+      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .announcement-scenery {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .announcement-text {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(0.68rem, 1.05vw, 0.82rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #1d1226;
+      text-align: center;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+      user-select: none;
+    }
+
+    /* Corps principal en écran partagé */
+    .main-split {
+      position: relative;
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 44px);
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       2. ZONE HÉROS GAUCHE (DÉGRADÉ CRÉPUSCULE, PARALLAXE, MONOGRAMME VI, BAS)
+       ========================================================================== */
+    .hero-pane {
+      position: relative;
+      flex: 1 1 63%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(20px, 3.2vw, 44px);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 66% 42%, rgba(145, 92, 132, 0.34) 0%, rgba(145, 92, 132, 0) 52%),
+        radial-gradient(circle at 22% 85%, rgba(65, 38, 92, 0.5) 0%, rgba(65, 38, 92, 0) 58%),
+        linear-gradient(135deg, #100c22 0%, #24193f 48%, #4c315a 82%, #342147 100%);
+      transition: flex-basis 0.45s var(--transition-smooth);
+    }
+
+    /* Couche de lueur ambiante animée avec parallaxe */
+    .hero-ambient {
+      position: absolute;
+      inset: -8%;
+      pointer-events: none;
+      transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+      transition: transform 0.22s ease-out;
+      background:
+        radial-gradient(ellipse 46% 38% at 58% 48%, rgba(244, 177, 166, 0.14), transparent 70%),
+        radial-gradient(ellipse 35% 45% at 75% 30%, rgba(150, 118, 198, 0.16), transparent 72%);
+    }
+
+    /* Grain subtil cinématographique */
+    .hero-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.8) 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+    }
+
+    /* Zone centrale contenant le monogramme VI */
+    .hero-center {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 0;
+    }
+
+    .profile-monogram {
+      position: relative;
+      width: clamp(220px, 30vw, 390px);
+      aspect-ratio: 1.48 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate3d(calc(var(--px, 0px) * -0.55), calc(var(--py, 0px) * -0.55), 0);
+      transition: transform 0.25s ease-out, filter 0.35s ease;
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.55));
+    }
+
+    .profile-monogram:hover {
+      filter: drop-shadow(0 22px 44px rgba(247, 184, 198, 0.22));
+    }
+
+    .profile-monogram-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Barre d'action inférieure de la zone gauche */
+    .hero-bottom-bar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 12px;
+    }
+
+    .status-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .status-main {
+      font-size: clamp(0.78rem, 1.05vw, 0.96rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-white);
+    }
+
+    .status-sub {
+      font-size: clamp(0.68rem, 0.88vw, 0.8rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Bouton principal du profil */
+    .btn-profile {
+      background-color: var(--accent-rose);
+      color: #191321;
+      font-size: clamp(0.85rem, 1vw, 0.98rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 13px 34px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(247, 184, 198, 0.28);
+      transition: transform 0.22s var(--transition-smooth),
+                  background-color 0.2s ease,
+                  box-shadow 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .btn-profile:hover {
+      background-color: var(--accent-rose-hover);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 28px rgba(247, 184, 198, 0.42);
+    }
+
+    .btn-profile:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Indicateurs de plateformes à droite */
+    .platforms-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      color: var(--text-white);
+      user-select: none;
+    }
+
+    .ps5-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+      letter-spacing: 0.04em;
+    }
+
+    .xbox-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(0.62rem, 0.78vw, 0.74rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* ==========================================================================
+       3. PANNEAU DE NAVIGATION DROIT (#111119)
+       ========================================================================== */
+    .nav-drawer {
+      position: relative;
+      flex: 0 0 37%;
+      max-width: 540px;
+      min-width: 320px;
+      background-color: var(--bg-dark-panel);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(20px, 2.8vw, 36px) clamp(24px, 3.4vw, 48px) clamp(18px, 2.4vw, 28px);
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+      z-index: 20;
+      transition: transform 0.38s var(--transition-smooth), opacity 0.3s ease;
+    }
+
+    /* Bouton flottant pour rouvrir le tiroir s'il est fermé */
+    .reopen-drawer-btn {
+      position: fixed;
+      top: 60px;
+      right: 20px;
+      z-index: 35;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(22, 21, 35, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--accent-yellow);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .reopen-drawer-btn.visible {
+      display: inline-flex;
+    }
+
+    .app-shell.drawer-closed .nav-drawer {
+      display: none;
+    }
+
+    .app-shell.drawer-closed .hero-pane {
+      flex: 1 1 100%;
+    }
+
+    /* En-tête du panneau des paramètres */
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 18px;
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .brand-title {
+      font-size: clamp(0.84rem, 1.05vw, 0.98rem);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .close-drawer-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.09);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.85);
+      transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+    }
+
+    .close-drawer-btn:hover {
+      background-color: rgba(255, 255, 255, 0.18);
+      color: var(--text-white);
+      transform: rotate(90deg);
+    }
+
+    /* Liste de navigation condensée majuscule */
+    .nav-list-container {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding: 6px 0;
+    }
+
+    .nav-list-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.8vh, 10px);
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.2vw, 3.05rem);
+      line-height: 1.08;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: var(--accent-lavender);
+      padding: 3px 0;
+      transition: color 0.2s ease, transform 0.24s var(--transition-smooth), opacity 0.25s ease;
+    }
+
+    .nav-link:hover {
+      color: #ffffff;
+      transform: translateX(6px);
+    }
+
+    .nav-link.is-active {
+      color: var(--accent-yellow);
+    }
+
+    .nav-link.is-active:hover {
+      color: var(--accent-yellow);
+    }
+
+    /* Légère atténuation en bas comme dans l'aperçu */
+    .nav-item:nth-child(5) .nav-link {
+      opacity: 0.86;
+    }
+
+    .nav-item:nth-child(6) .nav-link {
+      opacity: 0.42;
+    }
+
+    .nav-list-container:hover .nav-item:nth-child(6) .nav-link {
+      opacity: 0.85;
+    }
+
+    .nav-chevron {
+      font-family: var(--font-sans);
+      font-size: clamp(1.1rem, 1.6vw, 1.55rem);
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.72);
+      transition: transform 0.22s ease, color 0.22s ease;
+      margin-left: 12px;
+    }
+
+    .nav-link:hover .nav-chevron {
+      transform: translateX(4px);
+      color: var(--accent-yellow);
+    }
+
+    /* Pied du panneau : langue + affichage */
+    .drawer-footer {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .footer-control-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: rgba(255, 255, 255, 0.88);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .footer-control-btn:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+
+    .caret-icon {
+      display: inline-block;
+      font-size: 0.68rem;
+      transition: transform 0.22s ease;
+    }
+
+    .footer-control-btn[aria-expanded="true"] .caret-icon {
+      transform: rotate(180deg);
+    }
+
+    /* Menus déroulants au-dessus du pied du panneau */
+    .popover-menu {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      background: #1b1a2b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 6px;
+      min-width: 175px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+      display: none;
+      flex-direction: column;
+      z-index: 40;
+    }
+
+    .popover-menu.open {
+      display: flex;
+    }
+
+    .popover-menu--left {
+      left: 0;
+    }
+
+    .popover-menu--right {
+      right: 0;
+      min-width: 215px;
+    }
+
+    .popover-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      text-align: left;
+      color: rgba(255, 255, 255, 0.86);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .popover-option:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--accent-yellow);
+    }
+
+    .popover-option .dot-active {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent-yellow);
+    }
+
+    /* ==========================================================================
+       4. MODALE INTERACTIVE (ACHAT / ÉDITIONS / SOUS-RUBRIQUES) & TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 6, 14, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(160deg, #1b182e 0%, #11101b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: clamp(22px, 3.5vw, 34px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.28s var(--transition-smooth);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .modal-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-rose);
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent-yellow);
+      line-height: 1.08;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.09);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: rotate(90deg);
+    }
+
+    .modal-body {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.84);
+      margin-bottom: 22px;
+    }
+
+    .edition-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .edition-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .edition-box:hover {
+      border-color: var(--accent-rose);
+      background: rgba(247, 184, 198, 0.06);
+    }
+
+    .edition-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+
+    .edition-desc {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.68);
+      margin-top: 4px;
+    }
+
+    .edition-price {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--accent-yellow);
+    }
+
+    .edition-select-btn {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background-color: var(--accent-rose);
+      color: #191321;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .edition-select-btn:hover {
+      background-color: var(--accent-rose-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Notification toast discrète */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 24px);
+      background: #1d1b2e;
+      color: #ffffff;
+      border: 1px solid rgba(255, 245, 184, 0.35);
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      transition: opacity 0.25s ease, transform 0.3s var(--transition-smooth);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Classe utilitaire pour réduire les mouvements */
+    body.reduced-motion .hero-ambient,
+    body.reduced-motion .profile-monogram {
+      transform: none !important;
+      transition: none !important;
+    }
+
+    /* ==========================================================================
+       RESPONSIVITÉ MOBILE & TABLETTE
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .main-split {
+        flex-direction: column;
+      }
+
+      .hero-pane {
+        flex: none;
+        min-height: 76vh;
+      }
+
+      .nav-drawer {
+        flex: none;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-bottom-bar {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+      }
+
+      .status-block {
+        align-items: center;
+      }
+
+      .platforms-block {
+        align-items: center;
+      }
+
+      .nav-link {
+        font-size: clamp(1.65rem, 8.2vw, 2.35rem);
+      }
+    }
+
+    .announcement-bar {
+      background: linear-gradient(90deg, #705636, #b18b55 48%, #80613d);
+      box-shadow: 0 2px 16px rgba(74, 52, 27, 0.2);
+    }
+
+    .announcement-scenery {
+      display: none;
+    }
+
+    .announcement-text {
+      color: #fff9ef;
+      text-shadow: none;
+    }
+
+    .hero-pane {
+      color: #3d3126;
+      background:
+        radial-gradient(circle at 66% 42%, rgba(196, 159, 99, 0.22), transparent 52%),
+        radial-gradient(circle at 22% 85%, rgba(255, 250, 241, 0.7), transparent 58%),
+        linear-gradient(135deg, #f8f0e3, #ead7b7 58%, #d9bf92);
+    }
+
+    .hero-ambient {
+      background:
+        radial-gradient(ellipse 46% 38% at 58% 48%, rgba(189, 145, 75, 0.18), transparent 70%),
+        radial-gradient(ellipse 35% 45% at 75% 30%, rgba(255, 255, 255, 0.38), transparent 72%);
+    }
+
+    .hero-grain {
+      opacity: 0.025;
+    }
+
+    .profile-monogram {
+      width: clamp(220px, 30vw, 390px);
+      aspect-ratio: 1.48 / 1;
+      border: 1px solid rgba(146, 107, 53, 0.22);
+      border-radius: 30px;
+      background: linear-gradient(145deg, rgba(255, 252, 245, 0.85), rgba(226, 205, 169, 0.74));
+      box-shadow: 0 24px 60px rgba(93, 66, 31, 0.16);
+      filter: none;
+    }
+
+    .profile-monogram:hover {
+      filter: drop-shadow(0 22px 44px rgba(125, 94, 49, 0.16));
+    }
+
+    .profile-monogram::before {
+      content: "IG";
+      color: #9c743d;
+      font-family: var(--font-display);
+      font-size: clamp(6rem, 14vw, 10rem);
+      font-weight: 800;
+      letter-spacing: -0.1em;
+      line-height: 1;
+      text-shadow: 0 8px 24px rgba(93, 66, 31, 0.14);
+    }
+
+    .profile-monogram-svg {
+      display: none;
+    }
+
+    .profile-display-name {
+      margin-top: 20px;
+      color: #463723;
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-align: center;
+    }
+
+    .profile-display-meta {
+      margin-top: 6px;
+      color: #866a43;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .status-main,
+    .status-sub,
+    .platforms-block,
+    .xbox-badge {
+      color: #59462e;
+    }
+
+    .btn-profile {
+      background-color: #b58b51;
+      color: #fffaf2;
+      box-shadow: 0 8px 24px rgba(126, 91, 43, 0.22);
+    }
+
+    .btn-profile:hover {
+      background-color: #c49c63;
+      box-shadow: 0 12px 28px rgba(126, 91, 43, 0.28);
+    }
+
+    .nav-drawer {
+      background: rgba(248, 241, 230, 0.97);
+      border-left-color: rgba(114, 84, 45, 0.12);
+      box-shadow: -16px 0 48px rgba(91, 66, 35, 0.08);
+    }
+
+    .brand-divider {
+      background-color: rgba(87, 67, 39, 0.24);
+    }
+
+    .brand-title {
+      color: #59462e;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      width: 30px;
+      height: 30px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #c8a46b, #9d7742);
+      color: #fffaf2;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+    }
+
+    .close-drawer-btn,
+    .modal-close {
+      background-color: rgba(129, 94, 47, 0.09);
+      color: #5a4528;
+    }
+
+    .close-drawer-btn:hover,
+    .modal-close:hover {
+      background-color: rgba(129, 94, 47, 0.16);
+      color: #3d3126;
+    }
+
+    .nav-link {
+      font-family: var(--font-sans);
+      font-size: clamp(1.12rem, 1.65vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: #8d7656;
+      padding: 8px 0;
+    }
+
+    .nav-link:hover {
+      color: #5c4527;
+    }
+
+    .nav-link.is-active,
+    .nav-link.is-active:hover {
+      color: #9b7138;
+    }
+
+    .nav-item:nth-child(5) .nav-link,
+    .nav-item:nth-child(6) .nav-link,
+    .nav-list-container:hover .nav-item:nth-child(6) .nav-link {
+      opacity: 1;
+    }
+
+    .nav-chevron {
+      color: rgba(78, 59, 34, 0.55);
+    }
+
+    .nav-link:hover .nav-chevron {
+      color: #9b7138;
+    }
+
+    .drawer-footer {
+      border-top-color: rgba(114, 84, 45, 0.14);
+      color: #59462e;
+    }
+
+    .footer-control-btn {
+      color: #59462e;
+    }
+
+    .footer-control-btn:hover {
+      background-color: rgba(129, 94, 47, 0.08);
+      color: #8d6733;
+    }
+
+    .popover-menu {
+      background: #fffaf2;
+      border-color: rgba(114, 84, 45, 0.18);
+      box-shadow: 0 14px 32px rgba(82, 59, 29, 0.18);
+    }
+
+    .popover-option {
+      color: #59462e;
+    }
+
+    .popover-option:hover {
+      background-color: rgba(182, 143, 82, 0.12);
+      color: #8d6733;
+    }
+
+    .popover-option .dot-active {
+      background-color: #b58b51;
+    }
+
+    .modal-backdrop {
+      background: rgba(55, 42, 27, 0.5);
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #fffaf2, #f2e7d5);
+      border-color: rgba(114, 84, 45, 0.18);
+      box-shadow: 0 24px 60px rgba(65, 47, 24, 0.22);
+    }
+
+    .modal-eyebrow {
+      color: #9b7138;
+    }
+
+    .modal-title {
+      color: #6d512d;
+      font-family: var(--font-sans);
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      text-transform: none;
+    }
+
+    .modal-body {
+      color: #594b38;
+    }
+
+    .toast {
+      background: #fffaf2;
+      color: #493a27;
+      border-color: rgba(166, 124, 61, 0.36);
+      box-shadow: 0 12px 30px rgba(65, 47, 24, 0.18);
+    }
+
+    .reopen-drawer-btn {
+      background: rgba(248, 241, 230, 0.96);
+      border-color: rgba(114, 84, 45, 0.18);
+      color: #8d6733;
+      box-shadow: 0 10px 25px rgba(65, 47, 24, 0.16);
+    }
+
+    .settings-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .settings-form label {
+      display: grid;
+      gap: 6px;
+      color: #604d34;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .settings-form input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid rgba(114, 84, 45, 0.22);
+      border-radius: 10px;
+      background: rgba(255, 252, 246, 0.9);
+      color: #3d3126;
+      font: inherit;
+    }
+
+    .settings-form input:focus {
+      border-color: #b58b51;
+      outline: 2px solid rgba(181, 139, 81, 0.18);
+    }
+
+    .settings-submit {
+      min-height: 44px;
+      margin-top: 4px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #b58b51;
+      color: #fffaf2;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .settings-submit:hover {
+      background: #a77a3f;
+    }
+
+    .settings-switch-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .settings-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      border: 1px solid rgba(114, 84, 45, 0.14);
+      border-radius: 12px;
+      background: rgba(255, 252, 246, 0.72);
+      color: #594b38;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .settings-switch input {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      accent-color: #a77a3f;
+    }
+
+    .settings-link {
+      color: #916a36;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .settings-link:hover {
+      color: #6d512d;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- ======================================================================
+         1. BARRE D'ANNONCE DES PARAMÈTRES
+         ====================================================================== -->
+    <header class="announcement-bar" role="banner">
+      <!-- Silhouettes de palmiers et oiseau en arrière-plan -->
+      <svg class="announcement-scenery" viewBox="0 0 1440 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <!-- Palmiers à gauche -->
+        <g fill="#4f3359" opacity="0.65">
+          <path d="M26 48 Q30 24 44 6 Q26 14 16 26 Q20 12 8 4 Q14 20 10 34 Q4 24 -4 22 Q8 32 14 48 Z" />
+          <path d="M88 48 Q94 22 114 5 Q90 12 76 26 Q82 10 68 2 Q75 20 68 35 Q60 23 50 21 Q66 32 72 48 Z" />
+          <path d="M162 48 Q166 28 178 14 Q162 19 152 29 Q156 18 146 12 Q151 24 146 36 Q140 27 132 25 Q145 34 150 48 Z" />
+          <path d="M235 48 Q238 32 248 20 Q235 24 227 32 Q230 23 222 18 Q226 28 222 38 Q217 31 210 29 Q221 37 225 48 Z" />
+        </g>
+
+        <!-- Silhouette d'oiseau au centre-droit -->
+        <path
+          d="M1018 22 Q1026 14 1037 16 Q1046 10 1056 6 Q1047 14 1041 20 Q1034 25 1029 29 Q1025 25 1018 22 Z"
+          fill="#2d1c36"
+          opacity="0.78"
+        />
+
+        <!-- Palmiers à droite -->
+        <g fill="#4f3359" opacity="0.68">
+          <path d="M1180 48 Q1184 30 1196 16 Q1180 21 1170 31 Q1174 20 1164 14 Q1169 26 1164 38 Q1158 29 1150 27 Q1163 36 1168 48 Z" />
+          <path d="M1265 48 Q1271 22 1291 5 Q1267 12 1253 26 Q1259 10 1245 2 Q1252 20 1245 35 Q1237 23 1227 21 Q1243 32 1249 48 Z" />
+          <path d="M1355 48 Q1360 20 1382 2 Q1356 10 1341 25 Q1348 8 1332 0 Q1340 19 1332 35 Q1323 22 1312 20 Q1330 32 1336 48 Z" />
+          <path d="M1418 48 Q1422 25 1438 10 Q1418 16 1407 27 Q1412 14 1401 8 Q1407 22 1401 35 Q1394 25 1386 23 Q1399 32 1404 48 Z" />
+        </g>
+      </svg>
+
+      <p class="announcement-text" id="announcementText">PARAMÈTRES DU COMPTE · GÉREZ VOTRE ESPACE IMMOGEST</p>
+    </header>
+
+    <!-- Bouton pour réouvrir le panneau de navigation s'il est masqué -->
+    <button
+      type="button"
+      class="reopen-drawer-btn"
+      id="reopenDrawerBtn"
+      aria-label="Rouvrir le panneau des paramètres"
+    >
+      <span>Paramètres</span>
+      <span aria-hidden="true">☰</span>
+    </button>
+
+    <!-- ======================================================================
+         CONTENU PRINCIPAL : PROFIL + RÉGLAGES
+         ====================================================================== -->
+    <main class="main-split">
+      <!-- 2. ZONE PROFIL -->
+      <section class="hero-pane" id="heroPane" aria-label="Profil du gestionnaire">
+        <div class="hero-ambient" id="heroAmbient" aria-hidden="true"></div>
+        <div class="hero-grain" aria-hidden="true"></div>
+
+        <div class="hero-center">
+          <div class="profile-monogram" id="profileMonogram">
+          <svg class="profile-monogram-svg" viewBox="0 0 420 280" aria-hidden="true">
+              <defs>
+                <!-- Masque pour la lettre V avec palmiers intérieurs -->
+                <mask id="mask-v-palms">
+                  <polygon points="18,22 254,22 152,258 102,258" fill="#ffffff" />
+                  <!-- Découpes sombres simulant le feuillage de palmiers -->
+                  <path d="M112 72 Q94 56 64 58 Q90 67 104 82 Q82 78 60 92 Q86 88 108 98 Q88 108 76 124 Q98 112 116 112 Z" fill="#1d1333" />
+                  <path d="M138 64 Q158 46 192 48 Q162 59 146 76 Q172 72 198 86 Q168 82 142 94 Q164 106 178 124 Q152 108 132 108 Z" fill="#1d1333" />
+                  <path d="M126 112 Q112 132 94 144 Q115 140 126 152 Q114 162 102 178 Q120 166 132 168 Q144 156 158 164 Q142 146 134 126 Z" fill="#1d1333" />
+                  <path d="M128 164 Q122 195 126 238 L136 238 Q134 196 138 164 Z" fill="#1d1333" />
+                </mask>
+
+                <!-- Masque pour la lettre I avec palmiers intérieurs -->
+                <mask id="mask-i-palms">
+                  <rect x="276" y="22" width="96" height="236" fill="#ffffff" />
+                  <path d="M322 68 Q304 50 284 52 Q304 62 316 78 Q296 76 282 90 Q304 86 320 96 Q304 108 292 124 Q312 110 326 110 Z" fill="#1d1333" />
+                  <path d="M332 62 Q350 46 368 48 Q350 58 338 74 Q356 72 368 86 Q348 82 334 92 Q348 104 360 120 Q340 106 328 106 Z" fill="#1d1333" />
+                  <path d="M326 112 Q314 134 294 148 Q316 144 326 158 Q312 172 296 190 Q318 176 328 180 Q340 166 358 176 Q340 156 332 130 Z" fill="#1d1333" />
+                  <path d="M325 172 Q321 206 324 242 L334 242 Q332 206 335 172 Z" fill="#1d1333" />
+                </mask>
+              </defs>
+
+              <!-- Contour extérieur blanc du V -->
+              <polygon
+                points="12,16 262,22 156,264 98,264"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="4.5"
+                stroke-linejoin="miter"
+              />
+              <!-- Corps du V avec effet de palmiers -->
+              <polygon
+                points="18,22 254,22 152,258 102,258"
+                fill="#ffffff"
+                mask="url(#mask-v-palms)"
+              />
+              <!-- Bordure fine intérieure du V -->
+              <polygon
+                points="24,28 246,28 148,252 106,252"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="1.6"
+                opacity="0.85"
+              />
+
+              <!-- Contour extérieur blanc du I -->
+              <rect
+                x="270"
+                y="16"
+                width="108"
+                height="248"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="4.5"
+              />
+              <!-- Corps du I avec effet de palmiers -->
+              <rect
+                x="276"
+                y="22"
+                width="96"
+                height="236"
+                fill="#ffffff"
+                mask="url(#mask-i-palms)"
+              />
+              <!-- Bordure fine intérieure du I -->
+              <rect
+                x="282"
+                y="28"
+                width="84"
+                height="224"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="1.6"
+                opacity="0.85"
+              />
+
+              <!-- Symbole TM discret -->
+              <text
+                x="383"
+                y="24"
+                fill="#ffffff"
+                font-size="8"
+                font-weight="700"
+                font-family="Inter, sans-serif"
+                opacity="0.85"
+              >TM</text>
+            </svg>
+          </div>
+          <p class="profile-display-name" id="profileDisplayName">Gestionnaire</p>
+          <p class="profile-display-meta" id="profileDisplayEmail">ESPACE DE GESTION IMMOGEST</p>
+        </div>
+
+        <div class="hero-bottom-bar">
+          <div class="status-block">
+            <span class="status-main" id="heroStatusMain">VOTRE ESPACE DE GESTION</span>
+            <span class="status-sub" id="heroStatusSub">PROFIL ET PRÉFÉRENCES</span>
+          </div>
+
+          <button type="button" class="btn-profile" id="profileEditBtn">Modifier le profil</button>
+
+          <div class="platforms-block" aria-label="Espace ImmoGest">
+            <div class="ps5-badge"><span>GESTION IMMOBILIÈRE</span></div>
+            <div class="xbox-badge"><span>ESPACE PERSONNEL</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TIROIR DE NAVIGATION DROIT -->
+      <aside class="nav-drawer" id="navDrawer" aria-label="Panneau des paramètres">
+        <div class="drawer-header">
+          <div class="brand-identity">
+            <span class="brand-mark" aria-hidden="true">IG</span>
+            <span class="brand-divider" aria-hidden="true"></span>
+            <span class="brand-title">Paramètres ImmoGest</span>
+          </div>
+
+          <button
+            type="button"
+            class="close-drawer-btn"
+            id="closeDrawerBtn"
+            aria-label="Fermer le panneau des paramètres"
+            title="Fermer"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="nav-list-container" id="navListContainer" aria-label="Options du compte">
+          <ul class="nav-list" id="navList">
+            <li class="nav-item">
+              <button type="button" class="nav-link is-active" data-section="profil" data-has-sub="false">
+                <span>Mon profil</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link" data-section="notifications" data-has-sub="true">
+                <span>Notifications</span>
+                <span class="nav-chevron" aria-hidden="true">&gt;</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link" data-section="securite" data-has-sub="false">
+                <span>Sécurité du compte</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link" data-section="preferences" data-has-sub="true">
+                <span>Préférences</span>
+                <span class="nav-chevron" aria-hidden="true">&gt;</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link" data-section="residences" data-has-sub="false">
+                <span>Résidences</span>
+                <span class="nav-chevron" aria-hidden="true">&gt;</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link" data-section="archives" data-has-sub="false">
+                <span>Archives et données</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Pied du panneau : Langue & affichage -->
+        <footer class="drawer-footer">
+          <div style="position: relative;">
+            <button
+              type="button"
+              class="footer-control-btn"
+              id="langToggleBtn"
+              aria-expanded="false"
+              aria-controls="langPopover"
+            >
+              <span aria-hidden="true">🌐</span>
+              <span id="currentLangLabel">Français</span>
+              <span class="caret-icon" aria-hidden="true">^</span>
+            </button>
+
+            <div class="popover-menu popover-menu--left" id="langPopover" role="menu">
+              <button type="button" class="popover-option" data-lang="fr" data-label="Français">
+                <span>Français</span>
+                <span class="dot-active"></span>
+              </button>
+            </div>
+          </div>
+
+          <div style="position: relative;">
+            <button
+              type="button"
+              class="footer-control-btn"
+              id="motionToggleBtn"
+              aria-expanded="false"
+              aria-controls="motionPopover"
+            >
+              <span id="motionLabel">Affichage</span>
+              <span class="caret-icon" aria-hidden="true">^</span>
+            </button>
+
+            <div class="popover-menu popover-menu--right" id="motionPopover" role="menu">
+              <button type="button" class="popover-option" id="toggleParallaxOption">
+                <span>Animations activées</span>
+                <span class="dot-active" id="parallaxDot"></span>
+              </button>
+              <button type="button" class="popover-option" id="resetViewOption">
+                <span>Réafficher le panneau</span>
+              </button>
+            </div>
+          </div>
+        </footer>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       4. MODALE D'ACHAT / DÉTAILS DE RUBRIQUE
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow" id="modalEyebrow">PARAMÈTRES DU COMPTE</p>
+          <h2 class="modal-title" id="modalTitle">Mon profil</h2>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Fermer la fenêtre">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Notification toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ======================================================================
+       JAVASCRIPT VANILLA : INTERACTIVITÉ, PARALLAXE, MODALES & LANGUES
+       ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Références DOM principales
+      const appShell = document.getElementById('appShell');
+      const heroPane = document.getElementById('heroPane');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      const reopenDrawerBtn = document.getElementById('reopenDrawerBtn');
+      const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+      const profileEditBtn = document.getElementById('profileEditBtn');
+
+      // Contrôles du pied de navigation
+      const langToggleBtn = document.getElementById('langToggleBtn');
+      const langPopover = document.getElementById('langPopover');
+      const currentLangLabel = document.getElementById('currentLangLabel');
+
+      const motionToggleBtn = document.getElementById('motionToggleBtn');
+      const motionPopover = document.getElementById('motionPopover');
+      const toggleParallaxOption = document.getElementById('toggleParallaxOption');
+      const parallaxDot = document.getElementById('parallaxDot');
+      const resetViewOption = document.getElementById('resetViewOption');
+
+      // Modale & Toast
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+      const modalEyebrow = document.getElementById('modalEyebrow');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const toastEl = document.getElementById('toast');
+
+      // Textes d'annonce & statut
+      const announcementText = document.getElementById('announcementText');
+      const heroStatusMain = document.getElementById('heroStatusMain');
+      const heroStatusSub = document.getElementById('heroStatusSub');
+      const profileDisplayName = document.getElementById('profileDisplayName');
+      const profileDisplayEmail = document.getElementById('profileDisplayEmail');
+
+      let toastTimer = null;
+      let parallaxEnabled = true;
+
+      const translations = {
+        fr: {
+          banner: 'PARAMÈTRES DU COMPTE · GÉREZ VOTRE ESPACE IMMOGEST',
+          statusMain: 'VOTRE ESPACE DE GESTION',
+          statusSub: 'PROFIL ET PRÉFÉRENCES',
+          profileButtonLabel: 'Modifier le profil',
+          labels: {
+            profil: 'Mon profil',
+            notifications: 'Notifications',
+            securite: 'Sécurité du compte',
+            preferences: 'Préférences',
+            residences: 'Résidences',
+            archives: 'Archives et données'
+          }
+        }
+      };
+
+      const sectionDetails = {
+        notifications: {
+          eyebrow: 'VOTRE ACTIVITÉ',
+          title: 'Notifications',
+          bodyHtml: `
+            <p>Choisissez les alertes à afficher dans votre espace. Ces préférences sont enregistrées dans ce navigateur.</p>
+            <div class="settings-switch-list">
+              <label class="settings-switch"><span>Rappels de loyers et paiements</span><input type="checkbox" data-notification-setting="loyers"></label>
+              <label class="settings-switch"><span>Relevés des compteurs</span><input type="checkbox" data-notification-setting="compteurs"></label>
+              <label class="settings-switch"><span>Interventions et réparations</span><input type="checkbox" data-notification-setting="reparations"></label>
+            </div>`
+        },
+        securite: {
+          eyebrow: 'PROTECTION DU COMPTE',
+          title: 'Sécurité du compte',
+          bodyHtml: '<p>La gestion des mots de passe et des accès dépend du service administrateur de votre compte. Aucune modification de mot de passe n’est effectuée depuis cette page.</p>'
+        },
+        preferences: {
+          eyebrow: 'PERSONNALISATION',
+          title: 'Préférences',
+          bodyHtml: '<p>Cette interface est disponible en français. Pour réduire les animations ou réafficher le panneau, utilisez le menu <strong>Affichage</strong> en bas de la barre latérale.</p>'
+        },
+        residences: {
+          eyebrow: 'GESTION IMMOBILIÈRE',
+          title: 'Résidences',
+          bodyHtml: '<p>Consultez et gérez les résidences, les logements et leur occupation depuis votre espace immobilier.</p><p><a class="settings-link" href="residences.html">Ouvrir les résidences →</a></p>'
+        },
+        archives: {
+          eyebrow: 'DOCUMENTS DE GESTION',
+          title: 'Archives et données',
+          bodyHtml: '<p>Retrouvez les quittances, les loyers et les documents conservés par année.</p><p><a class="settings-link" href="archives.html">Consulter les archives →</a></p>'
+        }
+      };
+
+      // Afficher une notification temporaire
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2800);
+      }
+
+      function saveLocalSetting(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (error) {
+          console.error('Impossible d’enregistrer ce réglage localement.', error);
+          showToast('Enregistrement impossible dans ce navigateur.');
+          return false;
+        }
+      }
+
+      function readLocalSetting(key, fallback) {
+        try {
+          const value = window.localStorage.getItem(key);
+          return value === null ? fallback : value;
+        } catch (error) {
+          console.error('Impossible de lire ce réglage local.', error);
+          showToast('Les réglages locaux ne sont pas accessibles.');
+          return fallback;
+        }
+      }
+
+      let profile = { name: 'Gestionnaire', email: '', phone: '' };
+      try {
+        const savedProfile = JSON.parse(window.localStorage.getItem('immogest.profile') || 'null');
+        if (savedProfile && typeof savedProfile === 'object') {
+          profile = {
+            name: typeof savedProfile.name === 'string' && savedProfile.name.trim() ? savedProfile.name : profile.name,
+            email: typeof savedProfile.email === 'string' ? savedProfile.email : '',
+            phone: typeof savedProfile.phone === 'string' ? savedProfile.phone : ''
+          };
+        }
+      } catch (error) {
+        console.error('Le profil enregistré ne peut pas être lu.', error);
+        showToast('Le profil enregistré est illisible.');
+      }
+      profileDisplayName.textContent = profile.name;
+      profileDisplayEmail.textContent = profile.email || 'GESTIONNAIRE · ESPACE PERSONNEL';
+      parallaxEnabled = readLocalSetting('immogest.motion-enabled', 'true') !== 'false';
+      document.body.classList.toggle('reduced-motion', !parallaxEnabled);
+      parallaxDot.style.display = parallaxEnabled ? 'inline-block' : 'none';
+      toggleParallaxOption.querySelector('span:first-child').textContent =
+        parallaxEnabled ? 'Animations activées' : 'Animations réduites';
+
+      // Ouvrir la modale avec un titre, un surtitre et un contenu HTML
+      function openModal({ eyebrow, title, bodyHtml }) {
+        modalEyebrow.textContent = eyebrow;
+        modalTitle.textContent = title;
+        modalBody.innerHTML = bodyHtml;
+        modalBackdrop.classList.add('open');
+        modalCloseBtn.focus();
+      }
+
+      // Fermer la modale
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      // Fermer les popovers du bas
+      function closeAllPopovers() {
+        langPopover.classList.remove('open');
+        motionPopover.classList.remove('open');
+        langToggleBtn.setAttribute('aria-expanded', 'false');
+        motionToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      function openProfileModal() {
+        openModal({
+          eyebrow: 'PROFIL GESTIONNAIRE',
+          title: 'Modifier le profil',
+          bodyHtml: `
+            <form class="settings-form" id="profileForm">
+              <p>Ces informations sont enregistrées dans ce navigateur.</p>
+              <label>Nom complet<input id="profileNameInput" name="name" type="text" maxlength="80" autocomplete="name" required></label>
+              <label>Adresse e-mail<input id="profileEmailInput" name="email" type="email" maxlength="120" autocomplete="email"></label>
+              <label>Téléphone<input id="profilePhoneInput" name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+              <button class="settings-submit" type="submit">Enregistrer le profil</button>
+            </form>
+          `
+        });
+
+        const form = document.getElementById('profileForm');
+        form.elements.name.value = profile.name;
+        form.elements.email.value = profile.email;
+        form.elements.phone.value = profile.phone;
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const updatedProfile = {
+            name: form.elements.name.value.trim(),
+            email: form.elements.email.value.trim(),
+            phone: form.elements.phone.value.trim()
+          };
+          if (!updatedProfile.name) {
+            form.elements.name.focus();
+            return;
+          }
+          if (!saveLocalSetting('immogest.profile', JSON.stringify(updatedProfile))) return;
+          profile = updatedProfile;
+          profileDisplayName.textContent = profile.name;
+          profileDisplayEmail.textContent = profile.email || 'GESTIONNAIRE · ESPACE PERSONNEL';
+          closeModal();
+          showToast('Profil enregistré sur cet appareil.');
+        });
+      }
+
+      profileEditBtn.addEventListener('click', openProfileModal);
+
+      function openSettingsSection(section) {
+        if (section === 'profil') {
+          openProfileModal();
+          return;
+        }
+        const info = sectionDetails[section];
+        if (!info) return;
+        openModal({
+          eyebrow: info.eyebrow,
+          title: info.title,
+          bodyHtml: info.bodyHtml
+        });
+        if (section === 'notifications') {
+          modalBody.querySelectorAll('[data-notification-setting]').forEach((control) => {
+            const key = `immogest.notifications.${control.dataset.notificationSetting}`;
+            control.checked = readLocalSetting(key, 'true') === 'true';
+            control.addEventListener('change', () => {
+              if (!saveLocalSetting(key, String(control.checked))) {
+                control.checked = !control.checked;
+              }
+            });
+          });
+        }
+      }
+
+      // Fermeture / réouverture du panneau latéral
+      closeDrawerBtn.addEventListener('click', () => {
+        closeAllPopovers();
+        appShell.classList.add('drawer-closed');
+        reopenDrawerBtn.classList.add('visible');
+        showToast('Panneau des paramètres masqué.');
+      });
+
+      reopenDrawerBtn.addEventListener('click', () => {
+        appShell.classList.remove('drawer-closed');
+        reopenDrawerBtn.classList.remove('visible');
+      });
+
+      navLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          const section = link.getAttribute('data-section');
+          navLinks.forEach((item) => item.classList.remove('is-active'));
+          link.classList.add('is-active');
+          openSettingsSection(section);
+        });
+      });
+
+      // Menu déroulant de langue
+      langToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = langPopover.classList.contains('open');
+        closeAllPopovers();
+        if (!isOpen) {
+          langPopover.classList.add('open');
+          langToggleBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      langPopover.querySelectorAll('.popover-option').forEach((option) => {
+        option.addEventListener('click', () => {
+          const langCode = option.getAttribute('data-lang');
+          const label = option.getAttribute('data-label');
+          const pack = translations[langCode] || translations.fr;
+
+          currentLangLabel.textContent = label;
+          announcementText.textContent = pack.banner;
+          heroStatusMain.textContent = pack.statusMain;
+          heroStatusSub.textContent = pack.statusSub;
+          profileEditBtn.textContent = pack.profileButtonLabel;
+
+          navLinks.forEach((lnk) => {
+            const sec = lnk.getAttribute('data-section');
+            const spanText = lnk.querySelector('span:first-child');
+            if (spanText && pack.labels[sec]) {
+              spanText.textContent = pack.labels[sec];
+            }
+          });
+
+          langPopover.querySelectorAll('.popover-option').forEach((opt) => {
+            opt.querySelector('.dot-active')?.remove();
+            if (opt === option) {
+              const dot = document.createElement('span');
+              dot.className = 'dot-active';
+              opt.appendChild(dot);
+            }
+          });
+
+          closeAllPopovers();
+          showToast(`Langue : ${label}`);
+        });
+      });
+
+      motionToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = motionPopover.classList.contains('open');
+        closeAllPopovers();
+        if (!isOpen) {
+          motionPopover.classList.add('open');
+          motionToggleBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      toggleParallaxOption.addEventListener('click', () => {
+        const nextValue = !parallaxEnabled;
+        if (!saveLocalSetting('immogest.motion-enabled', String(nextValue))) return;
+        parallaxEnabled = nextValue;
+        document.body.classList.toggle('reduced-motion', !parallaxEnabled);
+        parallaxDot.style.display = parallaxEnabled ? 'inline-block' : 'none';
+        toggleParallaxOption.querySelector('span:first-child').textContent =
+          parallaxEnabled ? 'Animations activées' : 'Animations réduites';
+        if (!parallaxEnabled) {
+          heroPane.style.setProperty('--px', '0px');
+          heroPane.style.setProperty('--py', '0px');
+        }
+        closeAllPopovers();
+        showToast(parallaxEnabled ? 'Animations activées.' : 'Animations réduites.');
+      });
+
+      resetViewOption.addEventListener('click', () => {
+        appShell.classList.remove('drawer-closed');
+        reopenDrawerBtn.classList.remove('visible');
+        navLinks.forEach((link) => {
+          link.classList.toggle('is-active', link.getAttribute('data-section') === 'profil');
+        });
+        closeAllPopovers();
+        showToast('Panneau des paramètres réaffiché.');
+      });
+
+      heroPane.addEventListener('mousemove', (e) => {
+        if (!parallaxEnabled || window.innerWidth <= 960) return;
+        const rect = heroPane.getBoundingClientRect();
+        const normX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        const normY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        heroPane.style.setProperty('--px', `${(normX * 14).toFixed(2)}px`);
+        heroPane.style.setProperty('--py', `${(normY * 10).toFixed(2)}px`);
+      });
+
+      heroPane.addEventListener('mouseleave', () => {
+        heroPane.style.setProperty('--px', '0px');
+        heroPane.style.setProperty('--py', '0px');
+      });
+
+      modalCloseBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.drawer-footer')) {
+          closeAllPopovers();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (modalBackdrop.classList.contains('open')) {
+            closeModal();
+          } else {
+            closeAllPopovers();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

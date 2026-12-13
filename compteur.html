@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#eedcc8" />
+  <title>Factures SNEL & REGIDESO — ImmoGest</title>
+  <link rel="stylesheet" href="./css/prestataire.css" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/compteur.css" />
+</head>
+<body class="compteur-page">
+  <div class="scene-fond" aria-hidden="true">
+    <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+    <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+    <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+    <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+    <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+    <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+    <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+    <div class="grille-points grille-points--haut-gauche"></div>
+    <div class="grille-points grille-points--milieu-droite"></div>
+    <div class="grille-points grille-points--bas-droite"></div>
+    <span class="point-lumineux point-lumineux--un"></span>
+    <span class="point-lumineux point-lumineux--deux"></span>
+    <span class="point-lumineux point-lumineux--trois"></span>
+    <span class="point-lumineux point-lumineux--quatre"></span>
+    <span class="point-lumineux point-lumineux--cinq"></span>
+    <span class="particule-premium particule-premium--un"></span>
+    <span class="particule-premium particule-premium--deux"></span>
+    <span class="particule-premium particule-premium--trois"></span>
+    <span class="particule-premium particule-premium--quatre"></span>
+    <span class="particule-premium particule-premium--cinq"></span>
+    <span class="particule-premium particule-premium--six"></span>
+    <span class="particule-premium particule-premium--sept"></span>
+    <span class="particule-premium particule-premium--huit"></span>
+    <span class="particule-premium particule-premium--neuf"></span>
+    <span class="particule-premium particule-premium--dix"></span>
+    <span class="particule-premium particule-premium--onze"></span>
+    <span class="particule-premium particule-premium--douze"></span>
+    <span class="particule-premium particule-premium--treize"></span>
+    <span class="particule-premium particule-premium--quatorze"></span>
+    <span class="particule-premium particule-premium--quinze"></span>
+    <span class="particule-premium particule-premium--seize"></span>
+    <span class="particule-premium particule-premium--dix-sept"></span>
+    <span class="particule-premium particule-premium--dix-huit"></span>
+    <span class="particule-premium particule-premium--dix-neuf"></span>
+    <span class="particule-premium particule-premium--vingt"></span>
+    <span class="particule-premium particule-premium--vingt-et-un"></span>
+    <span class="particule-premium particule-premium--vingt-deux"></span>
+    <span class="particule-premium particule-premium--vingt-trois"></span>
+    <span class="particule-premium particule-premium--vingt-quatre"></span>
+    <span class="particule-premium particule-premium--vingt-cinq"></span>
+    <span class="particule-premium particule-premium--vingt-six"></span>
+    <span class="particule-premium particule-premium--vingt-sept"></span>
+  </div>
+
+  <div class="cadre-application">
+    <header class="barre-superieure">
+      <a href="bg.html" class="icone-accueil" aria-label="Retour au tableau de bord">⌂</a>
+      <nav class="onglets-filtres" aria-label="Navigation principale">
+        <a href="locataire.html" class="bouton-onglet">Locataire</a>
+        <a href="residences.html" class="bouton-onglet">Résidences</a>
+        <a href="prestataire.html" class="bouton-onglet">Réparation</a>
+      </nav>
+      <div class="profil-periode">
+        <span class="avatar-profil" aria-hidden="true">◉</span>
+        <span class="selecteur-periode">Vous ▾</span>
+      </div>
+    </header>
+
+    <div class="corps-application">
+      <aside class="barre-laterale" aria-label="Navigation latérale">
+        <a href="bg.html" class="bouton-lateral" title="Tableau de bord" aria-label="Tableau de bord">⌂</a>
+        <a href="paiement.html" class="bouton-lateral" title="Loyers et paiement" aria-label="Loyers et paiement">$</a>
+        <a href="compteur.html" class="bouton-lateral bouton-lateral--actif" title="Factures SNEL et REGIDESO" aria-label="Factures SNEL et REGIDESO" aria-current="page">▧</a>
+        <a href="archives.html" class="bouton-lateral" title="Archives" aria-label="Archives">▤</a>
+      </aside>
+
+      <main class="grille-dashboard compteur-dashboard">
+        <section class="zone-centrale">
+          <div class="entete-titre">
+            <h1 class="titre-tableau">Factures & charges</h1>
+            <p class="sous-titre-tableau">Suivez simplement vos factures SNEL et REGIDESO</p>
+          </div>
+
+          <section class="compteur-hero" aria-label="Gestion des factures de services">
+            <img src="images/snel.png" alt="" class="compteur-hero__image" />
+            <div class="compteur-hero__voile"></div>
+            <div class="compteur-hero__contenu">
+              <span class="compteur-hero__surtitre">CHARGES DE LA RÉSIDENCE</span>
+              <h2>Chaque facture compte.</h2>
+              <p>Enregistrez les factures d’eau et d’électricité, puis suivez leur règlement.</p>
+            </div>
+          </section>
+
+          <section class="compteur-services" aria-label="Choisir un service">
+            <button type="button" class="service-card service-card--snel is-selected" data-provider="SNEL" aria-pressed="true">
+              <span class="service-card__icon" aria-hidden="true">ϟ</span>
+              <span class="service-card__body">
+                <span class="service-card__eyebrow">ÉLECTRICITÉ</span>
+                <span class="service-card__name">SNEL</span>
+                <span class="service-card__usage"><strong data-total="SNEL">0 $</strong><span>de factures</span></span>
+              </span>
+              <span class="service-card__arrow" aria-hidden="true">↗</span>
+            </button>
+            <button type="button" class="service-card service-card--regideso" data-provider="REGIDESO" aria-pressed="false">
+              <span class="service-card__icon" aria-hidden="true">≈</span>
+              <span class="service-card__body">
+                <span class="service-card__eyebrow">EAU</span>
+                <span class="service-card__name">REGIDESO</span>
+                <span class="service-card__usage"><strong data-total="REGIDESO">0 $</strong><span>de factures</span></span>
+              </span>
+              <span class="service-card__arrow" aria-hidden="true">↗</span>
+            </button>
+          </section>
+
+          <section class="historique-compteur" aria-labelledby="titreHistorique">
+            <div class="historique-compteur__entete">
+              <div>
+                <p class="historique-compteur__surtitre">SUIVI DES CHARGES</p>
+                <h2 id="titreHistorique">Factures enregistrées</h2>
+              </div>
+              <button type="button" class="compteur-action" id="openInvoiceDialog">
+                <span aria-hidden="true">+</span> Ajouter une facture
+              </button>
+            </div>
+            <label class="compteur-search" for="invoiceSearch">
+              <span aria-hidden="true">⌕</span>
+              <input type="search" id="invoiceSearch" placeholder="Rechercher un service ou une résidence…" autocomplete="off" />
+            </label>
+            <div class="tableau-factures__scroll">
+              <table class="tableau-factures">
+                <thead>
+                  <tr>
+                    <th scope="col">Service</th>
+                    <th scope="col">Période</th>
+                    <th scope="col">Résidence</th>
+                    <th scope="col">Montant</th>
+                    <th scope="col">État</th>
+                  </tr>
+                </thead>
+                <tbody id="invoiceRows"></tbody>
+              </table>
+              <p class="tableau-factures__vide" id="emptyInvoices">Aucune facture enregistrée. Ajoutez votre première charge.</p>
+            </div>
+          </section>
+        </section>
+
+        <aside class="colonne-droite compteur-aside">
+          <article class="carte-interface compteur-resume">
+            <div class="entete-carte">
+              <h2 class="titre-carte"><span class="pastille-icone">▤</span><span>Résumé des factures</span></h2>
+            </div>
+            <div class="resume-metric">
+              <span class="resume-metric__label">Montant total</span>
+              <strong class="resume-metric__value" id="totalAmount">0 $</strong>
+              <span class="resume-metric__detail">charges enregistrées</span>
+            </div>
+            <div class="resume-divider"></div>
+            <div class="resume-row">
+              <span><span class="resume-dot resume-dot--due"></span> À payer</span>
+              <strong id="unpaidAmount">0 $</strong>
+            </div>
+            <div class="resume-row">
+              <span><span class="resume-dot resume-dot--paid"></span> Payées</span>
+              <strong id="paidCount">0 facture</strong>
+            </div>
+            <button type="button" class="resume-add" id="openInvoiceDialogAside">+ Ajouter une facture</button>
+          </article>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="invoice-dialog" id="invoiceDialog" aria-labelledby="invoiceDialogTitle">
+    <form class="invoice-dialog__panel" id="invoiceForm">
+      <header class="invoice-dialog__header">
+        <div>
+          <p class="invoice-dialog__eyebrow">CHARGES DE LA RÉSIDENCE</p>
+          <h2 id="invoiceDialogTitle">Ajouter une facture</h2>
+        </div>
+        <button type="button" class="invoice-dialog__close" id="closeInvoiceDialog" aria-label="Fermer">×</button>
+      </header>
+      <label class="invoice-field">
+        Service
+        <select id="invoiceProvider" name="provider" required>
+          <option value="SNEL">SNEL · Électricité</option>
+          <option value="REGIDESO">REGIDESO · Eau</option>
+        </select>
+      </label>
+      <label class="invoice-field">
+        Résidence
+        <select id="invoiceResidence" name="residence" required>
+          <option value="Résidence Les Palmiers">Résidence Les Palmiers</option>
+          <option value="Immeuble Étoile">Immeuble Étoile</option>
+        </select>
+      </label>
+      <label class="invoice-field">
+        Période de la facture
+        <input id="invoicePeriod" name="period" type="month" required />
+      </label>
+      <label class="invoice-field">
+        Montant de la facture ($)
+        <input id="invoiceAmount" name="amount" type="number" min="0.01" step="0.01" placeholder="Ex. 85" required />
+      </label>
+      <label class="invoice-field">
+        État
+        <select id="invoiceStatus" name="status" required>
+          <option value="unpaid">À payer</option>
+          <option value="paid">Payée</option>
+        </select>
+      </label>
+      <p class="invoice-error" id="invoiceError" role="alert" aria-live="polite"></p>
+      <footer class="invoice-dialog__actions">
+        <button type="button" class="invoice-cancel" id="cancelInvoiceDialog">Annuler</button>
+        <button type="submit" class="invoice-submit">Enregistrer la facture <span aria-hidden="true">→</span></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="compteur-toast" id="compteurToast" role="status" aria-live="polite"></div>
+  <script src="./js/compteur.js"></script>
+</body>
+</html>

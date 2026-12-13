@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des paiements — Tableau de Bord Immobilier</title>
+
+    <link rel="stylesheet" href="./css/prestataire.css">
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/paiement.css">
+</head>
+<body class="paiement-page">
+
+    <div class="scene-fond" aria-hidden="true">
+        <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+        <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+        <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+        <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+        <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+        <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+        <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+        <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+        <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+        <div class="grille-points grille-points--haut-gauche"></div>
+        <div class="grille-points grille-points--milieu-droite"></div>
+        <div class="grille-points grille-points--bas-droite"></div>
+        <span class="point-lumineux point-lumineux--un"></span>
+        <span class="point-lumineux point-lumineux--deux"></span>
+        <span class="point-lumineux point-lumineux--trois"></span>
+        <span class="point-lumineux point-lumineux--quatre"></span>
+        <span class="point-lumineux point-lumineux--cinq"></span>
+        <span class="particule-premium particule-premium--un"></span>
+        <span class="particule-premium particule-premium--deux"></span>
+        <span class="particule-premium particule-premium--trois"></span>
+        <span class="particule-premium particule-premium--quatre"></span>
+        <span class="particule-premium particule-premium--cinq"></span>
+        <span class="particule-premium particule-premium--six"></span>
+        <span class="particule-premium particule-premium--sept"></span>
+        <span class="particule-premium particule-premium--huit"></span>
+        <span class="particule-premium particule-premium--neuf"></span>
+        <span class="particule-premium particule-premium--dix"></span>
+        <span class="particule-premium particule-premium--onze"></span>
+        <span class="particule-premium particule-premium--douze"></span>
+        <span class="particule-premium particule-premium--treize"></span>
+        <span class="particule-premium particule-premium--quatorze"></span>
+        <span class="particule-premium particule-premium--quinze"></span>
+        <span class="particule-premium particule-premium--seize"></span>
+        <span class="particule-premium particule-premium--dix-sept"></span>
+        <span class="particule-premium particule-premium--dix-huit"></span>
+        <span class="particule-premium particule-premium--dix-neuf"></span>
+        <span class="particule-premium particule-premium--vingt"></span>
+        <span class="particule-premium particule-premium--vingt-et-un"></span>
+        <span class="particule-premium particule-premium--vingt-deux"></span>
+        <span class="particule-premium particule-premium--vingt-trois"></span>
+        <span class="particule-premium particule-premium--vingt-quatre"></span>
+        <span class="particule-premium particule-premium--vingt-cinq"></span>
+        <span class="particule-premium particule-premium--vingt-six"></span>
+        <span class="particule-premium particule-premium--vingt-sept"></span>
+    </div>
+
+    <div class="cadre-application">
+
+        <!-- ======================================================================
+             BARRE SUPÉRIEURE (HEADER)
+             ====================================================================== -->
+        <header class="barre-superieure">
+            <a href="bg.html" class="home-btn icone-accueil ripple-host" title="Retour au tableau de bord" aria-label="Retour au tableau de bord">☀</a>
+
+            <nav class="onglets-filtres" aria-label="Navigation principale">
+                <a href="locataire.html" class="bouton-onglet">Locataire</a>
+                <a href="residences.html" class="bouton-onglet">Résidences</a>
+                <a href="prestataire.html" class="bouton-onglet">Réparation</a>
+            </nav>
+
+            <!-- Profil et menu déroulant -->
+            <div class="profile-area">
+                <button type="button" class="avatar-btn ripple-host" id="avatar-menu-btn" aria-expanded="false" title="Profil propriétaire">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/>
+                    </svg>
+                    <span class="avatar-status-dot"></span>
+                </button>
+
+                <div class="profile-dropdown" id="profile-dropdown">
+                    <div class="dropdown-header">
+                        <strong>Alexandre Laurent</strong>
+                        <span>Propriétaire Bailleur • En ligne</span>
+                    </div>
+                    <button type="button" class="dropdown-item" onclick="showToast('Export comptable annuel prêt au téléchargement')">
+                        <span>📊</span> Export comptable 2026
+                    </button>
+                    <button type="button" class="dropdown-item" onclick="openPaymentModal()">
+                        <span>💳</span> Encaissement rapide TPE
+                    </button>
+                    <button type="button" class="dropdown-item" onclick="showToast('Notifications SMS activées pour les retards')">
+                        <span>🔔</span> Rappels automatiques
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ======================================================================
+             CORPS PRINCIPAL : SIDEBAR FLOTTANTE + VUES DYNAMIQUES
+             ====================================================================== -->
+        <div class="corps-application">
+
+            <aside class="barre-laterale" aria-label="Menu latéral rapide">
+                <a href="bg.html" class="bouton-lateral" title="Tableau de bord">⌂</a>
+                <a href="paiement.html" class="bouton-lateral bouton-lateral--actif" title="Loyers et paiement" aria-current="page">$</a>
+                <a href="compteur.html" class="bouton-lateral" title="Compteur électricité et eau">◔</a>
+                <a href="archives.html" class="bouton-lateral" title="Archives">▤</a>
+            </aside>
+
+            <!-- Zone de contenu principale -->
+            <main class="grille-dashboard paiement-dashboard">
+                <section class="zone-centrale">
+                    <div class="entete-titre">
+                        <h1 class="titre-tableau" id="header-title">Gestion des paiements</h1>
+                        <p class="sous-titre-tableau" id="header-subtitle">Suivez et gérez les loyers encaissés</p>
+                    </div>
+
+                    <section class="hero-grid">
+                        <div class="hero-perspective">
+                            <div class="hero-photo-card">
+                                <span class="hero-frame-corner hero-frame-corner--top-left" aria-hidden="true"></span>
+                                <span class="hero-frame-corner hero-frame-corner--top-right" aria-hidden="true"></span>
+                                <span class="hero-frame-corner hero-frame-corner--bottom-left" aria-hidden="true"></span>
+                                <span class="hero-frame-corner hero-frame-corner--bottom-right" aria-hidden="true"></span>
+                                <div class="hero-image-scale">
+                                    <img
+                                        src="images/paid.jpg"
+                                        alt="Résidence moderne avec garage et éclairage chaleureux"
+                                    >
+                                </div>
+                                <div class="hero-photo-shade" aria-hidden="true"></div>
+                                <div class="hero-badge">
+                                    <span class="hero-badge-dot"></span>
+                                    <span>PAIEMENT • GESTION IMMOBILIÈRE</span>
+                                </div>
+                                <div class="hero-copy">
+                                    <h2>Chaque paiement compte.</h2>
+                                    <p>Suivez les loyers encaissés, gérez les échéances et gardez une trace claire par locataire.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </section>
+
+                <aside class="colonne-droite">
+                    <div class="kpi-column">
+                        <article class="carte-interface carte-loyer-attendu">
+                            <div class="entete-carte">
+                                <span class="titre-loyer-centre">Loyers encaissés</span>
+                                <button type="button" class="icone-calendrier bouton-agrandir" id="btn-show-payment-history" aria-label="Voir l’historique des paiements">◫</button>
+                            </div>
+
+                            <div class="montant-attendu" id="kpi-amount">600 $</div>
+
+                            <div class="sous-cartes-montants">
+                                <div class="encaisse-bloc encaisse-bloc--paye">
+                                    <span class="titre-encaisse">Loyer attendu</span>
+                                    <strong class="valeur-encaisse" id="expected-rent-amount">1 350 $</strong>
+                                </div>
+                                <div class="encaisse-bloc encaisse-bloc--impaye">
+                                    <span class="titre-encaisse">Reste à encaisser</span>
+                                    <strong class="valeur-encaisse" id="outstanding-rent-amount">750 $</strong>
+                                </div>
+                            </div>
+
+                            <div class="pied-statuts-loyer">
+                                <span class="statut-item"><span id="paid-tenant-count">1 locataire</span><br />à jour</span>
+                                <span class="statut-item statut-item--droite"><span id="late-tenant-count">2 locataires</span><br />à régulariser</span>
+                            </div>
+                        </article>
+
+                        <button type="button" class="btn-primary-cta ripple-host" id="btn-open-payment">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                                <path d="M12 5v14M5 12h14"/>
+                            </svg>
+                            <span>Enregistrer un paiement</span>
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Historique des paiements en cartes pleine largeur -->
+                <section class="history-card animate-cascade delay-4" id="history-card-section">
+                    <div class="history-header">
+                        <div class="history-title-group">
+                            <div class="history-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M4 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4zm4 4v2h8V8H8zm0 4v2h8v-2H8zm0 4v2h5v-2H8z"/>
+                                </svg>
+                            </div>
+                            <h2 class="history-title">Historique des paiements</h2>
+                        </div>
+
+                        <div class="history-controls">
+                            <div class="search-box">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <path d="M21 21l-4.35-4.35"/>
+                                </svg>
+                                <input type="text" class="search-input" id="search-input" placeholder="Rechercher...">
+                            </div>
+
+                            <div class="filter-wrapper">
+                                <button type="button" class="filter-btn ripple-host" id="filter-toggle-btn" title="Filtrer par statut">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M3 4a1 1 0 0 1 1-1h16a1 1 0 0 1 .8 1.6L14 13.33V19a1 1 0 0 1-.55.89l-3 1.5A1 1 0 0 1 9 20.5v-7.17L3.2 4.6A1 1 0 0 1 3 4z"/>
+                                    </svg>
+                                    <span id="filter-current-label">Tous</span>
+                                </button>
+                                <div class="filter-menu" id="filter-menu">
+                                    <button type="button" class="filter-option is-selected" data-status="Tous">Tous les statuts <span>✓</span></button>
+                                    <button type="button" class="filter-option" data-status="Payé">Payé uniquement</button>
+                                    <button type="button" class="filter-option" data-status="Partiel">Partiel uniquement</button>
+                                    <button type="button" class="filter-option" data-status="En retard">En retard uniquement</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="payment-sort-controls" role="group" aria-label="Trier les paiements">
+                        <span class="payment-sort-label">Trier par</span>
+                        <button type="button" class="th-sortable" data-sort="id" aria-pressed="false">Reçu <span class="sort-arrow" id="sort-id">↕</span></button>
+                        <button type="button" class="th-sortable" data-sort="tenant" aria-pressed="false">Locataire <span class="sort-arrow" id="sort-tenant">↕</span></button>
+                        <button type="button" class="th-sortable" data-sort="amount" aria-pressed="false">Montant <span class="sort-arrow" id="sort-amount">↕</span></button>
+                    </div>
+
+                    <div class="payment-cards-grid" id="payments-grid" aria-live="polite">
+                        <!-- Cartes de paiement injectées par JavaScript -->
+                    </div>
+
+                    <div class="history-footer">
+                        <p id="pagination-info">Affichage de 1 à 3 sur 5 résultats</p>
+                        <div class="pagination-group" id="pagination-controls">
+                            <!-- Boutons pagination injectés par JavaScript -->
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================================================
+         MODALE 1 : ENREGISTRER UN NOUVEAU PAIEMENT
+         ======================================================================== -->
+    <div class="modal-backdrop" id="payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-kicker" id="next-receipt-number">REÇU REC-2026-003</span>
+                    <h3 class="modal-title" id="payment-modal-title">Enregistrer un paiement</h3>
+                </div>
+                <button type="button" class="modal-close-btn" id="close-payment-modal" aria-label="Fermer">✕</button>
+            </div>
+
+            <form id="new-payment-form">
+                <div class="form-group">
+                    <label class="form-label" for="field-tenant">Nom du locataire</label>
+                    <input type="text" id="field-tenant" class="form-control" placeholder="Ex: Claire B." required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="field-property">Bien immobilier</label>
+                        <input type="text" id="field-property" class="form-control" placeholder="Ex: Duplex D4" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-month">Mois concerné</label>
+                        <select id="field-month" class="form-control">
+                            <option value="Déc. 2026" selected>Déc. 2026</option>
+                            <option value="Jan. 2027">Jan. 2027</option>
+                            <option value="Nov. 2026">Nov. 2026</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="field-amount">Montant ($)</label>
+                        <input type="number" id="field-amount" class="form-control" min="1" step="1" placeholder="400" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="field-status">Statut</label>
+                        <select id="field-status" class="form-control">
+                            <option value="Payé">✓ Payé</option>
+                            <option value="Partiel">🕒 Partiel</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancel-payment-modal">Annuler</button>
+                    <button type="submit" class="btn-submit ripple-host">Valider l'encaissement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================================
+         MODALE 2 : APERÇU DE LA QUITTANCE OFFICIELLE & IMPRESSION
+         ======================================================================== -->
+    <div class="modal-backdrop" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="modal-kicker" id="receipt-modal-kicker">QUITTANCE OFFICIELLE</span>
+                    <h3 class="modal-title" id="receipt-modal-title">Détail du reçu</h3>
+                </div>
+                <button type="button" class="modal-close-btn" id="close-receipt-modal" aria-label="Fermer">✕</button>
+            </div>
+
+            <div class="receipt-sheet" id="receipt-sheet-content">
+                <!-- Détails injectés dynamiquement -->
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+                <button type="button" class="btn-submit ripple-host" id="modal-download-receipt">⬇ Télécharger (.txt)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteneur Notifications Toast -->
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <!-- ========================================================================
+         JAVASCRIPT VANILLA (ES6+) — LOGIQUE & MICRO-ANIMATIONS
+         ======================================================================== -->
+    <script script src="./js/paiement.js"></script> 
+</body>
+</html>

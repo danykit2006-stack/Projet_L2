@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#eedcc8" />
+  <title>Archives locatives — ImmoGest</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/archives.css" />
+</head>
+<body class="archives-page">
+  <div class="scene-fond" aria-hidden="true">
+    <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+    <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+    <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+    <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+    <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+    <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+    <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+    <div class="grille-points grille-points--haut-gauche"></div>
+    <div class="grille-points grille-points--milieu-droite"></div>
+    <div class="grille-points grille-points--bas-droite"></div>
+    <span class="point-lumineux point-lumineux--un"></span>
+    <span class="point-lumineux point-lumineux--deux"></span>
+    <span class="point-lumineux point-lumineux--trois"></span>
+    <span class="point-lumineux point-lumineux--quatre"></span>
+    <span class="point-lumineux point-lumineux--cinq"></span>
+    <span class="particule-premium particule-premium--un"></span>
+    <span class="particule-premium particule-premium--deux"></span>
+    <span class="particule-premium particule-premium--trois"></span>
+    <span class="particule-premium particule-premium--quatre"></span>
+    <span class="particule-premium particule-premium--cinq"></span>
+    <span class="particule-premium particule-premium--six"></span>
+    <span class="particule-premium particule-premium--sept"></span>
+    <span class="particule-premium particule-premium--huit"></span>
+    <span class="particule-premium particule-premium--neuf"></span>
+    <span class="particule-premium particule-premium--dix"></span>
+    <span class="particule-premium particule-premium--onze"></span>
+    <span class="particule-premium particule-premium--douze"></span>
+    <span class="particule-premium particule-premium--treize"></span>
+    <span class="particule-premium particule-premium--quatorze"></span>
+    <span class="particule-premium particule-premium--quinze"></span>
+    <span class="particule-premium particule-premium--seize"></span>
+    <span class="particule-premium particule-premium--dix-sept"></span>
+    <span class="particule-premium particule-premium--dix-huit"></span>
+    <span class="particule-premium particule-premium--dix-neuf"></span>
+    <span class="particule-premium particule-premium--vingt"></span>
+    <span class="particule-premium particule-premium--vingt-et-un"></span>
+    <span class="particule-premium particule-premium--vingt-deux"></span>
+    <span class="particule-premium particule-premium--vingt-trois"></span>
+    <span class="particule-premium particule-premium--vingt-quatre"></span>
+    <span class="particule-premium particule-premium--vingt-cinq"></span>
+    <span class="particule-premium particule-premium--vingt-six"></span>
+    <span class="particule-premium particule-premium--vingt-sept"></span>
+  </div>
+
+  <div class="cadre-application">
+    <header class="barre-superieure">
+      <a href="bg.html" class="icone-accueil" aria-label="Retour au tableau de bord">☀</a>
+      <nav class="onglets-filtres" aria-label="Navigation principale">
+        <a href="locataire.html" class="bouton-onglet">Locataire</a>
+        <a href="residences.html" class="bouton-onglet">Résidences</a>
+        <a href="prestataire.html" class="bouton-onglet">Réparation</a>
+      </nav>
+      <div class="profil-periode">
+        <span class="avatar-profil" aria-hidden="true">◉</span>
+        <span class="selecteur-periode">Vous ▾</span>
+      </div>
+    </header>
+
+    <div class="corps-application">
+      <aside class="barre-laterale" aria-label="Navigation latérale">
+        <a href="bg.html" class="bouton-lateral" title="Tableau de bord" aria-label="Tableau de bord">⌂</a>
+        <a href="paiement.html" class="bouton-lateral" title="Loyers et paiement" aria-label="Loyers et paiement">$</a>
+        <a href="compteur.html" class="bouton-lateral" title="Compteurs SNEL et REGIDESO" aria-label="Compteurs SNEL et REGIDESO">◔</a>
+        <a href="archives.html" class="bouton-lateral bouton-lateral--actif" title="Archives" aria-label="Archives" aria-current="page">▤</a>
+      </aside>
+
+      <main class="archives-main">
+        <section class="archives-heading">
+          <div class="entete-titre">
+            <h1 class="titre-tableau">Archives locatives</h1>
+            <p class="sous-titre-tableau">Retrouvez les loyers et les documents de chaque année</p>
+          </div>
+          <div class="archives-heading__stamp" aria-label="Archives annuelles">
+            <span class="archives-heading__stamp-icon" aria-hidden="true">▤</span>
+            <span><strong id="archiveYearCount">03</strong><small>ANNÉES</small></span>
+          </div>
+        </section>
+
+        <section class="archive-showcase" aria-label="Choisir une année d’archives">
+          <div class="archive-showcase__eyebrow">
+            <span class="archive-showcase__line"></span>
+            <span>VOTRE HISTORIQUE IMMOBILIER</span>
+            <span class="archive-showcase__line"></span>
+          </div>
+
+          <div class="archive-carousel" id="archiveCarousel">
+            <button type="button" class="archive-arrow archive-arrow--prev" id="archivePrev" aria-label="Année précédente" title="Année précédente">‹</button>
+            <div class="archive-carousel__stage" id="archiveStage">
+              <div class="archive-carousel__track" id="archiveTrack"></div>
+            </div>
+            <button type="button" class="archive-arrow archive-arrow--next" id="archiveNext" aria-label="Année suivante" title="Année suivante">›</button>
+          </div>
+
+          <nav class="archive-dock" aria-label="Commandes des archives">
+            <div class="archive-dock__controls">
+              <button type="button" class="archive-dock__button" id="dockArchivePrev" aria-label="Année précédente" title="Année précédente">‹</button>
+              <button type="button" class="archive-dock__button archive-dock__autoplay" id="archiveAutoplay" aria-label="Lancer le défilement automatique" aria-pressed="false" title="Défilement automatique">
+                <span id="archivePlayIcon" aria-hidden="true">▶</span>
+                <span id="archivePauseIcon" aria-hidden="true" hidden>Ⅱ</span>
+              </button>
+              <button type="button" class="archive-dock__button" id="dockArchiveNext" aria-label="Année suivante" title="Année suivante">›</button>
+            </div>
+            <div class="archive-dock__current" aria-live="polite">
+              <span class="archive-dock__year" id="activeYear">2024</span>
+              <span class="archive-dock__current-copy">
+                <strong id="activeYearLabel">Archives locatives</strong>
+                <span class="archive-dock__progress"><span id="archiveProgress"></span></span>
+              </span>
+            </div>
+            <span class="archive-dock__position" id="archivePosition">01 / 03</span>
+          </nav>
+
+          <p class="archive-hint">
+            <span class="archive-hint__key">←</span>
+            <span class="archive-hint__key">→</span>
+            Parcourez les années ou sélectionnez une carte pour ouvrir son dossier
+          </p>
+        </section>
+
+        <section class="archive-footnote" aria-label="À propos des documents">
+          <span class="archive-footnote__icon" aria-hidden="true">✦</span>
+          <p>Les années 2024 et 2025 sont présentées avec des données d’exemple. Remplacez-les par vos justificatifs réels pour constituer vos archives définitives.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="archive-dialog" id="archiveDialog" aria-labelledby="archiveDialogTitle">
+    <div class="archive-dialog__panel">
+      <header class="archive-dialog__header">
+        <div>
+          <p class="archive-dialog__eyebrow">DOSSIER ANNUEL</p>
+          <h2 id="archiveDialogTitle">Archives 2024</h2>
+        </div>
+        <button type="button" class="archive-dialog__close" id="closeArchiveDialog" aria-label="Fermer le dossier">×</button>
+      </header>
+      <div class="archive-summary" id="archiveSummary"></div>
+      <label class="archive-search" for="archiveSearch">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" id="archiveSearch" placeholder="Rechercher un locataire ou un document…" autocomplete="off" />
+      </label>
+      <div class="archive-documents">
+        <div class="archive-documents__head">
+          <span>DOCUMENTS & LOYERS</span>
+          <span id="archiveDocumentCount">0 document</span>
+        </div>
+        <div class="archive-document-list" id="archiveDocumentList"></div>
+        <p class="archive-empty" id="archiveEmpty" hidden>Aucun document ne correspond à cette recherche.</p>
+      </div>
+      <p class="archive-dialog__note" id="archiveDialogNote"></p>
+    </div>
+  </dialog>
+
+  <div class="archive-toast" id="archiveToast" role="status" aria-live="polite"></div>
+  <script src="./js/archives.js"></script>
+</body>
+</html>
