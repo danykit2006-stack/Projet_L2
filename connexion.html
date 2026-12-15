@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbis — Connexion & Inscription</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/login.css" />
+</head>
+<body>
+    <!-- Fond animé conservé -->
+  <div class="scene-fond" aria-hidden="true">
+    <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+
+    <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+    <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+    <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+    <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+    <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+    <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+
+    <div class="grille-points grille-points--haut-gauche"></div>
+    <div class="grille-points grille-points--milieu-droite"></div>
+    <div class="grille-points grille-points--bas-droite"></div>
+
+    <span class="point-lumineux point-lumineux--un"></span>
+    <span class="point-lumineux point-lumineux--deux"></span>
+    <span class="point-lumineux point-lumineux--trois"></span>
+    <span class="point-lumineux point-lumineux--quatre"></span>
+    <span class="point-lumineux point-lumineux--cinq"></span>
+    <span class="particule-premium particule-premium--un"></span>
+    <span class="particule-premium particule-premium--deux"></span>
+    <span class="particule-premium particule-premium--trois"></span>
+    <span class="particule-premium particule-premium--quatre"></span>
+    <span class="particule-premium particule-premium--cinq"></span>
+    <span class="particule-premium particule-premium--six"></span>
+    <span class="particule-premium particule-premium--sept"></span>
+    <span class="particule-premium particule-premium--huit"></span>
+    <span class="particule-premium particule-premium--neuf"></span>
+    <span class="particule-premium particule-premium--dix"></span>
+    <span class="particule-premium particule-premium--onze"></span>
+    <span class="particule-premium particule-premium--douze"></span>
+    <span class="particule-premium particule-premium--treize"></span>
+    <span class="particule-premium particule-premium--quatorze"></span>
+    <span class="particule-premium particule-premium--quinze"></span>
+    <span class="particule-premium particule-premium--seize"></span>
+    <span class="particule-premium particule-premium--dix-sept"></span>
+    <span class="particule-premium particule-premium--dix-huit"></span>
+    <span class="particule-premium particule-premium--dix-neuf"></span>
+    <span class="particule-premium particule-premium--vingt"></span>
+    <span class="particule-premium particule-premium--vingt-et-un"></span>
+    <span class="particule-premium particule-premium--vingt-deux"></span>
+    <span class="particule-premium particule-premium--vingt-trois"></span>
+    <span class="particule-premium particule-premium--vingt-quatre"></span>
+    <span class="particule-premium particule-premium--vingt-cinq"></span>
+    <span class="particule-premium particule-premium--vingt-six"></span>
+    <span class="particule-premium particule-premium--vingt-sept"></span>
+  </div>
+  <style>
+    
+  </style>
+
+  <!-- Fond décoratif avec lueurs et sphères flottantes -->
+  <div class="decor-fond" aria-hidden="true">
+    <div class="lueur lueur-haut"></div>
+    <div class="lueur lueur-bas"></div>
+  </div>
+
+  <!-- Carte principale -->
+  <main class="carte-auth" id="carteAuth">
+
+    <!-- Canvas pour la vague liquide sable animée -->
+    <canvas id="toileVague" class="toile-vague"></canvas>
+    <div class="texture-vague" aria-hidden="true"></div>
+
+    <!-- Panneau d'accueil : Vue Connexion (à gauche) -->
+    <section class="panneau-accueil accueil-connexion actif" id="accueilConnexion">
+      <div class="marque">
+        <i class="fa-solid fa-hurricane icone-marque"></i>
+        <span>Orbis</span>
+      </div>
+
+      <div class="contenu-accueil">
+        <h1>CONTENT DE VOUS REVOIR</h1>
+        <p class="sous-titre-accueil">VOTRE GESTION LOCATIVE, AU MÊME ENDROIT</p>
+        <p class="description-accueil">
+          Retrouvez vos résidences, vos locataires et vos paiements.<br />
+          Gérez chaque dossier depuis un seul espace.
+        </p>
+      </div>
+    </section>
+
+    <!-- Panneau d'accueil : Vue Inscription (à droite) -->
+    <section class="panneau-accueil accueil-inscription" id="accueilInscription">
+      <div class="marque marque-droite">
+        <i class="fa-solid fa-hurricane icone-marque"></i>
+        <span>Orbis</span>
+      </div>
+
+      <div class="contenu-accueil">
+        <h1>BIENVENUE SUR ORBIS</h1>
+        <p class="sous-titre-accueil">SIMPLIFIEZ LA GESTION DE VOS LOCATAIRES</p>
+        <p class="description-accueil">
+          Créez votre espace en moins de deux minutes.<br />
+          Suivez les baux, les loyers et les demandes en toute simplicité.
+        </p>
+      </div>
+    </section>
+
+    <!-- Formulaire : Connexion (à droite par défaut) -->
+    <section class="panneau-formulaire form-connexion actif" id="formConnexion">
+      <div class="en-tete-form element-anime" style="--ordre: 1;">
+        <h2>Connexion</h2>
+        <p>Accédez à votre espace de gestion locative</p>
+      </div>
+
+      <form id="formulaireConnexion" novalidate>
+        <div class="groupe-champ element-anime" style="--ordre: 2;">
+          <label for="emailConnexion">Adresse e-mail</label>
+          <div class="conteneur-input">
+            <i class="fa-regular fa-envelope icone-input"></i>
+            <input
+              type="email"
+              id="emailConnexion"
+              placeholder="nom@societe.fr"
+              autocomplete="email"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="groupe-champ element-anime" style="--ordre: 3;">
+          <label for="mdpConnexion">Mot de passe</label>
+          <div class="conteneur-input">
+            <i class="fa-solid fa-lock icone-input"></i>
+            <input
+              type="password"
+              id="mdpConnexion"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="bouton-afficher-mdp" data-cible="mdpConnexion">
+              AFFICHER
+            </button>
+          </div>
+        </div>
+
+        <div class="options-connexion element-anime" style="--ordre: 4;">
+          <label class="case-souvenir">
+            <input type="checkbox" id="seSouvenir" />
+            <span>Se souvenir de moi</span>
+          </label>
+          <a href="#" class="lien-action">Mot de passe oublié ?</a>
+        </div>
+
+        <button type="submit" class="bouton-primaire element-anime" style="--ordre: 5;">
+          Se connecter
+        </button>
+
+        <div class="separateur element-anime" style="--ordre: 6;">
+          <span>OU</span>
+        </div>
+
+        <button type="button" class="bouton-passkey element-anime" style="--ordre: 7;">
+          <i class="fa-solid fa-key"></i>
+          <span>Se connecter avec une clé d'accès</span>
+        </button>
+      </form>
+
+      <p class="pied-form element-anime" style="--ordre: 8;">
+        Vous n'avez pas de compte ?
+        <button type="button" class="bouton-bascule" id="versInscription">Créer un compte</button>
+      </p>
+    </section>
+
+    <!-- Formulaire : Création de compte (à gauche en mode inscription) -->
+    <section class="panneau-formulaire form-inscription" id="formInscription">
+      <div class="en-tete-form element-anime" style="--ordre: 1;">
+        <h2>Créer un compte</h2>
+        <p>Créez votre espace de gestion locative</p>
+      </div>
+
+      <form id="formulaireInscription" novalidate>
+        <div class="groupe-champ element-anime" style="--ordre: 2;">
+          <label for="nomComplet">Nom du gestionnaire</label>
+          <div class="conteneur-input">
+            <i class="fa-regular fa-user icone-input"></i>
+            <input
+              type="text"
+              id="nomComplet"
+              placeholder="Alex Martin"
+              autocomplete="name"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="groupe-champ element-anime" style="--ordre: 3;">
+          <label for="emailInscription">Adresse e-mail</label>
+          <div class="conteneur-input">
+            <i class="fa-regular fa-envelope icone-input"></i>
+            <input
+              type="email"
+              id="emailInscription"
+              placeholder="nom@societe.fr"
+              autocomplete="email"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="groupe-champ element-anime" style="--ordre: 4;">
+          <label for="mdpInscription">Mot de passe</label>
+          <div class="conteneur-input">
+            <i class="fa-solid fa-lock icone-input"></i>
+            <input
+              type="password"
+              id="mdpInscription"
+              placeholder="••••••••"
+              autocomplete="new-password"
+              required
+            />
+            <button type="button" class="bouton-afficher-mdp" data-cible="mdpInscription">
+              AFFICHER
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="bouton-primaire element-anime" style="--ordre: 5;">
+          Créer mon compte
+        </button>
+      </form>
+
+      <p class="pied-form element-anime" style="--ordre: 6;">
+        Vous avez déjà un compte ?
+        <button type="button" class="bouton-bascule" id="versConnexion">Se connecter</button>
+      </p>
+    </section>
+
+  </main>
+
+  <script src=""></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

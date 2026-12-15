@@ -38,19 +38,8 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
-  animation: zoomLentImage 24s ease-in-out infinite alternate;
   will-change: transform;
 }
-
-@keyframes zoomLentImage {
-  from {
-    transform: scale(1.02);
-  }
-  to {
-    transform: scale(1.06);
-  }
-}
-
 .hero-overlay {
   position: absolute;
   inset: 0;
