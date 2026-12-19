@@ -184,6 +184,7 @@
     card.dataset.index = String(index);
     card.dataset.year = String(archive.year);
     card.dataset.current = String(archive.isCurrent);
+    card.style.setProperty("--card-delay", `${220 + index * 70}ms`);
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
     card.setAttribute("aria-label", `Ouvrir les archives de ${archive.year}`);
@@ -198,10 +199,14 @@
     const year = document.createElement("span");
     year.className = "archive-year-card__year";
     year.textContent = String(archive.year);
+    const ornament = document.createElement("span");
+    ornament.className = "archive-year-card__ornament";
+    ornament.setAttribute("aria-hidden", "true");
+    ornament.textContent = "✦";
     const caption = document.createElement("span");
     caption.className = "archive-year-card__cover-caption";
     caption.textContent = archive.isCurrent ? "EN COURS" : "DOSSIER CLÔTURÉ";
-    cover.append(coverImage, year, caption);
+    cover.append(coverImage, ornament, year, caption);
 
     const details = document.createElement("div");
     details.className = "archive-year-card__details";

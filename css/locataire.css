@@ -16,6 +16,15 @@
       --card-glass: rgba(255, 252, 246, 0.72);
       --card-border: rgba(184, 156, 114, 0.35);
     }
+
+    body {
+      background-image: url("../images/bglog.png");
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
     /* Mise en page principale */
     .app-container {
       position: relative;
@@ -1373,15 +1382,6 @@
       }
     }
 
-    .topbar {
-      animation: locataire-enter-up 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 0.06s both;
-    }
-
-    .workspace-grid > .barre-laterale {
-      translate: none;
-      animation: locataire-enter-left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.16s both;
-    }
-
     .center-stage > .entete-titre {
       translate: none;
       animation: locataire-enter-left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.22s both;
@@ -1432,8 +1432,6 @@
       .notebook-wrapper.is-open .page-turn,
       .notebook-wrapper.is-closing .page-turn,
       .notebook-wrapper .leather-case,
-      .topbar,
-      .workspace-grid > .barre-laterale,
       .center-stage > .entete-titre,
       .right-sidebar > .info-card {
         animation-duration: 0.01ms;

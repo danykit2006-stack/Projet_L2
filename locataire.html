@@ -76,9 +76,7 @@
         <button type="button" onclick="location.href='prestataire.html'" class="bouton-onglet">Réparation</button>
       </nav>
 
-      <div class="top-user-badge" title="Profil gestionnaire">
-        <span class="icon-glyph" aria-hidden="true">♙</span>
-      </div>
+      <a href="parametre.html" class="settings-top-btn" aria-label="Ouvrir les paramètres" title="Paramètres">⚙</a>
     </header>
 
     <!-- Espace de travail principal -->
@@ -162,7 +160,7 @@
                     <tr>
                       <th>DATE</th>
                       <th>MOIS</th>
-                      <th>MONTANT (FC)</th>
+                      <th>MONTANT (USD)</th>
                     </tr>
                   </thead>
                   <tbody id="utilityTableBody">
@@ -273,7 +271,7 @@
               <input id="newTenantDeposit" name="deposit" type="number" min="0" step="0.01" required />
               <select id="newTenantCurrency" name="currency" aria-label="Devise de la garantie">
                 <option value="USD">USD</option>
-                <option value="CDF">CDF (FC)</option>
+                <option value="USD">USD ($)</option>
               </select>
             </div>
           </div>

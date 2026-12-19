@@ -13,6 +13,14 @@
   color: var(--archive-ink);
 }
 
+body.archives-page {
+  background-image: url("../images/bglog.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
 .archives-page .cadre-application {
   max-width: 1420px;
 }
@@ -38,6 +46,7 @@
   gap: 20px;
   margin: 0 auto 12px;
   max-width: 1160px;
+  animation: archive-intro-rise 0.72s var(--archive-ease) both;
 }
 
 .archives-heading .entete-titre {
@@ -97,6 +106,10 @@
 }
 
 .archive-showcase__eyebrow {
+  animation: archive-intro-rise 0.68s var(--archive-ease) 0.08s both;
+}
+
+.archive-showcase__eyebrow {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,6 +134,7 @@
   position: relative;
   height: clamp(390px, 51vh, 455px);
   margin-top: 3px;
+  animation: archive-intro-rise 0.78s var(--archive-ease) 0.16s both;
 }
 
 .archive-carousel__stage {
@@ -151,13 +165,13 @@
 .archive-year-card {
   position: absolute;
   display: flex;
-  width: clamp(235px, 25vw, 286px);
-  height: 345px;
+  width: clamp(278px, 31vw, 340px);
+  height: 410px;
   flex-direction: column;
-  padding: 12px;
+  padding: 14px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.83);
-  border-radius: 26px;
+  border-radius: 30px;
   background: linear-gradient(155deg, rgba(255, 253, 249, 0.98), rgba(235, 222, 204, 0.94));
   box-shadow: 0 23px 48px -16px rgba(74, 53, 32, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   color: var(--archive-ink);
@@ -172,6 +186,8 @@
     border-color 0.3s ease;
   will-change: transform, opacity, filter;
   backface-visibility: hidden;
+  animation: archive-card-intro 0.72s var(--archive-ease) backwards;
+  animation-delay: var(--card-delay, 0ms);
 }
 
 .archive-year-card::before {
@@ -179,6 +195,18 @@
   inset: 0;
   border-radius: inherit;
   background: linear-gradient(130deg, rgba(255, 255, 255, 0.62), transparent 42%, rgba(184, 155, 120, 0.07));
+  content: "";
+  pointer-events: none;
+}
+
+.archive-year-card::after {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(184, 155, 120, 0.28);
+  border-radius: 50%;
   content: "";
   pointer-events: none;
 }
@@ -239,13 +267,13 @@
 .archive-year-card__cover {
   position: relative;
   display: flex;
-  min-height: 218px;
+  min-height: 258px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.48);
-  border-radius: 18px;
+  border-radius: 21px;
   background:
     radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.5), transparent 48%),
     linear-gradient(145deg, #dfc5a4, #a88762 56%, #63442d);
@@ -320,6 +348,15 @@
   backdrop-filter: blur(7px);
 }
 
+.archive-year-card__ornament::after {
+  position: absolute;
+  width: 26px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.7);
+  content: "";
+  transform: rotate(-45deg);
+}
+
 .archive-year-card__year {
   position: relative;
   z-index: 2;
@@ -343,14 +380,14 @@
 .archive-year-card__details {
   display: grid;
   gap: 7px;
-  padding: 13px 7px 2px;
+  padding: 16px 9px 4px;
 }
 
 .archive-year-card__title {
   overflow: hidden;
   color: #352619;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.02rem;
+  font-size: 1.08rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -362,7 +399,7 @@
   justify-content: space-between;
   gap: 8px;
   color: #7b6853;
-  font-size: 0.69rem;
+  font-size: 0.72rem;
 }
 
 .archive-year-card__meta strong {
@@ -374,7 +411,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 7px 0;
+  padding: 10px 7px 0;
   color: #866743;
   font-size: 0.67rem;
   font-weight: 800;
@@ -435,6 +472,7 @@
   background: linear-gradient(180deg, rgba(79, 56, 36, 0.94), rgba(52, 36, 23, 0.97));
   box-shadow: 0 16px 34px rgba(67, 41, 24, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   color: #fffaf2;
+  animation: archive-intro-rise 0.72s var(--archive-ease) 0.34s both;
 }
 
 .archive-dock__controls {
@@ -531,6 +569,7 @@
   margin-top: 15px;
   color: #82705b;
   font-size: 0.67rem;
+  animation: archive-intro-rise 0.65s var(--archive-ease) 0.42s both;
 }
 
 .archive-hint__key {
@@ -559,10 +598,33 @@
   color: #79664f;
   font-size: 0.68rem;
   line-height: 1.55;
+  animation: archive-intro-rise 0.68s var(--archive-ease) 0.48s both;
 }
 
 .archive-footnote__icon {
   color: #a17d53;
+}
+
+@keyframes archive-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes archive-card-intro {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
 }
 
 .archive-dialog {
@@ -1051,6 +1113,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .archives-heading,
+  .archive-showcase__eyebrow,
+  .archive-carousel,
+  .archive-dock,
+  .archive-hint,
+  .archive-footnote,
   .archive-year-card,
   .archive-dialog[open],
   .archive-dock__progress span,

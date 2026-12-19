@@ -11,20 +11,20 @@
        VARIABLES DE DESIGN & RÉINITIALISATION
        ========================================================================== */
     :root {
-      --bg-dark-panel: #f7efe3;
-      --bg-dark-elevated: #fffaf2;
-      --bg-hero-deep: #f5ead8;
+      --bg-dark-panel: #eedcc8;
+      --bg-dark-elevated: rgba(255, 250, 243, 0.72);
+      --bg-hero-deep: #f4e6d0;
       --bg-hero-mid: #ead7b7;
-      --bg-hero-glow: #cfad77;
-      --accent-yellow: #a77a3f;
-      --accent-lavender: #927b5c;
-      --accent-rose: #c39b61;
-      --accent-rose-hover: #d3b27e;
+      --bg-hero-glow: #d6b58c;
+      --accent-yellow: #6b4e35;
+      --accent-lavender: #5c432c;
+      --accent-rose: #b18b55;
+      --accent-rose-hover: #9d7043;
       --text-white: #3d3126;
       --text-muted: rgba(61, 49, 38, 0.68);
-      --border-subtle: rgba(104, 78, 44, 0.16);
-      --font-display: "Helvetica Neue", Arial, sans-serif;
-      --font-sans: "Helvetica Neue", Arial, sans-serif;
+      --border-subtle: rgba(110, 88, 66, 0.22);
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-sans: Georgia, "Times New Roman", serif;
       --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -38,7 +38,11 @@
       height: 100%;
       width: 100%;
       font-family: var(--font-sans);
-      background-color: var(--bg-dark-panel);
+      background-image: url("images/bg-p.jpeg");
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       color: var(--text-white);
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
@@ -88,15 +92,6 @@
       overflow: hidden;
       z-index: 30;
       box-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
-    }
-
-    .announcement-scenery {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      opacity: 0.72;
     }
 
     .announcement-text {
@@ -189,12 +184,6 @@
       filter: drop-shadow(0 22px 44px rgba(247, 184, 198, 0.22));
     }
 
-    .profile-monogram-svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
     /* Barre d'action inférieure de la zone gauche */
     .hero-bottom-bar {
       position: relative;
@@ -223,6 +212,12 @@
     .status-sub {
       font-size: clamp(0.68rem, 0.88vw, 0.8rem);
       font-weight: 600;
+      transition: transform 0.22s var(--transition-smooth), background-color 0.22s ease;
+    }
+
+    .settings-switch:hover {
+      transform: translateX(4px);
+      background-color: rgba(255, 252, 246, 0.92);
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--text-muted);
@@ -300,6 +295,343 @@
       border-left: 1px solid rgba(255, 255, 255, 0.06);
       z-index: 20;
       transition: transform 0.38s var(--transition-smooth), opacity 0.3s ease;
+    }
+
+    .drawer-detail {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 4px 0 8px;
+      overflow: hidden;
+    }
+
+    .drawer-detail[hidden] {
+      display: none;
+    }
+
+    .nav-drawer.detail-active .nav-list-container,
+    .nav-drawer.detail-active .drawer-footer {
+      display: none;
+    }
+
+    .nav-drawer.detail-active .drawer-detail {
+      animation: detail-panel-in 0.34s var(--transition-smooth) both;
+    }
+
+    .detail-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .detail-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid rgba(110, 88, 66, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 250, 243, 0.72);
+      color: #59462e;
+      font-weight: 700;
+      transition: transform 0.22s var(--transition-smooth), background-color 0.22s ease;
+    }
+
+    .detail-back-btn:hover {
+      transform: translateX(-3px);
+      background: rgba(255, 252, 246, 0.92);
+    }
+
+    .detail-eyebrow {
+      color: #9b7138;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .detail-title {
+      margin-bottom: 18px;
+      color: #6d512d;
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      line-height: 1.08;
+    }
+
+    .detail-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(107, 78, 53, 0.45) transparent;
+    }
+
+    .detail-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .detail-scroll::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(107, 78, 53, 0.45);
+    }
+
+    .detail-scroll.is-tabbed {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-right: 0;
+    }
+
+    .detail-scroll.is-tabbed > .settings-form {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .detail-tabs {
+      display: flex;
+      gap: 6px;
+      flex: 0 0 auto;
+      margin-bottom: 14px;
+      padding: 5px;
+      border: 1px solid rgba(114, 84, 45, 0.14);
+      border-radius: 14px;
+      background: rgba(255, 252, 246, 0.56);
+    }
+
+    .detail-tab {
+      flex: 1;
+      min-height: 38px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      color: #7a6247;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.22s var(--transition-smooth);
+    }
+
+    .detail-tab:hover {
+      color: #59462e;
+      transform: translateY(-1px);
+    }
+
+    .detail-tab.is-active {
+      background: #b58b51;
+      color: #fffaf2;
+      box-shadow: 0 6px 16px rgba(93, 66, 31, 0.16);
+    }
+
+    .detail-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 2px 6px 8px 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(107, 78, 53, 0.45) transparent;
+    }
+
+    .detail-panel.is-active {
+      display: block;
+      animation: detail-content-in 0.28s var(--transition-smooth) both;
+    }
+
+    .detail-scroll .detail-intro,
+    .detail-scroll .detail-grid,
+    .detail-scroll .detail-section,
+    .detail-scroll .settings-form,
+    .detail-scroll .security-status {
+      animation: detail-content-in 0.32s var(--transition-smooth) both;
+    }
+
+    .detail-scroll .detail-card {
+      animation: detail-content-in 0.34s var(--transition-smooth) both;
+    }
+
+    .detail-scroll .detail-card:nth-child(2) {
+      animation-delay: 0.06s;
+    }
+
+    .detail-scroll .detail-card:nth-child(3) {
+      animation-delay: 0.12s;
+    }
+
+    .detail-scroll .detail-card:nth-child(4) {
+      animation-delay: 0.18s;
+    }
+
+    @keyframes detail-panel-in {
+      from {
+        opacity: 0;
+        transform: translateX(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes detail-content-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .nav-drawer.initial-opening,
+    .nav-drawer.is-opening {
+      animation: drawer-slide-in 0.52s var(--transition-smooth) both;
+    }
+
+    .nav-drawer.is-closing {
+      animation: drawer-slide-out 0.34s ease-in both;
+    }
+
+    .nav-drawer.initial-opening .drawer-header,
+    .nav-drawer.is-opening .drawer-header {
+      animation: drawer-content-follow-in 0.42s var(--transition-smooth) 0.08s both;
+    }
+
+    .nav-drawer.initial-opening .nav-list-container,
+    .nav-drawer.is-opening .nav-list-container {
+      animation: drawer-content-follow-in 0.48s var(--transition-smooth) 0.14s both;
+    }
+
+    .nav-drawer.initial-opening .nav-item,
+    .nav-drawer.is-opening .nav-item {
+      animation: drawer-item-follow-in 0.38s var(--transition-smooth) both;
+    }
+
+    .nav-drawer.initial-opening .nav-item:nth-child(1),
+    .nav-drawer.is-opening .nav-item:nth-child(1) {
+      animation-delay: 0.18s;
+    }
+
+    .nav-drawer.initial-opening .nav-item:nth-child(2),
+    .nav-drawer.is-opening .nav-item:nth-child(2) {
+      animation-delay: 0.22s;
+    }
+
+    .nav-drawer.initial-opening .nav-item:nth-child(3),
+    .nav-drawer.is-opening .nav-item:nth-child(3) {
+      animation-delay: 0.26s;
+    }
+
+    .nav-drawer.initial-opening .nav-item:nth-child(4),
+    .nav-drawer.is-opening .nav-item:nth-child(4) {
+      animation-delay: 0.30s;
+    }
+
+    .nav-drawer.initial-opening .nav-item:nth-child(5),
+    .nav-drawer.is-opening .nav-item:nth-child(5) {
+      animation-delay: 0.34s;
+    }
+
+    .nav-drawer.initial-opening .nav-item:nth-child(6),
+    .nav-drawer.is-opening .nav-item:nth-child(6) {
+      animation-delay: 0.38s;
+    }
+
+    .nav-drawer.initial-opening .drawer-footer,
+    .nav-drawer.is-opening .drawer-footer {
+      animation: drawer-content-follow-in 0.42s var(--transition-smooth) 0.42s both;
+    }
+
+    .nav-drawer.is-closing .drawer-header,
+    .nav-drawer.is-closing .nav-list-container,
+    .nav-drawer.is-closing .drawer-footer,
+    .nav-drawer.is-closing .nav-item {
+      animation: drawer-content-follow-out 0.24s ease-in both;
+    }
+
+    .nav-drawer.is-closing .nav-item:nth-child(1) {
+      animation-delay: 0.10s;
+    }
+
+    .nav-drawer.is-closing .nav-item:nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    .nav-drawer.is-closing .nav-item:nth-child(3) {
+      animation-delay: 0.06s;
+    }
+
+    .nav-drawer.is-closing .nav-item:nth-child(4) {
+      animation-delay: 0.04s;
+    }
+
+    .nav-drawer.is-closing .nav-item:nth-child(5) {
+      animation-delay: 0.02s;
+    }
+
+    .nav-drawer.is-closing .nav-item:nth-child(6) {
+      animation-delay: 0s;
+    }
+
+    @keyframes drawer-slide-in {
+      from {
+        opacity: 0;
+        transform: translateX(64px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes drawer-slide-out {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateX(64px);
+      }
+    }
+
+    @keyframes drawer-content-follow-in {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes drawer-item-follow-in {
+      from {
+        opacity: 0;
+        transform: translateX(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes drawer-content-follow-out {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateX(14px);
+      }
     }
 
     /* Bouton flottant pour rouvrir le tiroir s'il est fermé */
@@ -578,10 +910,25 @@
       opacity: 1;
     }
 
+    .modal-backdrop.opening {
+      display: flex;
+      opacity: 1;
+      animation: modal-backdrop-in 0.28s ease-out both;
+    }
+
+    .modal-backdrop.closing {
+      display: flex;
+      opacity: 1;
+      animation: modal-backdrop-out 0.22s ease-in both;
+      pointer-events: none;
+    }
+
     .modal-card {
       position: relative;
       width: 100%;
-      max-width: 560px;
+      max-width: 720px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
       background: linear-gradient(160deg, #1b182e 0%, #11101b 100%);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 20px;
@@ -593,6 +940,120 @@
 
     .modal-backdrop.open .modal-card {
       transform: translateY(0) scale(1);
+    }
+
+    .modal-backdrop.opening .modal-card {
+      animation: modal-card-in 0.42s var(--transition-smooth) both;
+    }
+
+    .modal-backdrop.closing .modal-card {
+      animation: modal-card-out 0.22s ease-in both;
+    }
+
+    .modal-backdrop.opening .modal-header,
+    .modal-backdrop.opening .detail-intro,
+    .modal-backdrop.opening .security-status {
+      animation: modal-content-in 0.36s var(--transition-smooth) 0.09s both;
+    }
+
+    .modal-backdrop.opening .detail-card,
+    .modal-backdrop.opening .settings-switch,
+    .modal-backdrop.opening .settings-form label,
+    .modal-backdrop.opening .settings-submit,
+    .modal-backdrop.opening .settings-link {
+      opacity: 0;
+      animation: modal-item-in 0.34s var(--transition-smooth) both;
+    }
+
+    .modal-backdrop.opening .detail-card:nth-child(1),
+    .modal-backdrop.opening .settings-switch:nth-child(1),
+    .modal-backdrop.opening .settings-form label:nth-child(1) {
+      animation-delay: 0.14s;
+    }
+
+    .modal-backdrop.opening .detail-card:nth-child(2),
+    .modal-backdrop.opening .settings-switch:nth-child(2),
+    .modal-backdrop.opening .settings-form label:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    .modal-backdrop.opening .detail-card:nth-child(3),
+    .modal-backdrop.opening .settings-switch:nth-child(3),
+    .modal-backdrop.opening .settings-form label:nth-child(3) {
+      animation-delay: 0.22s;
+    }
+
+    .modal-backdrop.opening .detail-card:nth-child(4),
+    .modal-backdrop.opening .settings-switch:nth-child(4),
+    .modal-backdrop.opening .settings-form label:nth-child(4) {
+      animation-delay: 0.26s;
+    }
+
+    .modal-backdrop.opening .settings-switch:nth-child(5),
+    .modal-backdrop.opening .settings-form label:nth-child(5) {
+      animation-delay: 0.30s;
+    }
+
+    .modal-backdrop.opening .settings-submit {
+      animation-delay: 0.34s;
+    }
+
+    .modal-backdrop.opening .detail-section {
+      animation: modal-content-in 0.38s var(--transition-smooth) 0.28s both;
+    }
+
+    @keyframes modal-backdrop-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modal-backdrop-out {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes modal-card-in {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes modal-card-out {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+      }
+    }
+
+    @keyframes modal-content-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modal-item-in {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .modal-header {
@@ -736,6 +1197,33 @@
       transition: none !important;
     }
 
+    body.reduced-motion .nav-drawer,
+    body.reduced-motion .nav-drawer .drawer-header,
+    body.reduced-motion .nav-drawer .nav-list-container,
+    body.reduced-motion .nav-drawer .nav-item,
+    body.reduced-motion .nav-drawer .drawer-footer {
+      animation: none !important;
+    }
+
+    body.reduced-motion .modal-backdrop,
+    body.reduced-motion .modal-card,
+    body.reduced-motion .modal-header,
+    body.reduced-motion .detail-intro,
+    body.reduced-motion .security-status,
+    body.reduced-motion .detail-card,
+    body.reduced-motion .settings-switch,
+    body.reduced-motion .settings-form label,
+    body.reduced-motion .settings-submit,
+    body.reduced-motion .settings-link,
+    body.reduced-motion .detail-section,
+    body.reduced-motion .detail-panel,
+    body.reduced-motion .detail-tab,
+    body.reduced-motion .detail-back-btn {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
     /* ==========================================================================
        RESPONSIVITÉ MOBILE & TABLETTE
        ========================================================================== */
@@ -781,12 +1269,8 @@
     }
 
     .announcement-bar {
-      background: linear-gradient(90deg, #705636, #b18b55 48%, #80613d);
+      background: linear-gradient(90deg, #6b4e35, #9d7043 48%, #d6b58c);
       box-shadow: 0 2px 16px rgba(74, 52, 27, 0.2);
-    }
-
-    .announcement-scenery {
-      display: none;
     }
 
     .announcement-text {
@@ -797,9 +1281,7 @@
     .hero-pane {
       color: #3d3126;
       background:
-        radial-gradient(circle at 66% 42%, rgba(196, 159, 99, 0.22), transparent 52%),
-        radial-gradient(circle at 22% 85%, rgba(255, 250, 241, 0.7), transparent 58%),
-        linear-gradient(135deg, #f8f0e3, #ead7b7 58%, #d9bf92);
+        url("images/bg-p.jpeg") center/cover no-repeat;
     }
 
     .hero-ambient {
@@ -837,13 +1319,11 @@
       text-shadow: 0 8px 24px rgba(93, 66, 31, 0.14);
     }
 
-    .profile-monogram-svg {
-      display: none;
-    }
-
     .profile-display-name {
       margin-top: 20px;
       color: #463723;
+      font-family: var(--font-display);
+      font-style: italic;
       font-size: clamp(1.15rem, 2vw, 1.55rem);
       font-weight: 700;
       letter-spacing: 0.01em;
@@ -879,8 +1359,8 @@
     }
 
     .nav-drawer {
-      background: rgba(248, 241, 230, 0.97);
-      border-left-color: rgba(114, 84, 45, 0.12);
+      background: rgba(255, 250, 243, 0.72);
+      border-left-color: rgba(110, 88, 66, 0.22);
       box-shadow: -16px 0 48px rgba(91, 66, 35, 0.08);
     }
 
@@ -967,7 +1447,7 @@
     }
 
     .popover-menu {
-      background: #fffaf2;
+      background: rgba(255, 250, 243, 0.72);
       border-color: rgba(114, 84, 45, 0.18);
       box-shadow: 0 14px 32px rgba(82, 59, 29, 0.18);
     }
@@ -990,8 +1470,8 @@
     }
 
     .modal-card {
-      background: linear-gradient(160deg, #fffaf2, #f2e7d5);
-      border-color: rgba(114, 84, 45, 0.18);
+      background: rgba(255, 250, 243, 0.72);
+      border-color: rgba(110, 88, 66, 0.22);
       box-shadow: 0 24px 60px rgba(65, 47, 24, 0.22);
     }
 
@@ -1001,7 +1481,7 @@
 
     .modal-title {
       color: #6d512d;
-      font-family: var(--font-sans);
+      font-family: var(--font-display);
       font-size: clamp(1.35rem, 2.5vw, 1.85rem);
       font-weight: 800;
       text-transform: none;
@@ -1019,8 +1499,8 @@
     }
 
     .reopen-drawer-btn {
-      background: rgba(248, 241, 230, 0.96);
-      border-color: rgba(114, 84, 45, 0.18);
+      background: rgba(255, 250, 243, 0.72);
+      border-color: rgba(110, 88, 66, 0.22);
       color: #8d6733;
       box-shadow: 0 10px 25px rgba(65, 47, 24, 0.16);
     }
@@ -1063,10 +1543,15 @@
       color: #fffaf2;
       font-size: 0.86rem;
       font-weight: 700;
+      transition: transform 0.22s var(--transition-smooth),
+                  background-color 0.22s ease,
+                  box-shadow 0.22s ease;
     }
 
     .settings-submit:hover {
       background: #a77a3f;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(93, 66, 31, 0.16);
     }
 
     .settings-switch-list {
@@ -1084,6 +1569,12 @@
       border: 1px solid rgba(114, 84, 45, 0.14);
       border-radius: 12px;
       background: rgba(255, 252, 246, 0.72);
+      transition: transform 0.22s var(--transition-smooth), box-shadow 0.22s ease;
+    }
+
+    .detail-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(93, 66, 31, 0.12);
       color: #594b38;
       font-size: 0.86rem;
       font-weight: 600;
@@ -1107,6 +1598,117 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
+
+    .detail-intro {
+      margin-bottom: 18px;
+      line-height: 1.65;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .detail-card {
+      padding: 14px;
+      border: 1px solid rgba(114, 84, 45, 0.14);
+      border-radius: 12px;
+      background: rgba(255, 252, 246, 0.72);
+    }
+
+    .detail-card h3 {
+      margin-bottom: 6px;
+      color: #6d512d;
+      font-size: 0.92rem;
+    }
+
+    .detail-card p {
+      color: #594b38;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .detail-stat {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .detail-stat strong {
+      color: #9b7138;
+      font-size: 1.35rem;
+    }
+
+    .detail-section {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(114, 84, 45, 0.14);
+    }
+
+    .detail-section h3 {
+      margin-bottom: 12px;
+      color: #6d512d;
+      font-size: 1rem;
+    }
+
+    .settings-form textarea,
+    .settings-form select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid rgba(114, 84, 45, 0.22);
+      border-radius: 10px;
+      background: rgba(255, 252, 246, 0.9);
+      color: #3d3126;
+      font: inherit;
+    }
+
+    .settings-form textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .settings-form textarea:focus,
+    .settings-form select:focus {
+      border-color: #b58b51;
+      outline: 2px solid rgba(181, 139, 81, 0.18);
+    }
+
+    .security-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(181, 139, 81, 0.12);
+      color: #59462e;
+    }
+
+    .security-status strong {
+      color: #6d512d;
+    }
+
+    .security-status span {
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .settings-form .form-error {
+      color: #a5533c;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1115,32 +1717,6 @@
          1. BARRE D'ANNONCE DES PARAMÈTRES
          ====================================================================== -->
     <header class="announcement-bar" role="banner">
-      <!-- Silhouettes de palmiers et oiseau en arrière-plan -->
-      <svg class="announcement-scenery" viewBox="0 0 1440 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <!-- Palmiers à gauche -->
-        <g fill="#4f3359" opacity="0.65">
-          <path d="M26 48 Q30 24 44 6 Q26 14 16 26 Q20 12 8 4 Q14 20 10 34 Q4 24 -4 22 Q8 32 14 48 Z" />
-          <path d="M88 48 Q94 22 114 5 Q90 12 76 26 Q82 10 68 2 Q75 20 68 35 Q60 23 50 21 Q66 32 72 48 Z" />
-          <path d="M162 48 Q166 28 178 14 Q162 19 152 29 Q156 18 146 12 Q151 24 146 36 Q140 27 132 25 Q145 34 150 48 Z" />
-          <path d="M235 48 Q238 32 248 20 Q235 24 227 32 Q230 23 222 18 Q226 28 222 38 Q217 31 210 29 Q221 37 225 48 Z" />
-        </g>
-
-        <!-- Silhouette d'oiseau au centre-droit -->
-        <path
-          d="M1018 22 Q1026 14 1037 16 Q1046 10 1056 6 Q1047 14 1041 20 Q1034 25 1029 29 Q1025 25 1018 22 Z"
-          fill="#2d1c36"
-          opacity="0.78"
-        />
-
-        <!-- Palmiers à droite -->
-        <g fill="#4f3359" opacity="0.68">
-          <path d="M1180 48 Q1184 30 1196 16 Q1180 21 1170 31 Q1174 20 1164 14 Q1169 26 1164 38 Q1158 29 1150 27 Q1163 36 1168 48 Z" />
-          <path d="M1265 48 Q1271 22 1291 5 Q1267 12 1253 26 Q1259 10 1245 2 Q1252 20 1245 35 Q1237 23 1227 21 Q1243 32 1249 48 Z" />
-          <path d="M1355 48 Q1360 20 1382 2 Q1356 10 1341 25 Q1348 8 1332 0 Q1340 19 1332 35 Q1323 22 1312 20 Q1330 32 1336 48 Z" />
-          <path d="M1418 48 Q1422 25 1438 10 Q1418 16 1407 27 Q1412 14 1401 8 Q1407 22 1401 35 Q1394 25 1386 23 Q1399 32 1404 48 Z" />
-        </g>
-      </svg>
-
       <p class="announcement-text" id="announcementText">PARAMÈTRES DU COMPTE · GÉREZ VOTRE ESPACE IMMOGEST</p>
     </header>
 
@@ -1165,95 +1741,7 @@
         <div class="hero-grain" aria-hidden="true"></div>
 
         <div class="hero-center">
-          <div class="profile-monogram" id="profileMonogram">
-          <svg class="profile-monogram-svg" viewBox="0 0 420 280" aria-hidden="true">
-              <defs>
-                <!-- Masque pour la lettre V avec palmiers intérieurs -->
-                <mask id="mask-v-palms">
-                  <polygon points="18,22 254,22 152,258 102,258" fill="#ffffff" />
-                  <!-- Découpes sombres simulant le feuillage de palmiers -->
-                  <path d="M112 72 Q94 56 64 58 Q90 67 104 82 Q82 78 60 92 Q86 88 108 98 Q88 108 76 124 Q98 112 116 112 Z" fill="#1d1333" />
-                  <path d="M138 64 Q158 46 192 48 Q162 59 146 76 Q172 72 198 86 Q168 82 142 94 Q164 106 178 124 Q152 108 132 108 Z" fill="#1d1333" />
-                  <path d="M126 112 Q112 132 94 144 Q115 140 126 152 Q114 162 102 178 Q120 166 132 168 Q144 156 158 164 Q142 146 134 126 Z" fill="#1d1333" />
-                  <path d="M128 164 Q122 195 126 238 L136 238 Q134 196 138 164 Z" fill="#1d1333" />
-                </mask>
-
-                <!-- Masque pour la lettre I avec palmiers intérieurs -->
-                <mask id="mask-i-palms">
-                  <rect x="276" y="22" width="96" height="236" fill="#ffffff" />
-                  <path d="M322 68 Q304 50 284 52 Q304 62 316 78 Q296 76 282 90 Q304 86 320 96 Q304 108 292 124 Q312 110 326 110 Z" fill="#1d1333" />
-                  <path d="M332 62 Q350 46 368 48 Q350 58 338 74 Q356 72 368 86 Q348 82 334 92 Q348 104 360 120 Q340 106 328 106 Z" fill="#1d1333" />
-                  <path d="M326 112 Q314 134 294 148 Q316 144 326 158 Q312 172 296 190 Q318 176 328 180 Q340 166 358 176 Q340 156 332 130 Z" fill="#1d1333" />
-                  <path d="M325 172 Q321 206 324 242 L334 242 Q332 206 335 172 Z" fill="#1d1333" />
-                </mask>
-              </defs>
-
-              <!-- Contour extérieur blanc du V -->
-              <polygon
-                points="12,16 262,22 156,264 98,264"
-                fill="none"
-                stroke="#ffffff"
-                stroke-width="4.5"
-                stroke-linejoin="miter"
-              />
-              <!-- Corps du V avec effet de palmiers -->
-              <polygon
-                points="18,22 254,22 152,258 102,258"
-                fill="#ffffff"
-                mask="url(#mask-v-palms)"
-              />
-              <!-- Bordure fine intérieure du V -->
-              <polygon
-                points="24,28 246,28 148,252 106,252"
-                fill="none"
-                stroke="#ffffff"
-                stroke-width="1.6"
-                opacity="0.85"
-              />
-
-              <!-- Contour extérieur blanc du I -->
-              <rect
-                x="270"
-                y="16"
-                width="108"
-                height="248"
-                fill="none"
-                stroke="#ffffff"
-                stroke-width="4.5"
-              />
-              <!-- Corps du I avec effet de palmiers -->
-              <rect
-                x="276"
-                y="22"
-                width="96"
-                height="236"
-                fill="#ffffff"
-                mask="url(#mask-i-palms)"
-              />
-              <!-- Bordure fine intérieure du I -->
-              <rect
-                x="282"
-                y="28"
-                width="84"
-                height="224"
-                fill="none"
-                stroke="#ffffff"
-                stroke-width="1.6"
-                opacity="0.85"
-              />
-
-              <!-- Symbole TM discret -->
-              <text
-                x="383"
-                y="24"
-                fill="#ffffff"
-                font-size="8"
-                font-weight="700"
-                font-family="Inter, sans-serif"
-                opacity="0.85"
-              >TM</text>
-            </svg>
-          </div>
+          <div class="profile-monogram" id="profileMonogram" aria-hidden="true"></div>
           <p class="profile-display-name" id="profileDisplayName">Gestionnaire</p>
           <p class="profile-display-meta" id="profileDisplayEmail">ESPACE DE GESTION IMMOGEST</p>
         </div>
@@ -1274,7 +1762,7 @@
       </section>
 
       <!-- 3. TIROIR DE NAVIGATION DROIT -->
-      <aside class="nav-drawer" id="navDrawer" aria-label="Panneau des paramètres">
+      <aside class="nav-drawer initial-opening" id="navDrawer" aria-label="Panneau des paramètres">
         <div class="drawer-header">
           <div class="brand-identity">
             <span class="brand-mark" aria-hidden="true">IG</span>
@@ -1289,9 +1777,7 @@
             aria-label="Fermer le panneau des paramètres"
             title="Fermer"
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
+            <span aria-hidden="true">×</span>
           </button>
         </div>
 
@@ -1332,6 +1818,18 @@
             </li>
           </ul>
         </nav>
+
+        <section class="drawer-detail" id="drawerDetail" aria-labelledby="detailTitle" hidden>
+          <div class="detail-toolbar">
+            <button type="button" class="detail-back-btn" id="detailBackBtn" aria-label="Revenir aux paramètres">
+              <span aria-hidden="true">←</span>
+              <span>Retour</span>
+            </button>
+            <p class="detail-eyebrow" id="detailEyebrow">PARAMÈTRES DU COMPTE</p>
+          </div>
+          <h2 class="detail-title" id="detailTitle">Mon profil</h2>
+          <div class="detail-scroll" id="detailBody"></div>
+        </section>
 
         <!-- Pied du panneau : Langue & affichage -->
         <footer class="drawer-footer">
@@ -1383,31 +1881,11 @@
     </main>
   </div>
 
-  <!-- ======================================================================
-       4. MODALE D'ACHAT / DÉTAILS DE RUBRIQUE
-       ====================================================================== -->
-  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card" id="modalCard">
-      <div class="modal-header">
-        <div>
-          <p class="modal-eyebrow" id="modalEyebrow">PARAMÈTRES DU COMPTE</p>
-          <h2 class="modal-title" id="modalTitle">Mon profil</h2>
-        </div>
-        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Fermer la fenêtre">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
-    </div>
-  </div>
-
   <!-- Notification toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- ======================================================================
-       JAVASCRIPT VANILLA : INTERACTIVITÉ, PARALLAXE, MODALES & LANGUES
+       JAVASCRIPT VANILLA : INTERACTIVITÉ, PARALLAXE, DÉTAILS & LANGUES
        ====================================================================== -->
   <script>
     (function () {
@@ -1416,10 +1894,18 @@
       // Références DOM principales
       const appShell = document.getElementById('appShell');
       const heroPane = document.getElementById('heroPane');
+      const navDrawer = document.getElementById('navDrawer');
       const closeDrawerBtn = document.getElementById('closeDrawerBtn');
       const reopenDrawerBtn = document.getElementById('reopenDrawerBtn');
       const navLinks = Array.from(document.querySelectorAll('.nav-link'));
       const profileEditBtn = document.getElementById('profileEditBtn');
+      const navListContainer = document.getElementById('navListContainer');
+      const drawerFooter = document.querySelector('.drawer-footer');
+      const drawerDetail = document.getElementById('drawerDetail');
+      const detailBackBtn = document.getElementById('detailBackBtn');
+      const detailEyebrow = document.getElementById('detailEyebrow');
+      const detailTitle = document.getElementById('detailTitle');
+      const detailBody = document.getElementById('detailBody');
 
       // Contrôles du pied de navigation
       const langToggleBtn = document.getElementById('langToggleBtn');
@@ -1432,12 +1918,7 @@
       const parallaxDot = document.getElementById('parallaxDot');
       const resetViewOption = document.getElementById('resetViewOption');
 
-      // Modale & Toast
-      const modalBackdrop = document.getElementById('modalBackdrop');
-      const modalCloseBtn = document.getElementById('modalCloseBtn');
-      const modalEyebrow = document.getElementById('modalEyebrow');
-      const modalTitle = document.getElementById('modalTitle');
-      const modalBody = document.getElementById('modalBody');
+      // Toast
       const toastEl = document.getElementById('toast');
 
       // Textes d'annonce & statut
@@ -1472,32 +1953,147 @@
           eyebrow: 'VOTRE ACTIVITÉ',
           title: 'Notifications',
           bodyHtml: `
-            <p>Choisissez les alertes à afficher dans votre espace. Ces préférences sont enregistrées dans ce navigateur.</p>
-            <div class="settings-switch-list">
-              <label class="settings-switch"><span>Rappels de loyers et paiements</span><input type="checkbox" data-notification-setting="loyers"></label>
-              <label class="settings-switch"><span>Relevés des compteurs</span><input type="checkbox" data-notification-setting="compteurs"></label>
-              <label class="settings-switch"><span>Interventions et réparations</span><input type="checkbox" data-notification-setting="reparations"></label>
-            </div>`
+            <p class="detail-intro">Configurez les alertes importantes, les canaux de réception et la fréquence des rappels.</p>
+            <div class="detail-tabs" role="tablist" aria-label="Sections des notifications">
+              <button type="button" class="detail-tab" data-detail-tab="alerts" role="tab" aria-selected="true">Alertes</button>
+              <button type="button" class="detail-tab" data-detail-tab="frequency" role="tab" aria-selected="false">Fréquence</button>
+            </div>
+            <section class="detail-panel" data-detail-panel="alerts">
+              <div class="detail-grid">
+                <div class="detail-card"><h3>Alertes immobilières</h3><p>Suivez les loyers, les compteurs, les réparations et les nouveaux dossiers.</p></div>
+                <div class="detail-card"><h3>Canaux</h3><p>Activez les notifications dans l’application ou les alertes par e-mail.</p></div>
+              </div>
+              <div class="settings-switch-list">
+                <label class="settings-switch"><span>Rappels de loyers et paiements</span><input type="checkbox" data-notification-setting="loyers"></label>
+                <label class="settings-switch"><span>Relevés des compteurs</span><input type="checkbox" data-notification-setting="compteurs"></label>
+                <label class="settings-switch"><span>Interventions et réparations</span><input type="checkbox" data-notification-setting="reparations"></label>
+                <label class="settings-switch"><span>Nouveaux documents et archives</span><input type="checkbox" data-notification-setting="archives"></label>
+                <label class="settings-switch"><span>Résumé hebdomadaire par e-mail</span><input type="checkbox" data-notification-setting="resume"></label>
+              </div>
+            </section>
+            <section class="detail-panel" data-detail-panel="frequency">
+              <form class="settings-form" id="notificationFrequencyForm">
+                <h3>Fréquence des rappels</h3>
+                <label>Quand recevoir les rappels
+                  <select name="frequency">
+                    <option value="instant">Instantanément</option>
+                    <option value="daily">Résumé quotidien</option>
+                    <option value="weekly">Résumé hebdomadaire</option>
+                  </select>
+                </label>
+                <button class="settings-submit" type="submit">Enregistrer la fréquence</button>
+              </form>
+            </section>`
         },
         securite: {
           eyebrow: 'PROTECTION DU COMPTE',
           title: 'Sécurité du compte',
-          bodyHtml: '<p>La gestion des mots de passe et des accès dépend du service administrateur de votre compte. Aucune modification de mot de passe n’est effectuée depuis cette page.</p>'
+          bodyHtml: `
+            <p class="detail-intro">Renforcez la protection de votre espace ImmoGest et contrôlez les méthodes de connexion.</p>
+            <div class="detail-tabs" role="tablist" aria-label="Sections de sécurité">
+              <button type="button" class="detail-tab" data-detail-tab="overview" role="tab" aria-selected="true">Aperçu</button>
+              <button type="button" class="detail-tab" data-detail-tab="password" role="tab" aria-selected="false">Mot de passe</button>
+              <button type="button" class="detail-tab" data-detail-tab="sessions" role="tab" aria-selected="false">Sessions</button>
+            </div>
+            <section class="detail-panel" data-detail-panel="overview">
+              <div class="security-status"><div><strong>Protection du compte</strong><p id="passwordStatusText">Aucun mot de passe local configuré</p></div><span id="passwordStatusBadge">À CONFIGURER</span></div>
+              <div class="detail-grid">
+                <div class="detail-card"><h3>Dernière connexion</h3><p>Cette session a été ouverte récemment sur cet appareil.</p></div>
+                <div class="detail-card"><h3>Connexion à deux étapes</h3><p>Option recommandée pour protéger les données immobilières.</p></div>
+              </div>
+            </section>
+            <section class="detail-panel" data-detail-panel="password">
+              <form class="settings-form" id="passwordForm">
+                <h3>Changer le mot de passe</h3>
+                <label>Mot de passe actuel<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+                <label>Nouveau mot de passe<input name="newPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+                <label>Confirmer le nouveau mot de passe<input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+                <p class="form-error" id="passwordError" role="alert"></p>
+                <button class="settings-submit" type="submit">Modifier le mot de passe</button>
+              </form>
+            </section>
+            <section class="detail-panel" data-detail-panel="sessions">
+              <h3>Sessions et accès</h3>
+              <label class="settings-switch"><span>Déconnexion automatique après 30 minutes</span><input type="checkbox" data-security-setting="autoLogout"></label>
+              <label class="settings-switch"><span>Demander confirmation avant les actions sensibles</span><input type="checkbox" data-security-setting="confirmActions"></label>
+            </section>`
         },
         preferences: {
           eyebrow: 'PERSONNALISATION',
           title: 'Préférences',
-          bodyHtml: '<p>Cette interface est disponible en français. Pour réduire les animations ou réafficher le panneau, utilisez le menu <strong>Affichage</strong> en bas de la barre latérale.</p>'
+          bodyHtml: `
+            <p class="detail-intro">Adaptez l’affichage, la langue, les animations et la présentation de votre espace.</p>
+            <form class="settings-form" id="preferencesForm">
+              <div class="detail-tabs" role="tablist" aria-label="Sections des préférences">
+                <button type="button" class="detail-tab" data-detail-tab="display" role="tab" aria-selected="true">Affichage</button>
+                <button type="button" class="detail-tab" data-detail-tab="start" role="tab" aria-selected="false">Démarrage</button>
+              </div>
+              <section class="detail-panel" data-detail-panel="display">
+                <div class="detail-grid">
+                  <div class="detail-card"><h3>Langue</h3><p>Français est actuellement la langue de l’interface.</p></div>
+                  <div class="detail-card"><h3>Affichage</h3><p>Vous pouvez réduire les animations depuis le menu Affichage.</p></div>
+                </div>
+                <label>Format des dates
+                  <select name="dateFormat"><option value="fr">JJ/MM/AAAA</option><option value="iso">AAAA-MM-JJ</option></select>
+                </label>
+                <label>Format des montants
+                  <select name="currency"><option value="eur">Euro (€)</option><option value="usd">USD ($)</option></select>
+                </label>
+              </section>
+              <section class="detail-panel" data-detail-panel="start">
+                <label>Page d’accueil
+                  <select name="homePage"><option value="bg.html">Tableau de bord</option><option value="residences.html">Résidences</option><option value="archives.html">Archives</option></select>
+                </label>
+                <label class="settings-switch"><span>Afficher les conseils dans l’interface</span><input type="checkbox" name="tips"></label>
+              </section>
+              <button class="settings-submit" type="submit">Enregistrer les préférences</button>
+            </form>`
         },
         residences: {
           eyebrow: 'GESTION IMMOBILIÈRE',
           title: 'Résidences',
-          bodyHtml: '<p>Consultez et gérez les résidences, les logements et leur occupation depuis votre espace immobilier.</p><p><a class="settings-link" href="residences.html">Ouvrir les résidences →</a></p>'
+          bodyHtml: `
+            <p class="detail-intro">Vue détaillée du portefeuille immobilier, des logements et de leur occupation.</p>
+            <div class="detail-tabs" role="tablist" aria-label="Sections des résidences">
+              <button type="button" class="detail-tab" data-detail-tab="overview" role="tab" aria-selected="true">Vue d’ensemble</button>
+              <button type="button" class="detail-tab" data-detail-tab="management" role="tab" aria-selected="false">Gestion</button>
+            </div>
+            <section class="detail-panel" data-detail-panel="overview">
+              <div class="detail-grid">
+                <div class="detail-card detail-stat"><span>Résidences</span><strong data-residence-stat="residences">—</strong></div>
+                <div class="detail-card detail-stat"><span>Logements</span><strong data-residence-stat="capacity">—</strong></div>
+                <div class="detail-card detail-stat"><span>Occupés</span><strong data-residence-stat="occupied">—</strong></div>
+                <div class="detail-card detail-stat"><span>Disponibles</span><strong data-residence-stat="available">—</strong></div>
+              </div>
+            </section>
+            <section class="detail-panel" data-detail-panel="management">
+              <h3>Gestion du portefeuille</h3>
+              <p>Ajoutez une résidence, suivez les logements, associez les locataires et consultez les informations d’occupation.</p>
+              <p><a class="settings-link" href="residences.html">Ouvrir la gestion des résidences →</a></p>
+            </section>`
         },
         archives: {
           eyebrow: 'DOCUMENTS DE GESTION',
           title: 'Archives et données',
-          bodyHtml: '<p>Retrouvez les quittances, les loyers et les documents conservés par année.</p><p><a class="settings-link" href="archives.html">Consulter les archives →</a></p>'
+          bodyHtml: `
+            <p class="detail-intro">Consultez les documents enregistrés, sauvegardez les données et gérez la conservation.</p>
+            <div class="detail-tabs" role="tablist" aria-label="Sections des archives">
+              <button type="button" class="detail-tab" data-detail-tab="documents" role="tab" aria-selected="true">Documents</button>
+              <button type="button" class="detail-tab" data-detail-tab="data" role="tab" aria-selected="false">Données</button>
+            </div>
+            <section class="detail-panel" data-detail-panel="documents">
+              <div class="detail-grid">
+                <div class="detail-card"><h3>Quittances</h3><p>Retrouvez les quittances de loyer par locataire et par période.</p></div>
+                <div class="detail-card"><h3>Historique des paiements</h3><p>Consultez les paiements enregistrés et les soldes.</p></div>
+                <div class="detail-card"><h3>Conservation</h3><p>Organisez les documents par année et par résidence.</p></div>
+              </div>
+              <p><a class="settings-link" href="archives.html">Ouvrir les archives complètes →</a></p>
+            </section>
+            <section class="detail-panel" data-detail-panel="data">
+              <h3>Actions sur les données</h3>
+              <p>Les informations sont enregistrées dans ce navigateur. Exportez-les avant de changer d’appareil.</p>
+              <button type="button" class="settings-submit" id="exportDataBtn">Exporter les données locales</button>
+            </section>`
         }
       };
 
@@ -1533,14 +2129,28 @@
         }
       }
 
-      let profile = { name: 'Gestionnaire', email: '', phone: '' };
+      let profile = {
+        name: 'Gestionnaire',
+        email: '',
+        phone: '',
+        role: 'Bailleur',
+        company: 'ImmoGest',
+        address: '',
+        propertiesCount: '',
+        bio: ''
+      };
       try {
         const savedProfile = JSON.parse(window.localStorage.getItem('immogest.profile') || 'null');
         if (savedProfile && typeof savedProfile === 'object') {
           profile = {
             name: typeof savedProfile.name === 'string' && savedProfile.name.trim() ? savedProfile.name : profile.name,
             email: typeof savedProfile.email === 'string' ? savedProfile.email : '',
-            phone: typeof savedProfile.phone === 'string' ? savedProfile.phone : ''
+            phone: typeof savedProfile.phone === 'string' ? savedProfile.phone : '',
+            role: typeof savedProfile.role === 'string' ? savedProfile.role : profile.role,
+            company: typeof savedProfile.company === 'string' ? savedProfile.company : profile.company,
+            address: typeof savedProfile.address === 'string' ? savedProfile.address : '',
+            propertiesCount: typeof savedProfile.propertiesCount === 'string' ? savedProfile.propertiesCount : '',
+            bio: typeof savedProfile.bio === 'string' ? savedProfile.bio : ''
           };
         }
       } catch (error) {
@@ -1551,22 +2161,58 @@
       profileDisplayEmail.textContent = profile.email || 'GESTIONNAIRE · ESPACE PERSONNEL';
       parallaxEnabled = readLocalSetting('immogest.motion-enabled', 'true') !== 'false';
       document.body.classList.toggle('reduced-motion', !parallaxEnabled);
+      window.setTimeout(() => {
+        navDrawer.classList.remove('initial-opening');
+      }, 850);
       parallaxDot.style.display = parallaxEnabled ? 'inline-block' : 'none';
       toggleParallaxOption.querySelector('span:first-child').textContent =
         parallaxEnabled ? 'Animations activées' : 'Animations réduites';
 
-      // Ouvrir la modale avec un titre, un surtitre et un contenu HTML
-      function openModal({ eyebrow, title, bodyHtml }) {
-        modalEyebrow.textContent = eyebrow;
-        modalTitle.textContent = title;
-        modalBody.innerHTML = bodyHtml;
-        modalBackdrop.classList.add('open');
-        modalCloseBtn.focus();
+      // Afficher un onglet détaillé dans la partie droite
+      function openDetailView({ eyebrow, title, bodyHtml }) {
+        detailEyebrow.textContent = eyebrow;
+        detailTitle.textContent = title;
+        detailBody.classList.remove('is-tabbed');
+        detailBody.innerHTML = bodyHtml;
+        detailBody.scrollTop = 0;
+        navListContainer.hidden = true;
+        drawerFooter.hidden = true;
+        drawerDetail.hidden = false;
+        navDrawer.classList.add('detail-active');
+        bindDetailTabs();
+        detailBackBtn.focus();
       }
 
-      // Fermer la modale
-      function closeModal() {
-        modalBackdrop.classList.remove('open');
+      function bindDetailTabs() {
+        const tabs = Array.from(detailBody.querySelectorAll('[data-detail-tab]'));
+        const panels = Array.from(detailBody.querySelectorAll('[data-detail-panel]'));
+        if (!tabs.length || !panels.length) return;
+
+        detailBody.classList.add('is-tabbed');
+        const activateTab = (tabName) => {
+          tabs.forEach((tab) => {
+            const active = tab.dataset.detailTab === tabName;
+            tab.classList.toggle('is-active', active);
+            tab.setAttribute('aria-selected', String(active));
+          });
+          panels.forEach((panel) => {
+            panel.classList.toggle('is-active', panel.dataset.detailPanel === tabName);
+          });
+        };
+
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => activateTab(tab.dataset.detailTab));
+        });
+        activateTab(tabs[0].dataset.detailTab);
+      }
+
+      function returnToNavigation() {
+        drawerDetail.hidden = true;
+        navDrawer.classList.remove('detail-active');
+        navListContainer.hidden = false;
+        drawerFooter.hidden = false;
+        const activeLink = navLinks.find((link) => link.classList.contains('is-active'));
+        if (activeLink) activeLink.focus();
       }
 
       // Fermer les popovers du bas
@@ -1577,16 +2223,42 @@
         motionToggleBtn.setAttribute('aria-expanded', 'false');
       }
 
-      function openProfileModal() {
-        openModal({
+      function openProfileDetail() {
+        openDetailView({
           eyebrow: 'PROFIL GESTIONNAIRE',
           title: 'Modifier le profil',
           bodyHtml: `
             <form class="settings-form" id="profileForm">
-              <p>Ces informations sont enregistrées dans ce navigateur.</p>
-              <label>Nom complet<input id="profileNameInput" name="name" type="text" maxlength="80" autocomplete="name" required></label>
-              <label>Adresse e-mail<input id="profileEmailInput" name="email" type="email" maxlength="120" autocomplete="email"></label>
-              <label>Téléphone<input id="profilePhoneInput" name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+              <p class="detail-intro">Complétez votre fiche bailleur et les informations utilisées dans votre espace.</p>
+              <div class="detail-tabs" role="tablist" aria-label="Sections du profil">
+                <button type="button" class="detail-tab" data-detail-tab="identity" role="tab" aria-selected="true">Identité</button>
+                <button type="button" class="detail-tab" data-detail-tab="portfolio" role="tab" aria-selected="false">Portefeuille</button>
+                <button type="button" class="detail-tab" data-detail-tab="presentation" role="tab" aria-selected="false">Présentation</button>
+              </div>
+              <section class="detail-panel" data-detail-panel="identity">
+                <label>Nom complet<input name="name" type="text" maxlength="80" autocomplete="name" required></label>
+                <label>Adresse e-mail<input name="email" type="email" maxlength="120" autocomplete="email"></label>
+                <label>Téléphone<input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+                <label>Rôle
+                  <select name="role">
+                    <option value="Bailleur">Bailleur</option>
+                    <option value="Gestionnaire">Gestionnaire</option>
+                    <option value="Administrateur">Administrateur</option>
+                  </select>
+                </label>
+              </section>
+              <section class="detail-panel" data-detail-panel="portfolio">
+                <div class="detail-grid">
+                  <div class="detail-card detail-stat"><span>Propriétés</span><strong id="profilePropertyCount">—</strong></div>
+                  <div class="detail-card detail-stat"><span>Statut du compte</span><strong>Actif</strong></div>
+                </div>
+                <label>Nom de la société ou du portefeuille<input name="company" type="text" maxlength="100"></label>
+                <label>Adresse postale<input name="address" type="text" maxlength="180" autocomplete="street-address"></label>
+                <label>Nombre de propriétés<input name="propertiesCount" type="number" min="0" max="9999"></label>
+              </section>
+              <section class="detail-panel" data-detail-panel="presentation">
+                <label>Présentation du bailleur<textarea name="bio" maxlength="500" placeholder="Votre expérience, vos objectifs ou informations utiles..."></textarea></label>
+              </section>
               <button class="settings-submit" type="submit">Enregistrer le profil</button>
             </form>
           `
@@ -1596,12 +2268,23 @@
         form.elements.name.value = profile.name;
         form.elements.email.value = profile.email;
         form.elements.phone.value = profile.phone;
+        form.elements.role.value = profile.role;
+        form.elements.company.value = profile.company;
+        form.elements.address.value = profile.address;
+        form.elements.propertiesCount.value = profile.propertiesCount;
+        form.elements.bio.value = profile.bio;
+        document.getElementById('profilePropertyCount').textContent = profile.propertiesCount || '—';
         form.addEventListener('submit', (event) => {
           event.preventDefault();
           const updatedProfile = {
             name: form.elements.name.value.trim(),
             email: form.elements.email.value.trim(),
-            phone: form.elements.phone.value.trim()
+            phone: form.elements.phone.value.trim(),
+            role: form.elements.role.value,
+            company: form.elements.company.value.trim(),
+            address: form.elements.address.value.trim(),
+            propertiesCount: form.elements.propertiesCount.value,
+            bio: form.elements.bio.value.trim()
           };
           if (!updatedProfile.name) {
             form.elements.name.focus();
@@ -1611,49 +2294,234 @@
           profile = updatedProfile;
           profileDisplayName.textContent = profile.name;
           profileDisplayEmail.textContent = profile.email || 'GESTIONNAIRE · ESPACE PERSONNEL';
-          closeModal();
+          returnToNavigation();
           showToast('Profil enregistré sur cet appareil.');
         });
       }
 
-      profileEditBtn.addEventListener('click', openProfileModal);
+      profileEditBtn.addEventListener('click', openProfileDetail);
+
+      async function hashPassword(password, salt) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('Le chiffrement local n’est pas disponible dans ce navigateur.');
+        }
+        const encoder = new TextEncoder();
+        const data = encoder.encode(`${salt}:${password}`);
+        const digest = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      }
+
+      function createPasswordSalt() {
+        const bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+      }
+
+      function bindDetailedSection(section) {
+        if (section === 'notifications') {
+          detailBody.querySelectorAll('[data-notification-setting]').forEach((control) => {
+            const key = `immogest.notifications.${control.dataset.notificationSetting}`;
+            control.checked = readLocalSetting(key, 'true') === 'true';
+            control.addEventListener('change', () => {
+              if (!saveLocalSetting(key, String(control.checked))) control.checked = !control.checked;
+            });
+          });
+          const frequencyForm = document.getElementById('notificationFrequencyForm');
+          if (frequencyForm) {
+            frequencyForm.elements.frequency.value = readLocalSetting('immogest.notifications.frequency', 'instant');
+            frequencyForm.addEventListener('submit', (event) => {
+              event.preventDefault();
+              if (saveLocalSetting('immogest.notifications.frequency', frequencyForm.elements.frequency.value)) {
+                showToast('Fréquence des notifications enregistrée.');
+              }
+            });
+          }
+        }
+
+        if (section === 'securite') {
+          const passwordConfigured = Boolean(readLocalSetting('immogest.security.passwordHash', ''));
+          document.getElementById('passwordStatusText').textContent = passwordConfigured
+            ? 'Mot de passe local actif'
+            : 'Aucun mot de passe local configuré';
+          document.getElementById('passwordStatusBadge').textContent = passwordConfigured ? 'PROTÉGÉ' : 'À CONFIGURER';
+          detailBody.querySelectorAll('[data-security-setting]').forEach((control) => {
+            const key = `immogest.security.${control.dataset.securitySetting}`;
+            control.checked = readLocalSetting(key, 'true') === 'true';
+            control.addEventListener('change', () => {
+              if (!saveLocalSetting(key, String(control.checked))) control.checked = !control.checked;
+            });
+          });
+          const passwordForm = document.getElementById('passwordForm');
+          passwordForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const error = document.getElementById('passwordError');
+            const currentPassword = passwordForm.elements.currentPassword.value;
+            const newPassword = passwordForm.elements.newPassword.value;
+            if (newPassword !== passwordForm.elements.confirmPassword.value) {
+              error.textContent = 'La confirmation ne correspond pas au nouveau mot de passe.';
+              passwordForm.elements.confirmPassword.focus();
+              return;
+            }
+            if (newPassword.length < 8) {
+              error.textContent = 'Utilisez au moins 8 caractères.';
+              passwordForm.elements.newPassword.focus();
+              return;
+            }
+            try {
+              const savedHash = readLocalSetting('immogest.security.passwordHash', '');
+              const savedSalt = readLocalSetting('immogest.security.passwordSalt', '');
+              if (savedHash && savedSalt) {
+                const currentHash = await hashPassword(currentPassword, savedSalt);
+                if (currentHash !== savedHash) {
+                  error.textContent = 'Le mot de passe actuel est incorrect.';
+                  passwordForm.elements.currentPassword.focus();
+                  return;
+                }
+              }
+              const newSalt = createPasswordSalt();
+              const newHash = await hashPassword(newPassword, newSalt);
+              if (!saveLocalSetting('immogest.security.passwordHash', newHash)) return;
+              if (!saveLocalSetting('immogest.security.passwordSalt', newSalt)) return;
+              if (!saveLocalSetting('immogest.security.passwordChangedAt', new Date().toISOString())) return;
+            } catch (passwordError) {
+              console.error('Impossible de modifier le mot de passe localement.', passwordError);
+              error.textContent = passwordError.message;
+              return;
+            }
+            error.textContent = '';
+            passwordForm.reset();
+            document.getElementById('passwordStatusText').textContent = 'Mot de passe local actif';
+            document.getElementById('passwordStatusBadge').textContent = 'PROTÉGÉ';
+            showToast('Modification du mot de passe enregistrée localement.');
+          });
+        }
+
+        if (section === 'preferences') {
+          const preferencesForm = document.getElementById('preferencesForm');
+          const savedPreferences = {
+            dateFormat: readLocalSetting('immogest.preferences.dateFormat', 'fr'),
+            currency: ['eur', 'usd'].includes(readLocalSetting('immogest.preferences.currency', 'eur'))
+              ? readLocalSetting('immogest.preferences.currency', 'eur')
+              : 'usd',
+            homePage: readLocalSetting('immogest.preferences.homePage', 'bg.html'),
+            tips: readLocalSetting('immogest.preferences.tips', 'true') === 'true'
+          };
+          preferencesForm.elements.dateFormat.value = savedPreferences.dateFormat;
+          preferencesForm.elements.currency.value = savedPreferences.currency;
+          preferencesForm.elements.homePage.value = savedPreferences.homePage;
+          preferencesForm.elements.tips.checked = savedPreferences.tips;
+          preferencesForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const values = {
+              dateFormat: preferencesForm.elements.dateFormat.value,
+              currency: preferencesForm.elements.currency.value,
+              homePage: preferencesForm.elements.homePage.value,
+              tips: String(preferencesForm.elements.tips.checked)
+            };
+            Object.entries(values).forEach(([key, value]) => {
+              saveLocalSetting(`immogest.preferences.${key}`, value);
+            });
+            showToast('Préférences enregistrées.');
+          });
+        }
+
+        if (section === 'archives') {
+          const exportButton = document.getElementById('exportDataBtn');
+          exportButton.addEventListener('click', () => {
+            const data = {};
+            for (let index = 0; index < window.localStorage.length; index += 1) {
+              const key = window.localStorage.key(index);
+              data[key] = window.localStorage.getItem(key);
+            }
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'immogest-donnees-locales.json';
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('Export des données locales créé.');
+          });
+        }
+
+        if (section === 'residences') {
+          try {
+            const database = JSON.parse(window.localStorage.getItem('immogest_v3_db') || 'null');
+            const residences = database && Array.isArray(database.residences) ? database.residences : [];
+            const tenants = database && Array.isArray(database.tenants) ? database.tenants : [];
+            const capacity = residences.reduce((total, residence) => total + Number(residence.capacity || 0), 0);
+            const occupied = tenants.length;
+            const stats = {
+              residences: residences.length,
+              capacity,
+              occupied,
+              available: Math.max(0, capacity - occupied)
+            };
+            detailBody.querySelectorAll('[data-residence-stat]').forEach((element) => {
+              element.textContent = String(stats[element.dataset.residenceStat]);
+            });
+          } catch (error) {
+            console.error('Impossible de lire les statistiques des résidences.', error);
+            showToast('Les statistiques des résidences sont indisponibles.');
+          }
+        }
+      }
 
       function openSettingsSection(section) {
         if (section === 'profil') {
-          openProfileModal();
+          openProfileDetail();
           return;
         }
         const info = sectionDetails[section];
         if (!info) return;
-        openModal({
+        openDetailView({
           eyebrow: info.eyebrow,
           title: info.title,
           bodyHtml: info.bodyHtml
         });
-        if (section === 'notifications') {
-          modalBody.querySelectorAll('[data-notification-setting]').forEach((control) => {
-            const key = `immogest.notifications.${control.dataset.notificationSetting}`;
-            control.checked = readLocalSetting(key, 'true') === 'true';
-            control.addEventListener('change', () => {
-              if (!saveLocalSetting(key, String(control.checked))) {
-                control.checked = !control.checked;
-              }
-            });
-          });
-        }
+        bindDetailedSection(section);
       }
 
       // Fermeture / réouverture du panneau latéral
-      closeDrawerBtn.addEventListener('click', () => {
+      function closeDrawerWithAnimation() {
         closeAllPopovers();
-        appShell.classList.add('drawer-closed');
-        reopenDrawerBtn.classList.add('visible');
-        showToast('Panneau des paramètres masqué.');
-      });
+        if (document.body.classList.contains('reduced-motion')) {
+          appShell.classList.add('drawer-closed');
+          reopenDrawerBtn.classList.add('visible');
+          showToast('Panneau des paramètres masqué.');
+          return;
+        }
+
+        navDrawer.classList.remove('initial-opening');
+        navDrawer.classList.add('is-closing');
+        const handleCloseEnd = (event) => {
+          if (event.target !== navDrawer || event.animationName !== 'drawer-slide-out') return;
+          navDrawer.removeEventListener('animationend', handleCloseEnd);
+          navDrawer.classList.remove('is-closing');
+          appShell.classList.add('drawer-closed');
+          reopenDrawerBtn.classList.add('visible');
+          showToast('Panneau des paramètres masqué.');
+        };
+        navDrawer.addEventListener('animationend', handleCloseEnd);
+      }
+
+      closeDrawerBtn.addEventListener('click', closeDrawerWithAnimation);
 
       reopenDrawerBtn.addEventListener('click', () => {
         appShell.classList.remove('drawer-closed');
         reopenDrawerBtn.classList.remove('visible');
+        navDrawer.classList.remove('initial-opening');
+        navDrawer.classList.add('is-opening');
+        if (document.body.classList.contains('reduced-motion')) {
+          navDrawer.classList.remove('is-opening');
+          return;
+        }
+        const handleOpenEnd = (event) => {
+          if (event.target !== navDrawer || event.animationName !== 'drawer-slide-in') return;
+          navDrawer.removeEventListener('animationend', handleOpenEnd);
+          navDrawer.classList.remove('is-opening');
+        };
+        navDrawer.addEventListener('animationend', handleOpenEnd);
       });
 
       navLinks.forEach((link) => {
@@ -1739,6 +2607,7 @@
       resetViewOption.addEventListener('click', () => {
         appShell.classList.remove('drawer-closed');
         reopenDrawerBtn.classList.remove('visible');
+        returnToNavigation();
         navLinks.forEach((link) => {
           link.classList.toggle('is-active', link.getAttribute('data-section') === 'profil');
         });
@@ -1760,10 +2629,7 @@
         heroPane.style.setProperty('--py', '0px');
       });
 
-      modalCloseBtn.addEventListener('click', closeModal);
-      modalBackdrop.addEventListener('click', (e) => {
-        if (e.target === modalBackdrop) closeModal();
-      });
+      detailBackBtn.addEventListener('click', returnToNavigation);
 
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.drawer-footer')) {
@@ -1773,8 +2639,8 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (modalBackdrop.classList.contains('open')) {
-            closeModal();
+          if (navDrawer.classList.contains('detail-active')) {
+            returnToNavigation();
           } else {
             closeAllPopovers();
           }

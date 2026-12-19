@@ -78,18 +78,18 @@
   <!-- Interface principale -->
   <div class="cadre-application">
     <header class="barre-superieure">
-      <a href="index.html" class="icone-accueil" aria-label="Accueil">⌂</a>
+      <a href="#" class="icone-accueil" aria-label="Accueil">☀</a>
 
       <nav class="onglets-filtres" aria-label="Filtres principaux">
         <button type="button" onclick="window.location.href='locataire.html'" class="bouton-onglet">Locataire</button>
-        <button type="button" onclick="window.location.href='residence.html'" class="bouton-onglet bouton-onglet--actif" aria-current="page">Résidences</button>
+        <button type="button" onclick="window.location.href='residences.html'" class="bouton-onglet bouton-onglet--actif">Résidences</button>
         <button type="button" onclick="window.location.href='prestataire.html'" class="bouton-onglet">Réparation</button>
       </nav>
 
-      <button type="button" class="bouton-ajouter-bien" id="ouvrirAjoutBien" aria-haspopup="dialog" aria-controls="ajoutBienModal">
-        <span aria-hidden="true">+</span>
-        Ajouter un bien
-      </button>
+      <div class="profil-periode">
+        <span class="avatar-profil" aria-hidden="true">◉</span>
+        <span class="selecteur-periode">Vous ▾</span>
+      </div>
     </header>
 
   <div class="corps-application">

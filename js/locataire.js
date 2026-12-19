@@ -125,7 +125,7 @@
       amountInput.min = "0";
       amountInput.step = "1";
       amountInput.placeholder = "—";
-      amountInput.setAttribute("aria-label", `Montant payé en ${month}, en francs congolais`);
+      amountInput.setAttribute("aria-label", `Montant payé en ${month}, en dollars américains`);
       amountCell.appendChild(amountInput);
 
       utilityTableBody.appendChild(tr);

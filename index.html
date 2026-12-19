@@ -393,8 +393,8 @@
     <div class="rate-box">
       <label>Taux du jour (1 USD)</label>
       <div class="rate-input-group">
-        <input type="number" id="exchangeRate" value="2850" onchange="updateRate(this.value)">
-        <span style="font-size:12px; font-weight:600;">CDF</span>
+        <input type="number" id="exchangeRate" value="1" onchange="updateRate(this.value)">
+        <span style="font-size:12px; font-weight:600;">USD</span>
       </div>
     </div>
   </aside>
@@ -427,7 +427,7 @@
         <div class="card">
           <div class="kpi-title">Loyers Attendus (Ce mois)</div>
           <div class="kpi-value" id="kpiExpected">$0</div>
-          <div class="kpi-sub" id="kpiExpectedCdf">0 CDF</div>
+          <div class="kpi-sub" id="kpiExpectedUsd">0 USD</div>
         </div>
         <div class="card">
           <div class="kpi-title">Total Encaissé</div>
@@ -835,7 +835,6 @@
                 <label>Devise</label>
                 <select id="tCurrency" onchange="recalcFinancialPreview()">
                   <option value="USD">USD ($)</option>
-                  <option value="CDF">CDF (FC)</option>
                 </select>
               </div>
               <div class="form-group">
@@ -960,7 +959,6 @@
             <label>Devise de paiement</label>
             <select id="pCurrency">
               <option value="USD">USD ($)</option>
-              <option value="CDF">CDF (Franc Congolais)</option>
             </select>
           </div>
           <div class="form-group">
@@ -1080,7 +1078,7 @@
   <script>
     // --- BASE DE DONNÉES RELATIONNELLE INITIALE ---
     const defaultData = {
-      rate: 2850,
+      rate: 1,
       residences: [
         { id: 101, name: "Résidence Les Palmiers", owner: "M. Kabamba", type: "Immeuble / Résidence", commune: "Limete", capacity: 6, address: "12ème Rue Résidentiel, N°45" },
         { id: 102, name: "Immeuble Étoile", owner: "Mme Ngalula", type: "Immeuble / Résidence", commune: "Gombe", capacity: 4, address: "Av. Colonel Ebeya, N°18" }
@@ -1116,7 +1114,7 @@
       ],
       payments: [
         { id: "REC-2026-001", date: "2026-11-03", tenantId: 1, month: "Novembre 2026", amount: 400, currency: "USD", usdEquivalent: 400, method: "Virement Bancaire" },
-        { id: "REC-2026-002", date: "2026-11-04", tenantId: 2, month: "Novembre 2026", amount: 570000, currency: "CDF", usdEquivalent: 200, method: "Mobile Money" }
+        { id: "REC-2026-002", date: "2026-11-04", tenantId: 2, month: "Novembre 2026", amount: 200, currency: "USD", usdEquivalent: 200, method: "Mobile Money" }
       ],
       meters: [
         { id: 1, date: "2026-11-01", tenantId: 1, type: "Électricité (kWh)", prev: 4120, curr: 4380, rate: 0.15, total: 39.00 }
@@ -1130,6 +1128,29 @@
     };
 
     let db = JSON.parse(localStorage.getItem('immogest_v3_db')) || defaultData;
+    const legacyRate = Number(db.rate) || 1;
+    if (legacyRate !== 1) {
+      db.rate = 1;
+      if (Array.isArray(db.tenants)) {
+        db.tenants.forEach(tenant => {
+          if (tenant.currency !== "USD") {
+            tenant.rent = Number(tenant.rent || 0) / legacyRate;
+            tenant.currency = "USD";
+          }
+        });
+      }
+      if (Array.isArray(db.payments)) {
+        db.payments.forEach(payment => {
+          if (payment.currency !== "USD") {
+            const usdAmount = Number(payment.amount || 0) / legacyRate;
+            payment.amount = usdAmount;
+            payment.usdEquivalent = usdAmount;
+            payment.currency = "USD";
+          }
+        });
+      }
+      localStorage.setItem('immogest_v3_db', JSON.stringify(db));
+    }
     let tempUploads = { avatar: "", docImage: "", inspectionPhotos: [] };
 
     function saveDB() {
@@ -1174,7 +1195,7 @@
         dashboard: ["Tableau de Bord Financier", "Vue consolidée des résidences, locataires et encaissements"],
         residences: ["Résidences", "Gestion des résidences, immeubles et parcelles des bailleurs"],
         tenants: ["Dossiers Locataires", "Fiches complètes d'identité, baux, pièces justificatives et états des lieux"],
-        payments: ["Loyers & Paiements", "Journal comptable des encaissements en USD/CDF et quittances PDF"],
+        payments: ["Loyers & Paiements", "Journal comptable des encaissements en USD et quittances PDF"],
         meters: ["Compteurs Eau & Électricité", "Relevés d'index SNEL / REGIDESO"],
         maintenance: ["Réparations & Incidents", "Suivi des travaux et imputation des coûts"],
         archive: ["Historique des Anciens Locataires", "Registre des baux clôturés"]
@@ -1253,7 +1274,7 @@
     }
 
     function getRentUsd(t) {
-      return t.currency === "CDF" ? (t.rent / db.rate) : t.rent;
+      return t.rent;
     }
 
     function getTenantPaidForMonth(tenantId, month = "Novembre 2026") {
@@ -1306,7 +1327,7 @@
       const pct = totalExpected > 0 ? Math.round((totalCollected / totalExpected) * 100) : 0;
 
       document.getElementById('kpiExpected').innerText = `$${totalExpected.toFixed(0)}`;
-      document.getElementById('kpiExpectedCdf').innerText = `${Math.round(totalExpected * db.rate).toLocaleString()} CDF`;
+      document.getElementById('kpiExpectedUsd').innerText = `${totalExpected.toFixed(0)} USD`;
       document.getElementById('kpiCollected').innerText = `$${totalCollected.toFixed(2)}`;
       document.getElementById('kpiRatePercent').innerText = `${pct}% de recouvrement`;
       document.getElementById('kpiRemaining').innerText = `$${remaining.toFixed(2)}`;
@@ -1789,7 +1810,7 @@
         </div>
 
         <div class="receipt-footer">
-          <div>Taux appliqué : 1 USD = ${db.rate} CDF</div>
+          <div>Taux appliqué : 1 USD</div>
           <div style="text-align:right;">
             <strong>Cachet & Signature du Bailleur</strong><br><br>
             ___________________________

@@ -260,6 +260,30 @@ body {
   gap: 3px;
 }
 
+.settings-top-btn {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(110, 88, 66, 0.22);
+  border-radius: 50%;
+  background: rgba(255, 250, 243, 0.72);
+  box-shadow: 0 7px 18px rgba(92, 67, 44, 0.12);
+  color: #5c432c;
+  font-size: 1.35rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.settings-top-btn:hover {
+  transform: translateY(-2px) rotate(16deg);
+  background: #fffaf2;
+  box-shadow: 0 10px 24px rgba(92, 67, 44, 0.18);
+}
+
 .avatar-profil {
   width: 34px;
   height: 34px;
@@ -644,8 +668,6 @@ body {
   }
 }
 
-.barre-superieure,
-.barre-laterale,
 .entete-titre,
 .cadre-visuel-maison,
 .rangee-statistiques > .carte-interface,
@@ -653,8 +675,7 @@ body {
   animation: apparitionPremium 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-.barre-superieure { --entree-y: -14px; animation-delay: 0.05s; }
-.barre-laterale { --entree-x: -20px; animation-delay: 0.12s; }
+
 .entete-titre { --entree-x: -16px; --entree-y: 10px; animation-delay: 0.18s; }
 .cadre-visuel-maison { --entree-y: 24px; animation-delay: 0.28s; }
 .rangee-statistiques > .carte-interface:first-child {
@@ -783,10 +804,7 @@ body {
         <button type="button" class="bouton-onglet">Réparation</button>
       </nav>
 
-      <div class="profil-periode">
-        <span class="avatar-profil" aria-hidden="true">◉</span>
-        <span class="selecteur-periode">Au mois ▾</span>
-      </div>
+      <a href="parametre.html" class="settings-top-btn" aria-label="Ouvrir les paramètres" title="Paramètres">⚙</a>
     </header>
 
     <div class="corps-application">

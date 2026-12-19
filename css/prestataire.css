@@ -20,7 +20,11 @@
 }
 
 body {
-    background: #eedcc8;
+    background-image: url("../images/bglog.png");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     color: var(--texte-principal);
     min-height: 100vh;
     overflow-x: hidden;
@@ -1226,16 +1230,6 @@ body {
     }
 }
 
-.cadre-application > .barre-superieure {
-    translate: none;
-    animation: prestataire-page-enter-up 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 0.06s both;
-}
-
-.corps-application > .barre-laterale {
-    translate: none;
-    animation: prestataire-page-enter-left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.16s both;
-}
-
 .grille-dashboard > .zone-centrale > .entete-titre {
     translate: none;
     animation: prestataire-page-enter-left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.22s both;
@@ -1266,8 +1260,6 @@ body {
         animation-name: none !important;
     }
 
-    .cadre-application > .barre-superieure,
-    .corps-application > .barre-laterale,
     .grille-dashboard > .zone-centrale > .entete-titre,
     .zone-centrale > .conteneur-visuel-outils,
     .colonne-droite > .carte,

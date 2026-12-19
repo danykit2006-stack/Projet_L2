@@ -7,10 +7,43 @@
 html,
 body {
   min-height: 100%;
-  background-color: #eedcc8;
+  background-image: url("../images/bg-p.jpeg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   font-family: "Helvetica Neue", Arial, sans-serif;
   color: #3d3126;
   overflow-x: hidden;
+}
+
+.settings-top-btn {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(110, 88, 66, 0.22);
+  border-radius: 50%;
+  background: rgba(255, 250, 243, 0.72);
+  box-shadow: 0 7px 18px rgba(92, 67, 44, 0.12);
+  color: #5c432c;
+  font-size: 1.35rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.settings-top-btn:hover {
+  transform: translateY(-2px) rotate(16deg);
+  background: #fffaf2;
+  box-shadow: 0 10px 24px rgba(92, 67, 44, 0.18);
+}
+
+.settings-top-btn:focus-visible {
+  outline: 3px solid rgba(92, 67, 44, 0.28);
+  outline-offset: 3px;
 }
 
 /* =========================================================
@@ -1103,8 +1136,6 @@ body {
   }
 }
 
-.barre-superieure,
-.barre-laterale,
 .entete-titre,
 .cadre-visuel-maison,
 .rangee-statistiques > .carte-interface,
@@ -1112,8 +1143,6 @@ body {
   animation: apparitionPremium 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-.barre-superieure { translate: 0 -14px; animation-delay: 0.05s; }
-.barre-laterale { translate: -20px 18px; animation-delay: 0.12s; }
 .entete-titre { translate: -16px 10px; animation-delay: 0.18s; }
 .cadre-visuel-maison { translate: 0 24px; animation-delay: 0.28s; }
 .rangee-statistiques > .carte-interface:first-child {

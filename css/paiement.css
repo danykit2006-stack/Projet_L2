@@ -57,7 +57,11 @@
         body {
             font-family: "Helvetica Neue", Arial, sans-serif;
             color: var(--espresso);
-            background: #eedcc8;
+            background-image: url("../images/bglog.png");
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
             min-height: 100vh;
             line-height: 1.5;
             overflow-x: hidden;
@@ -627,12 +631,14 @@
             width: 250px;
         }
 
-        .search-box svg {
+        .search-box > span {
             position: absolute;
             left: 14px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--taupe);
+            font-size: 1.1rem;
+            line-height: 1;
             pointer-events: none;
         }
 
@@ -1674,16 +1680,6 @@
         .paiement-page .carte-loyer-attendu,
         .paiement-page .btn-primary-cta {
             max-width: 100%;
-        }
-
-        .paiement-page .cadre-application > .barre-superieure {
-            translate: none;
-            animation: prestataire-page-enter-up 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 0.06s both;
-        }
-
-        .paiement-page .corps-application > .barre-laterale {
-            translate: none;
-            animation: prestataire-page-enter-left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.16s both;
         }
 
         .paiement-page .grille-dashboard > .zone-centrale > .entete-titre {

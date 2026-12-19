@@ -9,6 +9,14 @@
   color: var(--compteur-ink);
 }
 
+body.compteur-page {
+  background-image: url("../images/bglog.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
 .compteur-page .cadre-application {
   max-width: 1420px;
 }

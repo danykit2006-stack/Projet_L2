@@ -204,7 +204,7 @@
               <input name="deposit" type="number" min="0" step="0.01" placeholder="Ex. 800" required />
               <select name="currency" aria-label="Devise de la garantie">
                 <option value="USD">USD</option>
-                <option value="CDF">CDF (FC)</option>
+                <option value="USD">USD ($)</option>
               </select>
             </span>
           </label>

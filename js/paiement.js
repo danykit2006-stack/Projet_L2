@@ -384,16 +384,18 @@
             const avatarBtn = document.getElementById('avatar-menu-btn');
             const profileDrop = document.getElementById('profile-dropdown');
 
-            avatarBtn.addEventListener('click', e => {
-                e.stopPropagation();
-                const opened = profileDrop.classList.toggle('is-open');
-                avatarBtn.setAttribute('aria-expanded', opened);
-            });
+            if (avatarBtn && profileDrop) {
+                avatarBtn.addEventListener('click', e => {
+                    e.stopPropagation();
+                    const opened = profileDrop.classList.toggle('is-open');
+                    avatarBtn.setAttribute('aria-expanded', opened);
+                });
+            }
 
             // Fermeture des menus au clic extérieur
             document.addEventListener('click', () => {
                 filterMenu.classList.remove('is-open');
-                profileDrop.classList.remove('is-open');
+                if (profileDrop) profileDrop.classList.remove('is-open');
             });
 
             // Ouverture / Fermeture Modale Nouveau Paiement
