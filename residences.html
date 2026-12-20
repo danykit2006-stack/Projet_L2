@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestion de résidence — ImmoGest Pro</title>
+  <title>Gestion de résidence — Propify</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/residence.css" />
   <style>
@@ -78,7 +78,7 @@
   <!-- Interface principale -->
   <div class="cadre-application">
     <header class="barre-superieure">
-      <a href="#" class="icone-accueil" aria-label="Accueil">☀</a>
+      <a href="#" class="icone-accueil" aria-label="Accueil"><img src="images/logo.png" alt="Logo" /></a>
 
       <nav class="onglets-filtres" aria-label="Filtres principaux">
         <button type="button" onclick="window.location.href='locataire.html'" class="bouton-onglet">Locataire</button>
@@ -226,6 +226,9 @@
       <div class="cards-track" id="cardsTrack"></div>
 
       <div class="controls-row">
+        <button type="button" class="bouton-ajouter-bien" id="ouvrirAjoutBien">
+          + Ajouter un bien
+        </button>
         <div class="arrows">
           <button type="button" class="arrow-btn" id="prevBtn" aria-label="Précédent">←</button>
           <button type="button" class="arrow-btn" id="nextBtn" aria-label="Suivant">→</button>

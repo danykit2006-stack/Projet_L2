@@ -625,17 +625,22 @@ body {
 }
 
 .icone-accueil {
-  width: 38px;
-  height: 38px;
+  width: 50px;
+  height: 50px;
   border-radius: 10px;
-  background-color: rgba(255, 250, 243, 0.72);
-  border: 1px solid rgba(110, 88, 66, 0.22);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
   color: #5a4633;
   font-size: 1.15rem;
+}
+
+.icone-accueil img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
 }
 
 .onglets-filtres {
@@ -1207,12 +1212,57 @@ body {
     grid-template-columns: 1fr;
   }
 
+  .corps-application {
+    flex-direction: column;
+  }
+
   .barre-laterale {
-    display: none;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 0;
+    padding: 8px;
+  }
+
+  .barre-laterale .bouton-lateral {
+    flex: 0 0 32px;
   }
 }
 
 @media (max-width: 640px) {
+  body {
+    padding-bottom: 88px;
+  }
+
+  .barre-laterale {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 420px;
+    height: auto;
+    margin: 0;
+    padding: 8px;
+    transform: translateX(-50%);
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    z-index: 100;
+    border-radius: 18px;
+    background: #fff !important;
+    border-color: rgba(61, 49, 38, 0.12) !important;
+    box-shadow: 0 12px 30px rgba(61, 49, 38, 0.24);
+  }
+
+  .barre-laterale .bouton-lateral {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    font-size: 1.35rem;
+  }
+
   .barre-superieure {
     flex-wrap: wrap;
   }

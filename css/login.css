@@ -152,29 +152,35 @@ h2 {
 }
 
 .icone-marque {
-  font-size: 1.3rem;
-  color: var(--brun-moyen);
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
 }
 
 .contenu-accueil {
-  margin-top: 78px;
+  margin-top: auto;
+  margin-bottom: 48px;
+  padding-left: 18px;
+  border-left: 2px solid rgba(255, 250, 244, 0.72);
+  text-shadow: 0 3px 18px rgba(45, 32, 20, 0.42);
 }
 
 .contenu-accueil h1 {
-  font-size: 2rem;
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.055em;
   line-height: 1.15;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
+  max-width: 330px;
 }
 
 .sous-titre-accueil {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--brun-moyen);
-  margin-bottom: 18px;
+  color: #fff7ea;
+  margin-bottom: 16px;
 }
 
 .description-accueil {
@@ -186,6 +192,13 @@ h2 {
 
 .accueil-inscription .description-accueil {
   margin-left: auto;
+}
+
+.accueil-inscription .contenu-accueil {
+  padding-left: 0;
+  padding-right: 18px;
+  border-left: 0;
+  border-right: 2px solid rgba(255, 250, 244, 0.72);
 }
 
 /* =========================================================

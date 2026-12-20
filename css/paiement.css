@@ -1296,6 +1296,8 @@
             font-family: var(--font-serif);
             font-size: 1.1rem;
             font-weight: 700;
+            object-fit: contain;
+            padding: 3px;
         }
 
         .receipt-brand-name {

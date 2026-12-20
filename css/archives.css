@@ -887,7 +887,13 @@ body.archives-page {
 
 @media (max-width: 980px) {
   .archives-page .barre-laterale {
-    display: none;
+    display: flex;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 0;
+    padding: 8px;
   }
 
   .archives-main {
@@ -914,6 +920,29 @@ body.archives-page {
 @media (max-width: 640px) {
   .archives-page .cadre-application {
     padding: 14px 14px 26px;
+  }
+
+  body {
+    padding-bottom: 88px;
+  }
+
+  .archives-page .barre-laterale {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 420px;
+    height: auto;
+    margin: 0;
+    padding: 8px;
+    transform: translateX(-50%);
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    z-index: 100;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(61, 49, 38, 0.24);
   }
 
   .archives-page .barre-superieure {

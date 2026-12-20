@@ -481,9 +481,9 @@
                 <article class="receipt-document">
                     <header class="receipt-document-header">
                         <div class="receipt-brand">
-                            <span class="receipt-brand-mark" aria-hidden="true">IG</span>
+                            <img src="images/logo.png" alt="Logo" class="receipt-brand-mark" />
                             <div>
-                                <strong class="receipt-brand-name">ImmoGest Pro</strong>
+                                <strong class="receipt-brand-name">Propify</strong>
                                 <span class="receipt-brand-caption">GESTION IMMOBILIÈRE</span>
                             </div>
                         </div>
@@ -538,7 +538,7 @@
                     </p>
 
                     <footer class="receipt-document-footer">
-                        <span>Document généré par ImmoGest Pro · ${escapeHTML(item.date)}</span>
+                        <span>Document généré par Propify · ${escapeHTML(item.date)}</span>
                         <span class="receipt-signature">Signature / cachet</span>
                     </footer>
                 </article>
@@ -566,7 +566,7 @@
                 `Mode de règlement: ${item.method}`,
                 item.status === 'Partiel' ? `Solde restant    : ${Number.isFinite(item.dueAmount) ? formatMoney(item.dueAmount) : 'À préciser'}` : '',
                 '==============================================',
-                'Document généré par ImmoGest Pro.'
+                'Document généré par Propify.'
             ].filter(Boolean).join('\n');
 
             const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });

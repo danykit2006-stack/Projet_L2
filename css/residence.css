@@ -461,6 +461,46 @@ body {
   box-shadow: 0 24px 70px rgba(38, 27, 18, 0.32);
 }
 
+#ajoutBienModal.open .bien-modal {
+  animation: ajout-bien-slide-y-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#ajoutBienModal.is-closing .bien-modal {
+  animation: ajout-bien-slide-y-out 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#associationLocataireModal.open .bien-modal {
+  animation: ajout-bien-slide-y-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#associationLocataireModal.is-closing .bien-modal {
+  animation: ajout-bien-slide-y-out 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ajout-bien-slide-y-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ajout-bien-slide-y-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
 .bien-modal__surtitre {
   margin-bottom: 5px;
   color: #9d7348;
@@ -1771,12 +1811,18 @@ a.bien-form__annuler {
 @media (max-width: 980px) {
   .barre-laterale {
     display: flex;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 0;
+    padding: 8px;
   }
 }
 
 @media (max-width: 560px) {
   body:not(.landing-mode) .corps-application > .barre-laterale {
-    display: none;
+    display: flex;
   }
 
   body:not(.landing-mode) .main-content {
@@ -2405,7 +2451,7 @@ body.landing-mode .slide-counter {
 /* Adaptation de la page aux tablettes et téléphones */
 @media (max-width: 980px) {
   body.landing-mode .corps-application > .barre-laterale {
-    display: none;
+    display: flex;
   }
 
   body.landing-mode .main-content {
@@ -2422,6 +2468,30 @@ body.landing-mode .slide-counter {
 }
 
 @media (max-width: 600px) {
+  body {
+    padding-bottom: 88px;
+  }
+
+  body.landing-mode .corps-application > .barre-laterale,
+  body:not(.landing-mode) .corps-application > .barre-laterale {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 420px;
+    height: auto;
+    margin: 0;
+    padding: 8px;
+    transform: translateX(-50%);
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    z-index: 100;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(61, 49, 38, 0.24);
+  }
+
   body.landing-mode .resume-biens__liste {
     flex-direction: row;
     flex-wrap: wrap;
@@ -2466,5 +2536,12 @@ body.landing-mode .slide-counter {
 
   .residence-a-la-une:hover .residence-a-la-une__video {
     transform: none;
+  }
+
+  #ajoutBienModal.open .bien-modal,
+  #ajoutBienModal.is-closing .bien-modal,
+  #associationLocataireModal.open .bien-modal,
+  #associationLocataireModal.is-closing .bien-modal {
+    animation: none;
   }
 }

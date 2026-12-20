@@ -320,6 +320,7 @@ const annulerAjoutBienBtn = document.getElementById("annulerAjoutBien");
 const formAjoutBien = document.getElementById("formAjoutBien");
 const erreurAjoutBien = document.getElementById("erreurAjoutBien");
 const enregistrerAjoutBienBtn = formAjoutBien.querySelector('button[type="submit"]');
+let fermetureAjoutBienTimer = null;
 const associationLocataireModal = document.getElementById("associationLocataireModal");
 const fermerAssociationLocataireBtn = document.getElementById("fermerAssociationLocataire");
 const annulerAssociationLocataireBtn = document.getElementById("annulerAssociationLocataire");
@@ -329,26 +330,50 @@ const associationLocataireIntro = document.getElementById("associationLocataireI
 const erreurAssociationLocataire = document.getElementById("erreurAssociationLocataire");
 const validerAssociationLocataireBtn = document.getElementById("validerAssociationLocataire");
 const voirResidenceALaUneBtn = document.getElementById("voirResidenceALaUne");
+let fermetureAssociationLocataireTimer = null;
 // Bien choisi dans la fenêtre d'association.
 let bienPourAssociation = null;
 
 // Ouvre la fenêtre permettant d'ajouter un bien.
 function ouvrirModalAjoutBien() {
+  if (fermetureAjoutBienTimer) {
+    clearTimeout(fermetureAjoutBienTimer);
+    fermetureAjoutBienTimer = null;
+  }
+
   erreurAjoutBien.textContent = erreurChargementBiens;
   enregistrerAjoutBienBtn.disabled = Boolean(erreurChargementBiens);
+  ajoutBienModal.classList.remove("is-closing");
   ajoutBienModal.classList.add("open");
   ajoutBienModal.setAttribute("aria-hidden", "false");
   formAjoutBien.elements.namedItem("nom").focus();
 }
 
 function fermerModalAjoutBien() {
-  ajoutBienModal.classList.remove("open");
+  if (!ajoutBienModal.classList.contains("open") ||
+      ajoutBienModal.classList.contains("is-closing")) return;
+
+  ajoutBienModal.classList.add("is-closing");
   ajoutBienModal.setAttribute("aria-hidden", "true");
-  ouvrirAjoutBienBtn.focus();
+
+  const dureeAnimation = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? 0
+    : 500;
+
+  fermetureAjoutBienTimer = setTimeout(() => {
+    ajoutBienModal.classList.remove("open", "is-closing");
+    fermetureAjoutBienTimer = null;
+    ouvrirAjoutBienBtn.focus();
+  }, dureeAnimation);
 }
 
 // Prépare la liste des locataires qui peuvent être associés au bien sélectionné.
 function ouvrirModalAssociationLocataire() {
+  if (fermetureAssociationLocataireTimer) {
+    clearTimeout(fermetureAssociationLocataireTimer);
+    fermetureAssociationLocataireTimer = null;
+  }
+
   bienPourAssociation = destinations[currentIndex];
   const locatairesActuels = obtenirLocatairesDuBien(bienPourAssociation);
   const locatairesEligibles = locatairesDisponibles.filter((locataire) =>
@@ -370,16 +395,29 @@ function ouvrirModalAssociationLocataire() {
   erreurAssociationLocataire.textContent = erreurAssociation ||
     (locatairesEligibles.length ? "" : "Aucun locataire disponible à associer. Ajoutez-en depuis la page de gestion des locataires.");
   validerAssociationLocataireBtn.disabled = Boolean(erreurAssociation) || !locatairesEligibles.length;
+  associationLocataireModal.classList.remove("is-closing");
   associationLocataireModal.classList.add("open");
   associationLocataireModal.setAttribute("aria-hidden", "false");
   selectAssociationLocataire.focus();
 }
 
 function fermerModalAssociationLocataire() {
-  associationLocataireModal.classList.remove("open");
+  if (!associationLocataireModal.classList.contains("open") ||
+      associationLocataireModal.classList.contains("is-closing")) return;
+
+  associationLocataireModal.classList.add("is-closing");
   associationLocataireModal.setAttribute("aria-hidden", "true");
-  bienPourAssociation = null;
-  document.getElementById("associerLocataireBtn").focus();
+
+  const dureeAnimation = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? 0
+    : 500;
+
+  fermetureAssociationLocataireTimer = setTimeout(() => {
+    associationLocataireModal.classList.remove("open", "is-closing");
+    fermetureAssociationLocataireTimer = null;
+    bienPourAssociation = null;
+    document.getElementById("associerLocataireBtn").focus();
+  }, dureeAnimation);
 }
 
 // Compare les noms d'appartement même s'ils sont écrits différemment.

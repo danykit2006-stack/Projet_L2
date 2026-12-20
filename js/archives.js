@@ -386,7 +386,7 @@
 
   function downloadDocument(year, record) {
     const content = [
-      "ARCHIVES LOCATIVES — IMMOGEST",
+      "ARCHIVES LOCATIVES — PROPIFY",
       `Année : ${year}`,
       `Document : ${record.type}`,
       `Référence : ${record.id}`,

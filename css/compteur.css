@@ -711,7 +711,23 @@ body.compteur-page {
   }
 
   .compteur-page .barre-laterale {
-    display: none;
+    position: fixed;
+    left: 50%;
+    right: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 420px;
+    height: auto;
+    margin: 0;
+    padding: 8px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    z-index: 100;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(61, 49, 38, 0.24);
   }
 
   .compteur-page .compteur-hero,

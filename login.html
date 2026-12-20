@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propify | Connexion & Inscription</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --fond-principal: #f3e6d5;
+            --fond-carte: #fffaf4;
+            --fond-champ: #f8eee2;
+            --or: #9c744b;
+            --ambre: #745238;
+            --texte-clair: #3d3126;
+            --texte-gris: #7c6752;
+            --bordure: rgba(156, 116, 75, 0.22);
+            --courbe-douce: cubic-bezier(0.22, 1, 0.36, 1);
+            --courbe-premium: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: url('images/bglog.png');
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            padding: 20px;
+            color: var(--texte-clair);
+        }
+
+        .conteneur {
+            position: relative;
+            width: 920px;
+            height: 580px;
+            background-image: url('images/carte.png');
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            border: 1px solid var(--bordure);
+            border-radius: 28px;
+            box-shadow: 0 30px 70px rgba(61, 49, 38, 0.24);
+            overflow: hidden;
+        }
+
+        /* --- Formulaires (fondu + léger glissement très doux) --- */
+        .boite-formulaire {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            color: var(--texte-clair);
+            text-align: center;
+            padding: 40px 45px;
+            z-index: 1;
+            transition: opacity 0.5s var(--courbe-douce) 0.25s,
+                        transform 0.5s var(--courbe-premium) 0.25s;
+            will-change: opacity, transform;
+        }
+
+        .boite-formulaire.connexion {
+            right: 0;
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .boite-formulaire.inscription {
+            left: 0;
+            opacity: 0;
+            transform: translateX(-14px);
+            pointer-events: none;
+        }
+
+        .conteneur.actif .boite-formulaire.connexion {
+            opacity: 0;
+            transform: translateX(14px);
+            pointer-events: none;
+            transition-delay: 0s;
+        }
+
+        .conteneur.actif .boite-formulaire.inscription {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            transition-delay: 0.45s;
+        }
+
+        form {
+            width: 100%;
+        }
+
+        .marque-logo {
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .marque-logo img {
+            width: 86px;
+            height: 86px;
+            object-fit: contain;
+            background: transparent;
+            mix-blend-mode: multiply;
+        }
+
+        .conteneur h1 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--texte-clair);
+        }
+
+        .sous-titre-form {
+            font-size: 13px;
+            color: var(--texte-gris);
+            margin-bottom: 20px;
+        }
+
+        .champ-saisie {
+            position: relative;
+            margin: 18px 0;
+        }
+
+        .champ-saisie input {
+            width: 100%;
+            padding: 13px 46px 13px 18px;
+            background: var(--fond-champ);
+            border-radius: 10px;
+            border: 1px solid rgba(156, 116, 75, 0.24);
+            outline: none;
+            font-size: 14px;
+            color: var(--texte-clair);
+            font-weight: 400;
+            transition: border-color 0.5s var(--courbe-douce),
+                        box-shadow 0.5s var(--courbe-douce);
+        }
+
+        .champ-saisie input:focus {
+            border-color: var(--or);
+            box-shadow: 0 0 0 3px rgba(156, 116, 75, 0.16);
+        }
+
+        .champ-saisie input::placeholder {
+            color: var(--texte-gris);
+        }
+
+        .champ-saisie i {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: var(--or);
+            opacity: 0.8;
+        }
+
+        .lien-oublie {
+            text-align: right;
+            margin: -8px 0 18px;
+        }
+
+        .lien-oublie a {
+            font-size: 12.5px;
+            color: var(--or);
+            text-decoration: none;
+            transition: opacity 0.5s var(--courbe-douce);
+        }
+
+        .lien-oublie a:hover {
+            opacity: 0.75;
+            text-decoration: underline;
+        }
+
+        .bouton {
+            width: 100%;
+            height: 46px;
+            background: linear-gradient(135deg, var(--or), var(--ambre));
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            color: #fffaf4;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(61, 49, 38, 0.22);
+            transition: transform 0.5s var(--courbe-douce),
+                        box-shadow 0.5s var(--courbe-douce);
+        }
+
+        .bouton:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 12px 24px rgba(61, 49, 38, 0.28);
+        }
+
+        .separateur-texte {
+            font-size: 12.5px;
+            color: var(--texte-gris);
+            margin: 18px 0 12px;
+        }
+
+        .icones-sociales {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .icones-sociales a {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            background: var(--fond-champ);
+            border: 1px solid rgba(156, 116, 75, 0.24);
+            border-radius: 10px;
+            font-size: 16px;
+            color: var(--texte-clair);
+            text-decoration: none;
+            transition: all 0.5s var(--courbe-douce);
+        }
+
+        .icones-sociales a:hover {
+            border-color: var(--or);
+            color: var(--or);
+            transform: translateY(-2px);
+        }
+
+        /* --- Panneau diaporama : élargissement doux et calme --- */
+        .boite-bascule {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            z-index: 5;
+            overflow: hidden;
+            border-radius: 28px 96px 96px 28px;
+            box-shadow: 0 0 35px rgba(61, 49, 38, 0.32);
+            will-change: left, width, border-radius;
+        }
+
+        .boite-bascule.vers-droite {
+            animation: elargirVersDroite 1.1s var(--courbe-douce) forwards;
+        }
+
+        .boite-bascule.vers-gauche {
+            animation: elargirVersGauche 1.1s var(--courbe-douce) forwards;
+        }
+
+        @keyframes elargirVersDroite {
+            0% {
+                left: 0;
+                width: 50%;
+                border-radius: 28px 96px 96px 28px;
+            }
+            42%, 56% {
+                left: 0;
+                width: 100%;
+                border-radius: 28px;
+            }
+            100% {
+                left: 50%;
+                width: 50%;
+                border-radius: 96px 28px 28px 96px;
+            }
+        }
+
+        @keyframes elargirVersGauche {
+            0% {
+                left: 50%;
+                width: 50%;
+                border-radius: 96px 28px 28px 96px;
+            }
+            42%, 56% {
+                left: 0;
+                width: 100%;
+                border-radius: 28px;
+            }
+            100% {
+                left: 0;
+                width: 50%;
+                border-radius: 28px 96px 96px 28px;
+            }
+        }
+
+        .diaporama {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .diapo {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1.2s var(--courbe-douce), transform 7s ease-out;
+        }
+
+        .diapo.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .voile-chaleureux {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(61, 49, 38, 0.88) 0%,
+                rgba(61, 49, 38, 0.48) 45%,
+                rgba(61, 49, 38, 0.14) 100%
+            );
+            z-index: 1;
+        }
+
+        /* Textes en bas à gauche (transition calme à 0.5s) */
+        .panneau-bascule {
+            position: absolute;
+            left: 0;
+            bottom: 14%;
+            width: 460px;
+            max-width: 100%;
+            padding: 0 36px;
+            z-index: 2;
+            color: #fffaf4;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            transition: opacity 0.5s var(--courbe-douce),
+                        transform 0.5s var(--courbe-premium);
+            will-change: opacity, transform;
+        }
+
+        .badge-propify {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: rgba(255, 250, 244, 0.16);
+            border: 1px solid rgba(255, 250, 244, 0.45);
+            backdrop-filter: blur(8px);
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #fffaf4;
+            margin-bottom: 12px;
+        }
+
+        .panneau-bascule h2 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-size: 26px;
+            line-height: 1.25;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .panneau-bascule p {
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #fffaf4;
+            margin-bottom: 18px;
+        }
+
+        .panneau-bascule .bouton-contour {
+            padding: 10px 26px;
+            background: rgba(61, 49, 38, 0.42);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid #fffaf4;
+            border-radius: 10px;
+            color: #fffaf4;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.5s var(--courbe-douce);
+        }
+
+        .panneau-bascule .bouton-contour:hover {
+            background: #fffaf4;
+            color: #5c432c;
+            transform: translateY(-1.5px);
+        }
+
+        .panneau-bascule.bascule-gauche {
+            opacity: 1;
+            transform: translateX(0);
+            transition-delay: 0.45s;
+        }
+
+        .conteneur.actif .panneau-bascule.bascule-gauche {
+            opacity: 0;
+            transform: translateX(-16px);
+            pointer-events: none;
+            transition-delay: 0s;
+        }
+
+        .panneau-bascule.bascule-droite {
+            opacity: 0;
+            transform: translateX(16px);
+            pointer-events: none;
+            transition-delay: 0s;
+        }
+
+        .conteneur.actif .panneau-bascule.bascule-droite {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            transition-delay: 0.45s;
+        }
+
+        .indicateurs-diapo {
+            position: absolute;
+            bottom: 5.5%;
+            left: 36px;
+            display: flex;
+            gap: 8px;
+            z-index: 3;
+        }
+
+        .point {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 250, 244, 0.35);
+            cursor: pointer;
+            transition: all 0.5s var(--courbe-douce);
+        }
+
+        .point.actif {
+            width: 24px;
+            border-radius: 10px;
+            background: #fffaf4;
+        }
+
+        /* --- Responsive Mobile --- */
+        @media screen and (max-width: 720px) {
+            .conteneur {
+                height: 760px;
+                width: 100%;
+                max-width: 440px;
+            }
+
+            .boite-formulaire {
+                width: 100%;
+                height: 62%;
+                padding: 25px 24px;
+            }
+
+            .boite-formulaire.connexion {
+                top: auto;
+                bottom: 0;
+                right: 0;
+                transform: translateY(0);
+            }
+
+            .boite-formulaire.inscription {
+                top: 0;
+                bottom: auto;
+                left: 0;
+                transform: translateY(-12px);
+            }
+
+            .conteneur.actif .boite-formulaire.connexion {
+                transform: translateY(12px);
+            }
+
+            .conteneur.actif .boite-formulaire.inscription {
+                transform: translateY(0);
+            }
+
+            .boite-bascule {
+                width: 100%;
+                height: 38%;
+                border-radius: 28px 28px 46px 46px;
+            }
+
+            .boite-bascule.vers-droite {
+                animation: elargirVersBas 1.1s var(--courbe-douce) forwards;
+            }
+
+            .boite-bascule.vers-gauche {
+                animation: elargirVersHaut 1.1s var(--courbe-douce) forwards;
+            }
+
+            @keyframes elargirVersBas {
+                0% { top: 0; height: 38%; border-radius: 28px 28px 46px 46px; }
+                42%, 56% { top: 0; height: 100%; border-radius: 28px; }
+                100% { top: 62%; height: 38%; border-radius: 46px 46px 28px 28px; }
+            }
+
+            @keyframes elargirVersHaut {
+                0% { top: 62%; height: 38%; border-radius: 46px 46px 28px 28px; }
+                42%, 56% { top: 0; height: 100%; border-radius: 28px; }
+                100% { top: 0; height: 38%; border-radius: 28px 28px 46px 46px; }
+            }
+
+            .panneau-bascule {
+                width: 100%;
+                bottom: 16%;
+                padding: 0 24px;
+            }
+
+            .panneau-bascule h2 {
+                font-size: 20px;
+            }
+
+            .panneau-bascule p {
+                font-size: 12px;
+                margin-bottom: 12px;
+            }
+
+            .indicateurs-diapo {
+                bottom: 6%;
+                left: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scene-fond" aria-hidden="true">
+    <div class="lueur-diffuse lueur-diffuse--gauche"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-haut"></div>
+    <div class="lueur-diffuse lueur-diffuse--droite-bas"></div>
+
+    <div class="cercle-flottant cercle-flottant--gauche-grand"></div>
+    <div class="cercle-flottant cercle-flottant--gauche-voile"></div>
+    <div class="cercle-flottant cercle-flottant--droite-haut"></div>
+    <div class="cercle-flottant cercle-flottant--droite-milieu"></div>
+    <div class="cercle-flottant cercle-flottant--droite-bas"></div>
+    <div class="cercle-flottant cercle-flottant--droite-interieur"></div>
+
+    <div class="grille-points grille-points--haut-gauche"></div>
+    <div class="grille-points grille-points--milieu-droite"></div>
+    <div class="grille-points grille-points--bas-droite"></div>
+
+    <span class="point-lumineux point-lumineux--un"></span>
+    <span class="point-lumineux point-lumineux--deux"></span>
+    <span class="point-lumineux point-lumineux--trois"></span>
+    <span class="point-lumineux point-lumineux--quatre"></span>
+    <span class="point-lumineux point-lumineux--cinq"></span>
+    <span class="particule-premium particule-premium--un"></span>
+    <span class="particule-premium particule-premium--deux"></span>
+    <span class="particule-premium particule-premium--trois"></span>
+    <span class="particule-premium particule-premium--quatre"></span>
+    <span class="particule-premium particule-premium--cinq"></span>
+    <span class="particule-premium particule-premium--six"></span>
+    <span class="particule-premium particule-premium--sept"></span>
+    <span class="particule-premium particule-premium--huit"></span>
+    <span class="particule-premium particule-premium--neuf"></span>
+    <span class="particule-premium particule-premium--dix"></span>
+    <span class="particule-premium particule-premium--onze"></span>
+    <span class="particule-premium particule-premium--douze"></span>
+    <span class="particule-premium particule-premium--treize"></span>
+    <span class="particule-premium particule-premium--quatorze"></span>
+    <span class="particule-premium particule-premium--quinze"></span>
+    <span class="particule-premium particule-premium--seize"></span>
+    <span class="particule-premium particule-premium--dix-sept"></span>
+    <span class="particule-premium particule-premium--dix-huit"></span>
+    <span class="particule-premium particule-premium--dix-neuf"></span>
+    <span class="particule-premium particule-premium--vingt"></span>
+    <span class="particule-premium particule-premium--vingt-et-un"></span>
+    <span class="particule-premium particule-premium--vingt-deux"></span>
+    <span class="particule-premium particule-premium--vingt-trois"></span>
+    <span class="particule-premium particule-premium--vingt-quatre"></span>
+    <span class="particule-premium particule-premium--vingt-cinq"></span>
+    <span class="particule-premium particule-premium--vingt-six"></span>
+    <span class="particule-premium particule-premium--vingt-sept"></span>
+  </div>
+
+    <div class="conteneur" id="conteneur">
+        <!-- Formulaire de Connexion -->
+        <div class="boite-formulaire connexion">
+            <form action="#">
+                <div class="marque-logo">
+                    <img src="images/logo.png" alt="Propify">
+                </div>
+                <h1>Connexion</h1>
+                <p class="sous-titre-form">Accédez à votre tableau de bord locatif</p>
+
+                <div class="champ-saisie">
+                    <input type="text" placeholder="Nom d'utilisateur" required>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="champ-saisie">
+                    <input type="password" placeholder="Mot de passe" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="lien-oublie">
+                    <a href="#">Mot de passe oublié ?</a>
+                </div>
+                <button type="submit" class="bouton">Se connecter</button>
+
+                <p class="separateur-texte">ou continuez avec</p>
+                <div class="icones-sociales">
+                    <a href="#" title="Google"><i class="fa-brands fa-google"></i></a>
+                    <a href="#" title="Microsoft"><i class="fa-brands fa-microsoft"></i></a>
+                    <a href="#" title="Apple"><i class="fa-brands fa-apple"></i></a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Formulaire d'Inscription -->
+        <div class="boite-formulaire inscription">
+            <form action="#">
+                <div class="marque-logo">
+                    <img src="images/logo.png" alt="Propify">
+                </div>
+                <h1>Créer un compte</h1>
+                <p class="sous-titre-form">Lancez votre gestion immobilière en 2 minutes</p>
+
+                <div class="champ-saisie">
+                    <input type="text" placeholder="Nom complet ou agence" required>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="champ-saisie">
+                    <input type="email" placeholder="Adresse e-mail professionnelle" required>
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div class="champ-saisie">
+                    <input type="password" placeholder="Mot de passe" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <button type="submit" class="bouton">S'inscrire gratuitement</button>
+
+                <p class="separateur-texte">ou inscrivez-vous avec</p>
+                <div class="icones-sociales">
+                    <a href="#" title="Google"><i class="fa-brands fa-google"></i></a>
+                    <a href="#" title="Microsoft"><i class="fa-brands fa-microsoft"></i></a>
+                    <a href="#" title="Apple"><i class="fa-brands fa-apple"></i></a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Panneau coulissant avec Diaporama Immobilier -->
+        <div class="boite-bascule" id="boiteBascule">
+            <div class="diaporama" id="diaporama">
+                <div class="diapo visible" style="background-image: url('images/diap/1.jpg');"></div>
+                <div class="diapo" style="background-image: url('images/diap/2.jpg');"></div>
+                <div class="diapo" style="background-image: url('images/diap/3.jpg');"></div>
+            </div>
+
+            <div class="voile-chaleureux"></div>
+
+            <div class="panneau-bascule bascule-gauche">
+                <div class="badge-propify">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Espace Bailleur</span>
+                </div>
+                <h2>Bon retour sur Propify !</h2>
+                <p>Reconnectez-vous pour retrouver vos résidences, échéances et tableaux de bord.</p>
+                <button class="bouton-contour" id="btnInscription">Créer un compte</button>
+            </div>
+
+            <div class="panneau-bascule bascule-droite">
+                <div class="badge-propify">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Espace Bailleur</span>
+                </div>
+                <h2>Pilotez vos biens sans effort.</h2>
+                <p>Suivez vos loyers, bailleurs, locataires et reçus au même endroit avec Propify.</p>
+                <button class="bouton-contour" id="btnConnexion">Se connecter</button>
+            </div>
+
+            <div class="indicateurs-diapo" id="indicateurs">
+                <span class="point actif" data-index="0"></span>
+                <span class="point" data-index="1"></span>
+                <span class="point" data-index="2"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const conteneur = document.getElementById('conteneur');
+        const boiteBascule = document.getElementById('boiteBascule');
+        const btnInscription = document.getElementById('btnInscription');
+        const btnConnexion = document.getElementById('btnConnexion');
+
+        btnInscription.addEventListener('click', () => {
+            boiteBascule.classList.remove('vers-gauche');
+            boiteBascule.classList.add('vers-droite');
+            conteneur.classList.add('actif');
+        });
+
+        btnConnexion.addEventListener('click', () => {
+            boiteBascule.classList.remove('vers-droite');
+            boiteBascule.classList.add('vers-gauche');
+            conteneur.classList.remove('actif');
+        });
+
+        const diapos = document.querySelectorAll('.diapo');
+        const points = document.querySelectorAll('.point');
+        let indexActuel = 0;
+        let intervalleDiapo;
+
+        function afficherDiapo(index) {
+            diapos.forEach((diapo, i) => {
+                diapo.classList.toggle('visible', i === index);
+            });
+            points.forEach((point, i) => {
+                point.classList.toggle('actif', i === index);
+            });
+            indexActuel = index;
+        }
+
+        function diapoSuivante() {
+            const prochainIndex = (indexActuel + 1) % diapos.length;
+            afficherDiapo(prochainIndex);
+        }
+
+        function demarrerDiaporama() {
+            intervalleDiapo = setInterval(diapoSuivante, 5500);
+        }
+
+        points.forEach((point) => {
+            point.addEventListener('click', () => {
+                const indexChoisi = Number(point.getAttribute('data-index'));
+                afficherDiapo(indexChoisi);
+                clearInterval(intervalleDiapo);
+                demarrerDiaporama();
+            });
+        });
+
+        demarrerDiaporama();
+    </script>
+</body>
+</html>

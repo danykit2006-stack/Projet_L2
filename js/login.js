@@ -2,6 +2,13 @@
   const carteAuth = document.getElementById('carteAuth');
   const toileVague = document.getElementById('toileVague');
   const ctx = toileVague.getContext('2d');
+  const imageVague = new Image();
+  imageVague.src = 'images/bglog.png';
+  let imageVagueChargee = false;
+
+  imageVague.addEventListener('load', () => {
+    imageVagueChargee = true;
+  });
 
   const panneauAccueilConnexion = document.getElementById('accueilConnexion');
   const panneauAccueilInscription = document.getElementById('accueilInscription');
@@ -105,13 +112,6 @@
 
     ctx.clearRect(0, 0, largeur, hauteur);
 
-    // Dégradé principal de la vague
-    const degrade = ctx.createLinearGradient(0, 0, largeur, hauteur);
-    degrade.addColorStop(0, '#9c744b');
-    degrade.addColorStop(0.5, '#9c744b');
-    degrade.addColorStop(1, '#9c744b');
-
-    ctx.fillStyle = degrade;
     ctx.beginPath();
 
     const segments = 90;
@@ -159,7 +159,23 @@
     }
 
     ctx.closePath();
-    ctx.fill();
+
+    if (imageVagueChargee) {
+      ctx.save();
+      ctx.clip();
+
+      const echelle = Math.max(
+        largeur / imageVague.naturalWidth,
+        hauteur / imageVague.naturalHeight
+      );
+      const largeurImage = imageVague.naturalWidth * echelle;
+      const hauteurImage = imageVague.naturalHeight * echelle;
+      const xImage = (largeur - largeurImage) / 2;
+      const yImage = (hauteur - hauteurImage) / 2;
+
+      ctx.drawImage(imageVague, xImage, yImage, largeurImage, hauteurImage);
+      ctx.restore();
+    }
 
     requestAnimationFrame(dessinerVague);
   }
