@@ -1041,7 +1041,8 @@ body {
     margin-bottom: 5px;
 }
 
-.groupe-champ input {
+.groupe-champ input,
+.groupe-champ select {
     width: 100%;
     padding: 10px 14px;
     border-radius: 12px;
@@ -1051,10 +1052,31 @@ body {
     transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.groupe-champ input:focus {
+.groupe-champ input:focus,
+.groupe-champ select:focus {
     border-color: #9c7a54;
     outline: 0;
     box-shadow: 0 0 0 3px rgba(156, 122, 84, 0.14);
+}
+
+.etat-paiement-intervention {
+    padding: 5px 9px;
+    border: 1px solid #d9c9b5;
+    border-radius: 999px;
+    color: #684a2e;
+    background: #fffaf2;
+    font: inherit;
+    cursor: pointer;
+}
+
+.etat-paiement-intervention:hover {
+    background: #f3e7d8;
+}
+
+.etat-paiement-intervention.is-paid {
+    border-color: #b7d2bd;
+    color: #3e7657;
+    background: #e5f1e7;
 }
 
 .bouton-valider {

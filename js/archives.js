@@ -1,67 +1,61 @@
-(() => {
-  const months = [
-    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
-    "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
-  ];
-
+(function () {
+  var months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
   function makeHistoricalYear(year, includeOpeningFile, includeClosingFile) {
-    const records = [];
+    var records = [];
     if (includeOpeningFile) {
       records.push({
-        id: `BAIL-${year}-001`,
+        id: "BAIL-" + year + "-001",
         type: "Contrat de bail",
-        date: `${year}-01-05`,
+        date: year + "-01-05",
         tenant: "Didier Ilunga",
         property: "Résidence Les Palmiers — Appt A1",
         amount: null,
         status: "Document de démonstration"
       }, {
-        id: `EDL-${year}-001`,
+        id: "EDL-" + year + "-001",
         type: "État des lieux d’entrée",
-        date: `${year}-01-05`,
+        date: year + "-01-05",
         tenant: "Didier Ilunga",
         property: "Résidence Les Palmiers — Appt A1",
         amount: null,
         status: "Document de démonstration"
       });
     }
-
-    months.forEach((month, index) => {
+    for (var index = 0; index < months.length; index += 1) {
+      var month = months[index];
       records.push({
-        id: `REC-${year}-${String(index + 1).padStart(3, "0")}`,
-        type: `Quittance de loyer · ${month}`,
-        date: `${year}-${String(index + 1).padStart(2, "0")}-05`,
+        id: "REC-" + year + "-" + String(index + 1).padStart(3, "0"),
+        type: "Quittance de loyer · " + month,
+        date: year + "-" + String(index + 1).padStart(2, "0") + "-05",
         tenant: "Didier Ilunga",
         property: "Résidence Les Palmiers — Appt A1",
         amount: 400,
         status: "Loyer d’exemple"
       });
-    });
-
+    }
     if (includeClosingFile) {
       records.push({
-        id: `EDL-${year}-SORTIE`,
+        id: "EDL-" + year + "-SORTIE",
         type: "État des lieux de sortie",
-        date: `${year}-12-31`,
+        date: year + "-12-31",
         tenant: "Didier Ilunga",
         property: "Résidence Les Palmiers — Appt A1",
         amount: null,
         status: "Clôture du bail · exemple"
       }, {
-        id: `CAUTION-${year}-001`,
+        id: "CAUTION-" + year + "-001",
         type: "Décompte de caution",
-        date: `${year}-12-31`,
+        date: year + "-12-31",
         tenant: "Didier Ilunga",
         property: "Résidence Les Palmiers — Appt A1",
         amount: 720,
         status: "800 $ versés · 80 $ retenus"
       });
     }
-
     return {
-      year,
+      year: year,
       label: "Archives locatives",
-      totalRent: records.filter(record => record.type.startsWith("Quittance")).reduce((total, record) => total + record.amount, 0),
+      totalRent: totalRent(records),
       expectedRent: 4800,
       paidRent: 4800,
       tenants: ["Didier Ilunga"],
@@ -69,32 +63,103 @@
       note: "Données d’exemple à remplacer par vos quittances et justificatifs réels."
     };
   }
-
-  const firstArchiveYear = 2024;
-  const archiveCoverImages = [
-    "./images/archive/The Importance of Maintaining Accurate Records.jpg",
-    "./images/archive/Organizing Documents Efficiently.jpg",
-    "./images/archive/téléchargement (2).jpg",
-    "./images/archive/téléchargement (1).jpg"
-  ];
-  const historicalArchives = new Map([
-    [2024, makeHistoricalYear(2024, true, false)],
-    [2025, makeHistoricalYear(2025, false, true)],
-    [2026, {
+  function totalRent(records) {
+    var total = 0;
+    for (var i = 0; i < records.length; i += 1) {
+      if (records[i].type.indexOf("Quittance") === 0) total += records[i].amount || 0;
+    }
+    return total;
+  }
+  var firstArchiveYear = 2024;
+  var archiveCoverImages = ["./images/archive/The Importance of Maintaining Accurate Records.jpg", "./images/archive/Organizing Documents Efficiently.jpg", "./images/archive/téléchargement (2).jpg", "./images/archive/téléchargement (1).jpg"];
+  // Les archives 2026 utilisent les paiements enregistrés dans la page Paiements.
+  // Lit les paiements enregistrés dans la page Paiements.
+  var savedPayments = localStorage.getItem("payments");
+  var defaultPayments = [{
+    id: "REC-2026-001",
+    tenant: "Jonathan Mbala",
+    property: "Les Palmiers — Appt A1",
+    amount: 400,
+    expectedAmount: 400,
+    dueAmount: 0,
+    status: "Payé",
+    date: "03 Déc. 2026"
+  }, {
+    id: "REC-2026-002",
+    tenant: "Sarah Mbuyi",
+    property: "Les Palmiers — Appt A2",
+    amount: 200,
+    expectedAmount: 350,
+    dueAmount: 150,
+    status: "Partiel",
+    date: "05 Déc. 2026"
+  }, {
+    id: "DUE-2026-003",
+    tenant: "Hervé Lumumba",
+    property: "Appt 3B",
+    amount: 0,
+    expectedAmount: 600,
+    dueAmount: 600,
+    status: "En retard",
+    date: "10 Déc. 2026"
+  }];
+  var currentPayments = defaultPayments;
+  if (savedPayments) currentPayments = JSON.parse(savedPayments);
+  var currentRent = 0;
+  var expectedRent = 0;
+  var currentTenants = [];
+  var currentDocuments = [];
+  for (var paymentIndex = 0; paymentIndex < currentPayments.length; paymentIndex += 1) {
+    var payment = currentPayments[paymentIndex];
+    currentRent += payment.amount || 0;
+    expectedRent += payment.expectedAmount || 0;
+    currentTenants.push(payment.tenant);
+    var type = "Avis d’échéance";
+    if (payment.amount > 0) type = "Quittance de loyer";
+    currentDocuments.push({
+      id: payment.id,
+      type: type,
+      date: payment.date,
+      tenant: payment.tenant,
+      property: payment.property,
+      amount: payment.amount,
+      status: payment.status
+    });
+  }
+  var defaultArchives = [
+    makeHistoricalYear(2024, true, false),
+    makeHistoricalYear(2025, false, true),
+    {
       year: 2026,
-      totalRent: 600,
-      expectedRent: 1350,
-      paidRent: 600,
-      tenants: ["Jonathan Mbala", "Sarah Mbuyi", "Hervé Lumumba"],
-      documents: [
-        { id: "REC-2026-001", type: "Quittance · Décembre 2026", date: "2026-12-03", tenant: "Jonathan Mbala", property: "Les Palmiers — Appt A1", amount: 400, status: "Payé" },
-        { id: "REC-2026-002", type: "Quittance partielle · Décembre 2026", date: "2026-12-05", tenant: "Sarah Mbuyi", property: "Les Palmiers — Appt A2", amount: 200, status: "Partiel · 150 $ restant" },
-        { id: "DUE-2026-003", type: "Avis d’échéance · Décembre 2026", date: "2026-12-10", tenant: "Hervé Lumumba", property: "Immeuble Étoile — Appt 3B", amount: 600, status: "À encaisser" }
-      ],
+      totalRent: currentRent,
+      expectedRent: expectedRent,
+      paidRent: currentRent,
+      tenants: currentTenants,
+      documents: currentDocuments,
       note: "Les données de décembre 2026 reprennent les exemples du tableau de bord des paiements."
-    }]
-  ]);
+    }
+  ];
 
+  // Toutes les archives sont enregistrées dans localStorage.
+  // Lit les archives enregistrées.
+  var savedArchivesText = localStorage.getItem("archives");
+  var savedArchives = function () {
+    if (savedArchivesText) {
+      return JSON.parse(savedArchivesText);
+    } else {
+      return defaultArchives;
+    }
+  }();
+  if (!savedArchivesText) {
+    // Sauvegarde les archives au premier chargement.
+    localStorage.setItem("archives", JSON.stringify(savedArchives));
+  }
+  function getSavedArchive(year) {
+    for (var archiveIndex = 0; archiveIndex < savedArchives.length; archiveIndex += 1) {
+      if (savedArchives[archiveIndex].year === year) return savedArchives[archiveIndex];
+    }
+    return null;
+  }
   function createEmptyYear(year) {
     return {
       year,
@@ -103,28 +168,34 @@
       paidRent: 0,
       tenants: [],
       documents: [],
-      note: `L’année ${year} a été créée automatiquement. Aucun document n’est encore enregistré.`
+      note: "L’année " + year + " a été créée automatiquement. Aucun document n’est encore enregistré."
     };
   }
-
   function buildArchiveYears(year) {
-    const years = [];
-    for (let archiveYear = firstArchiveYear; archiveYear <= year; archiveYear += 1) {
-      const archive = historicalArchives.get(archiveYear) || createEmptyYear(archiveYear);
+    var years = [];
+    for (var archiveYear = firstArchiveYear; archiveYear <= year; archiveYear += 1) {
+      var sourceArchive = getSavedArchive(archiveYear);
+      if (!sourceArchive) sourceArchive = createEmptyYear(archiveYear);
+      var label = "Archives locatives";
+      if (archiveYear === year) label = "Année en cours";
       years.push({
-        ...archive,
-        label: archiveYear === year ? "Année en cours" : "Archives locatives",
+        year: sourceArchive.year,
+        totalRent: sourceArchive.totalRent,
+        expectedRent: sourceArchive.expectedRent,
+        paidRent: sourceArchive.paidRent,
+        tenants: sourceArchive.tenants,
+        documents: sourceArchive.documents,
+        note: sourceArchive.note,
+        label: label,
         isCurrent: archiveYear === year
       });
     }
     return years;
   }
-
-  let currentYear = new Date().getFullYear();
-  let archiveYears = buildArchiveYears(currentYear);
-
-  const state = {
-    activeIndex: Math.max(0, archiveYears.findIndex(archive => archive.isCurrent)),
+  var currentYear = new Date().getFullYear();
+  var archiveYears = buildArchiveYears(currentYear);
+  var state = {
+    activeIndex: archiveYears.length - 1,
     isAutoplay: false,
     isDialogOpen: false,
     autoplayProgress: 0,
@@ -135,8 +206,7 @@
     wheelLock: false,
     dialogYear: null
   };
-
-  const elements = {
+  var elements = {
     carousel: document.getElementById("archiveCarousel"),
     stage: document.getElementById("archiveStage"),
     track: document.getElementById("archiveTrack"),
@@ -162,83 +232,89 @@
     toast: document.getElementById("archiveToast")
   };
   document.getElementById("archiveYearCount").textContent = String(archiveYears.length).padStart(2, "0");
-
   function formatMoney(amount) {
     if (amount === null || amount === undefined) {
       return "—";
     }
-    return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(amount)} $`;
+    return new Intl.NumberFormat("fr-FR", {
+      maximumFractionDigits: 0
+    }).format(amount) + " $";
   }
-
   function formatDate(value) {
-    const date = new Date(`${value}T12:00:00`);
+    var date = new Date(value + "T12:00:00");
     if (Number.isNaN(date.getTime())) {
       return value;
     }
-    return new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(date);
+    return new Intl.DateTimeFormat("fr-FR", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    }).format(date);
   }
-
   function createYearCard(archive, index) {
-    const card = document.createElement("article");
+    var card = document.createElement("article");
     card.className = "archive-year-card";
     card.dataset.index = String(index);
     card.dataset.year = String(archive.year);
     card.dataset.current = String(archive.isCurrent);
-    card.style.setProperty("--card-delay", `${220 + index * 70}ms`);
+    card.style.setProperty("--card-delay", (220 + index * 70) + "ms");
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
-    card.setAttribute("aria-label", `Ouvrir les archives de ${archive.year}`);
-
-    const cover = document.createElement("div");
+    card.setAttribute("aria-label", "Ouvrir les archives de " + archive.year);
+    var cover = document.createElement("div");
     cover.className = "archive-year-card__cover";
-    const coverImage = document.createElement("img");
+    var coverImage = document.createElement("img");
     coverImage.className = "archive-year-card__image";
     coverImage.src = archiveCoverImages[(archive.year - firstArchiveYear) % archiveCoverImages.length];
     coverImage.alt = "";
     coverImage.setAttribute("aria-hidden", "true");
-    const year = document.createElement("span");
+    var year = document.createElement("span");
     year.className = "archive-year-card__year";
     year.textContent = String(archive.year);
-    const ornament = document.createElement("span");
+    var ornament = document.createElement("span");
     ornament.className = "archive-year-card__ornament";
     ornament.setAttribute("aria-hidden", "true");
     ornament.textContent = "✦";
-    const caption = document.createElement("span");
+    var caption = document.createElement("span");
     caption.className = "archive-year-card__cover-caption";
-    caption.textContent = archive.isCurrent ? "EN COURS" : "DOSSIER CLÔTURÉ";
+    caption.textContent = function () {
+      if (archive.isCurrent) {
+        return "EN COURS";
+      } else {
+        return "DOSSIER CLÔTURÉ";
+      }
+    }();
     cover.append(coverImage, ornament, year, caption);
-
-    const details = document.createElement("div");
+    var details = document.createElement("div");
     details.className = "archive-year-card__details";
-    const title = document.createElement("h2");
+    var title = document.createElement("h2");
     title.className = "archive-year-card__title";
     title.textContent = archive.label;
-    const meta = document.createElement("div");
+    var meta = document.createElement("div");
     meta.className = "archive-year-card__meta";
-    const documentTotal = document.createElement("span");
-    documentTotal.textContent = `${archive.documents.length} documents`;
-    const rentTotal = document.createElement("strong");
+    var documentTotal = document.createElement("span");
+    documentTotal.textContent = archive.documents.length + " documents";
+    var rentTotal = document.createElement("strong");
     rentTotal.textContent = formatMoney(archive.totalRent);
     meta.append(documentTotal, rentTotal);
-    const open = document.createElement("div");
+    var open = document.createElement("div");
     open.className = "archive-year-card__open";
-    const openLabel = document.createElement("span");
+    var openLabel = document.createElement("span");
     openLabel.textContent = "CONSULTER LE DOSSIER";
-    const arrow = document.createElement("span");
+    var arrow = document.createElement("span");
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = "→";
     open.append(openLabel, arrow);
     details.append(title, meta, open);
     card.append(cover, details);
-
-    card.addEventListener("click", () => {
+    card.addEventListener("click", function () {
       if (index === state.activeIndex) {
         openArchive(archive);
       } else {
         goToYear(index);
       }
     });
-    card.addEventListener("keydown", event => {
+    card.addEventListener("keydown", function (event) {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         if (index === state.activeIndex) {
@@ -250,31 +326,60 @@
     });
     return card;
   }
-
   function renderCards() {
-    const fragment = document.createDocumentFragment();
-    archiveYears.forEach((archive, index) => fragment.append(createYearCard(archive, index)));
+    var fragment = document.createDocumentFragment();
+    (function () {
+      var _source0 = archiveYears;
+      for (var _index0 = 0; _index0 < _source0.length; _index0++) {
+        var _item0 = _source0[_index0];
+        var _index0 = _index0;
+        var _source0 = _source0;
+        (function () {
+          var archive = _item0;
+          var index = _index0;
+          (function () {
+            return fragment.append(createYearCard(archive, index));
+          })();
+        })();
+      }
+    })();
     elements.track.replaceChildren(fragment);
   }
-
   function syncCarousel() {
-    const current = archiveYears[state.activeIndex];
-    elements.track.querySelectorAll(".archive-year-card").forEach((card, index) => {
-      let offset = index - state.activeIndex;
-      const half = Math.floor(archiveYears.length / 2);
-      if (offset > half) offset -= archiveYears.length;
-      if (offset < -half) offset += archiveYears.length;
-      card.dataset.offset = String(offset);
-      card.setAttribute("aria-current", offset === 0 ? "true" : "false");
-    });
+    var current = archiveYears[state.activeIndex];
+    (function () {
+      var _source1 = elements.track.querySelectorAll(".archive-year-card");
+      for (var _index1 = 0; _index1 < _source1.length; _index1++) {
+        var _item1 = _source1[_index1];
+        var _index1 = _index1;
+        var _source1 = _source1;
+        (function () {
+          var card = _item1;
+          var index = _index1;
+          (function () {
+            var offset = index - state.activeIndex;
+            var half = Math.floor(archiveYears.length / 2);
+            if (offset > half) offset -= archiveYears.length;
+            if (offset < -half) offset += archiveYears.length;
+            card.dataset.offset = String(offset);
+            card.setAttribute("aria-current", function () {
+              if (offset === 0) {
+                return "true";
+              } else {
+                return "false";
+              }
+            }());
+          })();
+        })();
+      }
+    })();
     elements.activeYear.textContent = String(current.year);
     elements.activeLabel.textContent = current.label;
-    elements.position.textContent = `${String(state.activeIndex + 1).padStart(2, "0")} / ${String(archiveYears.length).padStart(2, "0")}`;
+    elements.position.textContent = String(state.activeIndex + 1).padStart(2, "0") + " / " + String(archiveYears.length).padStart(2, "0");
     if (!state.isAutoplay) {
-      elements.progress.style.width = `${((state.activeIndex + 1) / archiveYears.length) * 100}%`;
+      elements.progress.style.width = ((state.activeIndex + 1) / archiveYears.length * 100) + "%";
     }
   }
-
   function goToYear(index) {
     state.activeIndex = (index + archiveYears.length) % archiveYears.length;
     state.autoplayProgress = 0;
@@ -283,19 +388,15 @@
     }
     syncCarousel();
   }
-
   function goNext() {
     goToYear(state.activeIndex + 1);
   }
-
   function goPrevious() {
     goToYear(state.activeIndex - 1);
   }
-
   function checkAnnualRollover() {
-    const year = new Date().getFullYear();
+    var year = new Date().getFullYear();
     if (year === currentYear) return;
-
     currentYear = year;
     archiveYears = buildArchiveYears(currentYear);
     state.activeIndex = archiveYears.length - 1;
@@ -308,64 +409,76 @@
     renderCards();
     syncCarousel();
   }
-
   function appendSummaryItem(label, value) {
-    const item = document.createElement("div");
+    var item = document.createElement("div");
     item.className = "archive-summary__item";
-    const itemLabel = document.createElement("span");
+    var itemLabel = document.createElement("span");
     itemLabel.textContent = label;
-    const itemValue = document.createElement("strong");
+    var itemValue = document.createElement("strong");
     itemValue.textContent = value;
     item.append(itemLabel, itemValue);
     elements.dialogSummary.append(item);
   }
-
   function renderDocuments() {
-    const archive = state.dialogYear;
+    var archive = state.dialogYear;
     if (!archive) return;
-    const query = elements.search.value.trim().toLocaleLowerCase("fr");
-    const records = archive.documents.filter(record =>
-      `${record.id} ${record.type} ${record.tenant} ${record.property} ${record.status}`.toLocaleLowerCase("fr").includes(query)
-    );
+    var query = elements.search.value.trim().toLocaleLowerCase("fr");
+    var records = [];
+    for (var recordIndex = 0; recordIndex < archive.documents.length; recordIndex += 1) {
+      var searchableRecord = archive.documents[recordIndex];
+      var searchableText = (searchableRecord.id + " " + searchableRecord.type + " " + searchableRecord.tenant + " " +
+        searchableRecord.property + " " + searchableRecord.status).toLocaleLowerCase("fr");
+      if (searchableText.indexOf(query) !== -1) records.push(searchableRecord);
+    }
     elements.documentList.replaceChildren();
-    records.forEach(record => {
-      const row = document.createElement("article");
-      row.className = "archive-document";
-      const date = document.createElement("time");
-      date.className = "archive-document__date";
-      date.dateTime = record.date;
-      date.textContent = formatDate(record.date);
-
-      const main = document.createElement("div");
-      main.className = "archive-document__main";
-      const title = document.createElement("span");
-      title.className = "archive-document__title";
-      title.textContent = record.type;
-      const detail = document.createElement("span");
-      detail.className = "archive-document__detail";
-      detail.textContent = `${record.tenant} · ${record.property} · ${record.status}`;
-      main.append(title, detail);
-
-      const amount = document.createElement("strong");
-      amount.className = "archive-document__amount";
-      amount.textContent = formatMoney(record.amount);
-      const download = document.createElement("button");
-      download.type = "button";
-      download.className = "archive-document__download";
-      download.textContent = "Télécharger";
-      download.setAttribute("aria-label", `Télécharger ${record.type} ${record.id}`);
-      download.addEventListener("click", () => downloadDocument(archive.year, record));
-      row.append(date, main, amount, download);
-      elements.documentList.append(row);
-    });
-
-    elements.documentCount.textContent = `${records.length} document${records.length === 1 ? "" : "s"}`;
+    (function () {
+      var _source11 = records;
+      for (var _index11 = 0; _index11 < _source11.length; _index11++) {
+        var _item11 = _source11[_index11];
+        var _index11 = _index11;
+        var _source11 = _source11;
+        (function () {
+          var record = _item11;
+          (function () {
+            var row = document.createElement("article");
+            row.className = "archive-document";
+            var date = document.createElement("time");
+            date.className = "archive-document__date";
+            date.dateTime = record.date;
+            date.textContent = formatDate(record.date);
+            var main = document.createElement("div");
+            main.className = "archive-document__main";
+            var title = document.createElement("span");
+            title.className = "archive-document__title";
+            title.textContent = record.type;
+            var detail = document.createElement("span");
+            detail.className = "archive-document__detail";
+            detail.textContent = record.tenant + " · " + record.property + " · " + record.status;
+            main.append(title, detail);
+            var amount = document.createElement("strong");
+            amount.className = "archive-document__amount";
+            amount.textContent = formatMoney(record.amount);
+            var download = document.createElement("button");
+            download.type = "button";
+            download.className = "archive-document__download";
+            download.textContent = "Télécharger";
+            download.setAttribute("aria-label", "Télécharger " + record.type + " " + record.id);
+            download.addEventListener("click", function () {
+              return downloadDocument(archive.year, record);
+            });
+            row.append(date, main, amount, download);
+            elements.documentList.append(row);
+          })();
+        })();
+      }
+    })();
+    elements.documentCount.textContent = records.length + " document";
+    if (records.length !== 1) elements.documentCount.textContent += "s";
     elements.empty.hidden = records.length > 0;
   }
-
   function openArchive(archive) {
     state.dialogYear = archive;
-    elements.dialogTitle.textContent = `Archives ${archive.year}`;
+    elements.dialogTitle.textContent = "Archives " + archive.year;
     elements.dialogSummary.replaceChildren();
     appendSummaryItem("Loyers encaissés", formatMoney(archive.paidRent));
     appendSummaryItem("Loyers attendus", formatMoney(archive.expectedRent));
@@ -376,48 +489,38 @@
     state.isDialogOpen = true;
     elements.dialog.showModal();
   }
-
   function closeArchive() {
     if (elements.dialog.open) {
       elements.dialog.close();
     }
     state.isDialogOpen = false;
   }
-
   function downloadDocument(year, record) {
-    const content = [
-      "ARCHIVES LOCATIVES — PROPIFY",
-      `Année : ${year}`,
-      `Document : ${record.type}`,
-      `Référence : ${record.id}`,
-      `Date : ${formatDate(record.date)}`,
-      `Locataire : ${record.tenant}`,
-      `Logement : ${record.property}`,
-      `Montant : ${formatMoney(record.amount)}`,
-      `Statut : ${record.status}`,
-      "",
-      "Document généré depuis les archives du tableau de bord."
-    ].join("\r\n");
-    const file = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
+    var content = ["ARCHIVES LOCATIVES — PROPIFY", "Année : " + year, "Document : " + record.type, "Référence : " + record.id, "Date : " + formatDate(record.date), "Locataire : " + record.tenant, "Logement : " + record.property, "Montant : " + formatMoney(record.amount), "Statut : " + record.status, "", "Document généré depuis les archives du tableau de bord."].join("\r\n");
+    var file = new Blob([content], {
+      type: "text/plain;charset=utf-8"
+    });
+    var url = URL.createObjectURL(file);
+    var link = document.createElement("a");
     link.href = url;
-    link.download = `${record.id.toLowerCase()}.txt`;
+    link.download = record.id.toLowerCase() + ".txt";
     document.body.append(link);
     link.click();
     link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(`Document ${record.id} téléchargé.`);
+    window.setTimeout(function () {
+      return URL.revokeObjectURL(url);
+    }, 1000);
+    showToast("Document " + record.id + " téléchargé.");
   }
-
-  let toastTimer;
+  var toastTimer;
   function showToast(message) {
     window.clearTimeout(toastTimer);
     elements.toast.textContent = message;
     elements.toast.classList.add("is-visible");
-    toastTimer = window.setTimeout(() => elements.toast.classList.remove("is-visible"), 2800);
+    toastTimer = window.setTimeout(function () {
+      return elements.toast.classList.remove("is-visible");
+    }, 2800);
   }
-
   function toggleAutoplay() {
     state.isAutoplay = !state.isAutoplay;
     state.autoplayProgress = 0;
@@ -425,20 +528,25 @@
     elements.pauseIcon.hidden = !state.isAutoplay;
     elements.autoplay.classList.toggle("is-active", state.isAutoplay);
     elements.autoplay.setAttribute("aria-pressed", String(state.isAutoplay));
-    elements.autoplay.setAttribute("aria-label", state.isAutoplay ? "Mettre en pause le défilement automatique" : "Lancer le défilement automatique");
+    elements.autoplay.setAttribute("aria-label", function () {
+      if (state.isAutoplay) {
+        return "Mettre en pause le défilement automatique";
+      } else {
+        return "Lancer le défilement automatique";
+      }
+    }());
     syncCarousel();
   }
-
   function tickAutoplay(timestamp) {
     if (state.lastFrameTime === null) {
       state.lastFrameTime = timestamp;
     }
-    const elapsed = timestamp - state.lastFrameTime;
+    var elapsed = timestamp - state.lastFrameTime;
     state.lastFrameTime = timestamp;
     if (state.isAutoplay && !state.isDialogOpen && !state.isDragging) {
       state.autoplayProgress += elapsed;
-      const progress = Math.min(state.autoplayProgress / state.autoplayDurationMs, 1);
-      elements.progress.style.width = `${progress * 100}%`;
+      var progress = Math.min(state.autoplayProgress / state.autoplayDurationMs, 1);
+      elements.progress.style.width = (progress * 100) + "%";
       if (progress >= 1) {
         state.autoplayProgress = 0;
         goNext();
@@ -446,7 +554,6 @@
     }
     window.requestAnimationFrame(tickAutoplay);
   }
-
   function attachListeners() {
     elements.sidePrev.addEventListener("click", goPrevious);
     elements.sideNext.addEventListener("click", goNext);
@@ -454,21 +561,20 @@
     elements.dockNext.addEventListener("click", goNext);
     elements.autoplay.addEventListener("click", toggleAutoplay);
     document.getElementById("closeArchiveDialog").addEventListener("click", closeArchive);
-    elements.dialog.addEventListener("close", () => {
+    elements.dialog.addEventListener("close", function () {
       state.isDialogOpen = false;
     });
-    elements.dialog.addEventListener("click", event => {
+    elements.dialog.addEventListener("click", function (event) {
       if (event.target === elements.dialog) {
         closeArchive();
       }
     });
     elements.search.addEventListener("input", renderDocuments);
     window.addEventListener("focus", checkAnnualRollover);
-    document.addEventListener("visibilitychange", () => {
+    document.addEventListener("visibilitychange", function () {
       if (!document.hidden) checkAnnualRollover();
     });
-
-    window.addEventListener("keydown", event => {
+    window.addEventListener("keydown", function (event) {
       if (state.isDialogOpen || event.target.matches("input, textarea, select, [contenteditable='true']")) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
@@ -478,33 +584,51 @@
         goNext();
       }
     });
-
-    elements.stage.addEventListener("pointerdown", event => {
+    elements.stage.addEventListener("pointerdown", function (event) {
       if (event.target.closest("button")) return;
       state.isDragging = true;
       state.dragStartX = event.clientX;
     });
-    window.addEventListener("pointerup", event => {
+    window.addEventListener("pointerup", function (event) {
       if (!state.isDragging) return;
-      const deltaX = event.clientX - state.dragStartX;
+      var deltaX = event.clientX - state.dragStartX;
       state.isDragging = false;
       if (Math.abs(deltaX) > 40) {
-        deltaX < 0 ? goNext() : goPrevious();
+        (function () {
+          if (deltaX < 0) {
+            return goNext();
+          } else {
+            return goPrevious();
+          }
+        })();
       }
     });
-    elements.stage.addEventListener("wheel", event => {
+    elements.stage.addEventListener("wheel", function (event) {
       if (state.isDialogOpen) return;
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      var delta = function () {
+        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+          return event.deltaX;
+        } else {
+          return event.deltaY;
+        }
+      }();
       if (Math.abs(delta) < 22 || state.wheelLock) return;
       event.preventDefault();
       state.wheelLock = true;
-      delta > 0 ? goNext() : goPrevious();
-      window.setTimeout(() => {
+      (function () {
+        if (delta > 0) {
+          return goNext();
+        } else {
+          return goPrevious();
+        }
+      })();
+      window.setTimeout(function () {
         state.wheelLock = false;
       }, 320);
-    }, { passive: false });
+    }, {
+      passive: false
+    });
   }
-
   renderCards();
   syncCarousel();
   attachListeners();

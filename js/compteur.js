@@ -1,217 +1,528 @@
-(() => {
-  const storageKey = "compteur_page_invoices";
-  const rawInvoices = localStorage.getItem(storageKey);
-  const parsedInvoices = rawInvoices === null ? [] : JSON.parse(rawInvoices);
-  const validStatuses = ["paid", "unpaid"];
+// Ce fichier utilise des fonctions simples, des boucles et des if.
+(function () {
+  // Lit les anciennes factures.
+  var oldInvoices = localStorage.getItem("compteur_page_invoices");
 
-  if (!Array.isArray(parsedInvoices) || parsedInvoices.some(invoice =>
-    !invoice ||
-    typeof invoice.id !== "string" ||
-    !["SNEL", "REGIDESO"].includes(invoice.provider) ||
-    !["Résidence Les Palmiers", "Immeuble Étoile"].includes(invoice.residence) ||
-    typeof invoice.period !== "string" ||
-    !/^\d{4}-(0[1-9]|1[0-2])$/.test(invoice.period) ||
-    !Number.isFinite(invoice.amount) ||
-    invoice.amount <= 0 ||
-    !validStatuses.includes(invoice.status)
-  )) {
-    throw new Error("Les factures enregistrées sont invalides.");
+  // Lit les factures enregistrées avec la nouvelle clé.
+  var savedInvoices = localStorage.getItem("invoices");
+  var parsedInvoices;
+
+  if (savedInvoices) {
+    parsedInvoices = JSON.parse(savedInvoices);
+  } else if (oldInvoices) {
+    parsedInvoices = JSON.parse(oldInvoices);
+  } else {
+    parsedInvoices = [];
   }
 
-  let invoices = parsedInvoices;
-  let activeProvider = "SNEL";
-  let toastTimer;
-
-  const rows = document.getElementById("invoiceRows");
-  const search = document.getElementById("invoiceSearch");
-  const dialog = document.getElementById("invoiceDialog");
-  const form = document.getElementById("invoiceForm");
-  const providerSelect = document.getElementById("invoiceProvider");
-  const residenceSelect = document.getElementById("invoiceResidence");
-  const periodInput = document.getElementById("invoicePeriod");
-  const amountInput = document.getElementById("invoiceAmount");
-  const statusSelect = document.getElementById("invoiceStatus");
-  const errorMessage = document.getElementById("invoiceError");
-  const toast = document.getElementById("compteurToast");
-
-  function formatMoney(amount) {
-    return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(amount)} $`;
+  // Si aucune facture n'est enregistrée, crée une liste vide.
+  if (!savedInvoices) {
+    localStorage.setItem("invoices", JSON.stringify(parsedInvoices));
   }
 
-  function formatPeriod(value) {
-    const date = new Date(`${value}-01T12:00:00`);
-    return new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(date);
+  var invoices = parsedInvoices;
+  var activeProvider = "SNEL";
+  var toastTimer;
+
+  var rows = document.getElementById("invoiceRows");
+  var search = document.getElementById("invoiceSearch");
+  var dialog = document.getElementById("invoiceDialog");
+  var form = document.getElementById("invoiceForm");
+  var providerSelect = document.getElementById("invoiceProvider");
+  var tenantSelect = document.getElementById("invoiceTenant");
+  var residenceSelect = document.getElementById("invoiceResidence");
+  var periodInput = document.getElementById("invoicePeriod");
+  var amountInput = document.getElementById("invoiceAmount");
+  var dueDateInput = document.getElementById("invoiceDueDate");
+  var statusSelect = document.getElementById("invoiceStatus");
+  var errorMessage = document.getElementById("invoiceError");
+  var toast = document.getElementById("compteurToast");
+  var invoiceTenants = [];
+  var invoiceProperties = [];
+  window.addEventListener("storage", function (event) {
+    if (event.key === "invoices" || event.key === "tenants" ||
+        event.key === "biens" || event.key === "residences") {
+      window.location.reload();
+    }
+  });
+
+  function addInvoiceProperty(id, label) {
+    if (!label) return;
+    for (var i = 0; i < invoiceProperties.length; i += 1) {
+      if (invoiceProperties[i].label === label) return;
+    }
+    invoiceProperties.push({
+      id: id || "property-" + label,
+      label: label
+    });
   }
 
-  function saveInvoices() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(invoices));
-      return true;
-    } catch (error) {
-      console.error("Impossible d’enregistrer les factures dans ce navigateur.", error);
-      return false;
+  function loadInvoiceOptions() {
+    invoiceTenants = [];
+    invoiceProperties = [];
+
+    var savedTenantsText = localStorage.getItem("tenants");
+    var savedTenants = [];
+    if (savedTenantsText) savedTenants = JSON.parse(savedTenantsText);
+    if (Array.isArray(savedTenants)) {
+      for (var i = 0; i < savedTenants.length; i += 1) {
+        var tenant = savedTenants[i];
+        if (!tenant || tenant.status === "inactive") continue;
+        var tenantName = tenant.fullName || tenant.name;
+        if (typeof tenantName !== "string" || !tenantName.trim()) continue;
+        var tenantId = tenant.id;
+        if (tenantId === undefined || tenantId === null || !String(tenantId).trim()) tenantId = tenantName;
+        invoiceTenants.push({
+          id: String(tenantId),
+          name: tenantName.trim(),
+          residence: tenant.residenceOpen || "",
+          residenceId: tenant.residencePropertyId || ""
+        });
+      }
+    }
+
+    if (invoiceTenants.length === 0) {
+      for (var paymentIndex = 0; paymentIndex < invoices.length; paymentIndex += 1) {
+        var paymentTenant = invoices[paymentIndex].tenant;
+        if (!paymentTenant) continue;
+        var tenantExists = false;
+        for (var tenantIndex = 0; tenantIndex < invoiceTenants.length; tenantIndex += 1) {
+          if (invoiceTenants[tenantIndex].name === paymentTenant) tenantExists = true;
+        }
+        if (!tenantExists) {
+          invoiceTenants.push({
+            id: invoices[paymentIndex].tenantId || paymentTenant,
+            name: paymentTenant,
+            residence: ""
+          });
+        }
+      }
+    }
+
+    for (var assignedIndex = 0; assignedIndex < invoiceTenants.length; assignedIndex += 1) {
+      if (invoiceTenants[assignedIndex].residence &&
+          invoiceTenants[assignedIndex].residence !== "Résidence non renseignée") {
+        addInvoiceProperty(
+          invoiceTenants[assignedIndex].residenceId,
+          invoiceTenants[assignedIndex].residence
+        );
+      }
+    }
+
+    tenantSelect.innerHTML = '<option value="">Choisir un locataire existant</option>';
+    residenceSelect.innerHTML = '<option value="">Choisir une résidence existante</option>';
+    for (var tenantOptionIndex = 0; tenantOptionIndex < invoiceTenants.length; tenantOptionIndex += 1) {
+      var tenantOption = document.createElement("option");
+      tenantOption.value = invoiceTenants[tenantOptionIndex].id;
+      tenantOption.textContent = invoiceTenants[tenantOptionIndex].name;
+      tenantSelect.appendChild(tenantOption);
+    }
+    for (var propertyOptionIndex = 0; propertyOptionIndex < invoiceProperties.length; propertyOptionIndex += 1) {
+      var propertyOption = document.createElement("option");
+      propertyOption.value = invoiceProperties[propertyOptionIndex].label;
+      propertyOption.textContent = invoiceProperties[propertyOptionIndex].label;
+      residenceSelect.appendChild(propertyOption);
     }
   }
 
+  function selectTenantResidence() {
+    var tenantId = tenantSelect.value;
+    residenceSelect.innerHTML = '<option value="">Choisir un locataire d’abord</option>';
+    residenceSelect.disabled = true;
+    for (var i = 0; i < invoiceTenants.length; i += 1) {
+      if (invoiceTenants[i].id === tenantId && invoiceTenants[i].residence) {
+        for (var propertyIndex = 0; propertyIndex < invoiceProperties.length; propertyIndex += 1) {
+          if (invoiceProperties[propertyIndex].label === invoiceTenants[i].residence) {
+            residenceSelect.innerHTML = "";
+            var option = document.createElement("option");
+            option.value = invoiceTenants[i].residence;
+            option.textContent = invoiceTenants[i].residence;
+            residenceSelect.appendChild(option);
+            residenceSelect.value = invoiceTenants[i].residence;
+            residenceSelect.disabled = false;
+            errorMessage.textContent = "";
+            return;
+          }
+        }
+      }
+    }
+    residenceSelect.innerHTML = '<option value="">Aucun logement attribué</option>';
+    errorMessage.textContent = "Attribuez d’abord un logement à ce locataire dans la page Locataires.";
+  }
+
+  // Affiche un montant simple.
+  function formatMoney(amount) {
+    return amount.toLocaleString("fr-FR") + " $";
+  }
+
+  // Affiche une période comme "décembre 2026".
+  function formatPeriod(value) {
+    var parts = value.split("-");
+    var year = parts[0];
+    var monthNumber = parseInt(parts[1], 10);
+    var monthNames = [
+      "janvier", "février", "mars", "avril", "mai", "juin",
+      "juillet", "août", "septembre", "octobre", "novembre", "décembre"
+    ];
+    return monthNames[monthNumber - 1] + " " + year;
+  }
+
+  function formatDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return value || "—";
+    var parts = value.split("-");
+    return parts[2] + "/" + parts[1] + "/" + parts[0];
+  }
+
+  // Sauvegarde toutes les factures.
+  function saveInvoices() {
+    localStorage.setItem("invoices", JSON.stringify(invoices));
+  }
+
+  // Crée une cellule de tableau.
   function createCell(text) {
-    const cell = document.createElement("td");
+    var cell = document.createElement("td");
     cell.textContent = text;
     return cell;
   }
 
+  // Affiche les factures du service choisi.
   function renderInvoices() {
-    const query = search.value.trim().toLocaleLowerCase("fr");
-    const visibleInvoices = invoices
-      .filter(invoice => invoice.provider === activeProvider)
-      .filter(invoice =>
-        `${invoice.provider} ${invoice.residence} ${invoice.period} ${invoice.status}`
-          .toLocaleLowerCase("fr")
-          .includes(query)
-      )
-      .sort((a, b) => b.period.localeCompare(a.period));
+    var query = search.value.trim().toLowerCase();
+    var visibleInvoices = [];
+    var i;
 
-    rows.replaceChildren();
-    visibleInvoices.forEach(invoice => {
-      const row = document.createElement("tr");
-      row.append(
-        createCell(invoice.provider),
-        createCell(formatPeriod(invoice.period)),
-        createCell(invoice.residence),
-        createCell(formatMoney(invoice.amount))
-      );
+    // Garde seulement les factures du service actif.
+    for (i = 0; i < invoices.length; i = i + 1) {
+      var invoice = invoices[i];
+      if (invoice.provider === activeProvider) {
+        var text = invoice.provider + " " + invoice.residence + " " +
+          (invoice.tenant || "") + " " + invoice.period + " " + invoice.status +
+          " " + (invoice.dueDate || "");
 
-      const statusCell = document.createElement("td");
-      const status = document.createElement("button");
-      status.type = "button";
-      status.className = `facture-statut facture-statut--${invoice.status}`;
-      status.textContent = invoice.status === "paid" ? "Payée" : "À payer";
-      status.setAttribute("aria-pressed", String(invoice.status === "paid"));
-      status.setAttribute(
-        "aria-label",
-        invoice.status === "paid"
-          ? `Marquer la facture ${invoice.provider} ${formatPeriod(invoice.period)} comme à payer`
-          : `Marquer la facture ${invoice.provider} ${formatPeriod(invoice.period)} comme payée`
-      );
-      status.addEventListener("click", () => {
-        const previousStatus = invoice.status;
-        invoice.status = previousStatus === "paid" ? "unpaid" : "paid";
-        if (!saveInvoices()) {
-          invoice.status = previousStatus;
-          showToast("Impossible de mettre à jour le statut de la facture.");
+        if (text.toLowerCase().indexOf(query) !== -1) {
+          visibleInvoices.push(invoice);
         }
+      }
+    }
+
+    // Classe les factures de la plus récente à la plus ancienne.
+    for (i = 0; i < visibleInvoices.length - 1; i = i + 1) {
+      var j;
+      for (j = i + 1; j < visibleInvoices.length; j = j + 1) {
+        if (visibleInvoices[j].period > visibleInvoices[i].period) {
+          var temp = visibleInvoices[i];
+          visibleInvoices[i] = visibleInvoices[j];
+          visibleInvoices[j] = temp;
+        }
+      }
+    }
+
+    rows.innerHTML = "";
+
+    for (i = 0; i < visibleInvoices.length; i = i + 1) {
+      var visibleInvoice = visibleInvoices[i];
+      var row = document.createElement("tr");
+
+      row.append(
+        createCell(visibleInvoice.provider),
+        createCell(formatPeriod(visibleInvoice.period)),
+        createCell(visibleInvoice.residence),
+        createCell(visibleInvoice.tenant || "—"),
+        createCell(formatMoney(visibleInvoice.amount)),
+        createCell(formatDate(visibleInvoice.dueDate))
+      );
+
+      var statusCell = document.createElement("td");
+      var statusButton = document.createElement("button");
+      statusButton.type = "button";
+      statusButton.className = "facture-statut facture-statut--" + visibleInvoice.status;
+
+      if (visibleInvoice.status === "paid") {
+        statusButton.textContent = "Payée";
+        statusButton.setAttribute("aria-pressed", "true");
+        statusButton.setAttribute(
+          "aria-label",
+          "Marquer la facture " + visibleInvoice.provider + " " +
+          formatPeriod(visibleInvoice.period) + " comme à payer"
+        );
+      } else {
+        statusButton.textContent = "À payer";
+        statusButton.setAttribute("aria-pressed", "false");
+        statusButton.setAttribute(
+          "aria-label",
+          "Marquer la facture " + visibleInvoice.provider + " " +
+          formatPeriod(visibleInvoice.period) + " comme payée"
+        );
+      }
+
+      statusButton.addEventListener("click", function () {
+        var invoice = this.invoiceData;
+        var notificationType = "success";
+        var notificationTitle = "";
+        var notificationDetail = "";
+        if (invoice.status === "paid") {
+          invoice.status = "unpaid";
+          notificationType = "reminder";
+          notificationTitle = "Facture remise à payer : " + invoice.provider;
+          notificationDetail = invoice.residence + " · échéance " +
+            (invoice.dueDate || "à préciser");
+        } else {
+          invoice.status = "paid";
+          notificationTitle = "Facture réglée : " + invoice.provider;
+          notificationDetail = invoice.residence + " · " + formatMoney(invoice.amount);
+        }
+        var notifications = JSON.parse(localStorage.getItem("notifications") || "[]");
+        notifications.unshift({
+          type: notificationType,
+          title: notificationTitle,
+          detail: notificationDetail,
+          date: new Date().toISOString()
+        });
+        localStorage.setItem("notifications", JSON.stringify(notifications));
+        saveInvoices();
         renderInvoices();
         renderSummary();
       });
-      statusCell.append(status);
+      statusButton.invoiceData = visibleInvoice;
+
+      statusCell.append(statusButton);
       row.append(statusCell);
       rows.append(row);
-    });
+    }
 
-    const hasInvoicesForProvider = invoices.some(invoice => invoice.provider === activeProvider);
-    const emptyMessage = document.getElementById("emptyInvoices");
-    emptyMessage.textContent = query
-      ? "Aucune facture ne correspond à cette recherche."
-      : hasInvoicesForProvider
-        ? "Aucune facture pour ce service."
-        : `Aucune facture ${activeProvider} enregistrée. Ajoutez votre première charge.`;
-    emptyMessage.hidden = visibleInvoices.length > 0;
+    var hasInvoicesForProvider = false;
+    for (i = 0; i < invoices.length; i = i + 1) {
+      if (invoices[i].provider === activeProvider) {
+        hasInvoicesForProvider = true;
+      }
+    }
+
+    var emptyMessage = document.getElementById("emptyInvoices");
+
+    if (query) {
+      emptyMessage.textContent = "Aucune facture ne correspond à cette recherche.";
+    } else if (hasInvoicesForProvider) {
+      emptyMessage.textContent = "Aucune facture pour ce service.";
+    } else {
+      emptyMessage.textContent =
+        "Aucune facture " + activeProvider +
+        " enregistrée. Ajoutez votre première charge.";
+    }
+
+    if (visibleInvoices.length > 0) {
+      emptyMessage.hidden = true;
+    } else {
+      emptyMessage.hidden = false;
+    }
   }
 
+  // Calcule les chiffres du résumé.
   function renderSummary() {
-    const totals = { SNEL: 0, REGIDESO: 0 };
-    let totalAmount = 0;
-    let unpaidAmount = 0;
-    let paidCount = 0;
+    var totalSnel = 0;
+    var totalRegideso = 0;
+    var totalAmount = 0;
+    var unpaidAmount = 0;
+    var paidCount = 0;
+    var i;
 
-    invoices.forEach(invoice => {
-      totals[invoice.provider] += invoice.amount;
-      totalAmount += invoice.amount;
-      if (invoice.status === "unpaid") {
-        unpaidAmount += invoice.amount;
+    for (i = 0; i < invoices.length; i = i + 1) {
+      var invoice = invoices[i];
+
+      if (invoice.provider === "SNEL") {
+        totalSnel = totalSnel + invoice.amount;
       } else {
-        paidCount += 1;
+        totalRegideso = totalRegideso + invoice.amount;
       }
-    });
 
-    document.querySelector('[data-total="SNEL"]').textContent = formatMoney(totals.SNEL);
-    document.querySelector('[data-total="REGIDESO"]').textContent = formatMoney(totals.REGIDESO);
+      totalAmount = totalAmount + invoice.amount;
+
+      if (invoice.status === "unpaid") {
+        unpaidAmount = unpaidAmount + invoice.amount;
+      } else {
+        paidCount = paidCount + 1;
+      }
+    }
+
+    document.querySelector('[data-total="SNEL"]').textContent = formatMoney(totalSnel);
+    document.querySelector('[data-total="REGIDESO"]').textContent = formatMoney(totalRegideso);
     document.getElementById("totalAmount").textContent = formatMoney(totalAmount);
     document.getElementById("unpaidAmount").textContent = formatMoney(unpaidAmount);
-    document.getElementById("paidCount").textContent = `${paidCount} facture${paidCount === 1 ? "" : "s"}`;
+
+    var factureWord = "factures";
+    if (paidCount === 1) {
+      factureWord = "facture";
+    }
+    document.getElementById("paidCount").textContent = paidCount + " " + factureWord;
   }
 
+  // Choisit le service affiché.
   function selectProvider(provider) {
     activeProvider = provider;
-    document.querySelectorAll(".service-card").forEach(card => {
-      const selected = card.dataset.provider === provider;
+    var cards = document.querySelectorAll(".service-card");
+    var i;
+
+    for (i = 0; i < cards.length; i = i + 1) {
+      var card = cards[i];
+      var selected = false;
+
+      if (card.dataset.provider === provider) {
+        selected = true;
+      }
+
       card.classList.toggle("is-selected", selected);
       card.setAttribute("aria-pressed", String(selected));
-    });
+    }
+
     renderInvoices();
   }
 
+  // Affiche un petit message temporaire.
   function showToast(message) {
     window.clearTimeout(toastTimer);
     toast.textContent = message;
     toast.classList.add("is-visible");
-    toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3200);
+    toastTimer = window.setTimeout(function () {
+      toast.classList.remove("is-visible");
+    }, 3200);
   }
 
+  // Ouvre la fenêtre d'ajout.
   function openDialog() {
     errorMessage.textContent = "";
+    loadInvoiceOptions();
     form.reset();
     providerSelect.value = activeProvider;
-    const now = new Date();
-    periodInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    residenceSelect.innerHTML = '<option value="">Choisir un locataire d’abord</option>';
+    residenceSelect.disabled = true;
+    if (invoiceTenants.length === 0) {
+      errorMessage.textContent = "Ajoutez d’abord un locataire dans la page Locataire.";
+    } else if (invoiceProperties.length === 0) {
+      errorMessage.textContent = "Ajoutez d’abord une résidence dans la page Résidences.";
+    }
+
+    var now = new Date();
+    var month = now.getMonth() + 1;
+    var monthText = String(month);
+    if (month < 10) {
+      monthText = "0" + monthText;
+    }
+
+    periodInput.value = now.getFullYear() + "-" + monthText;
+    var dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 14);
+    var dueMonth = String(dueDate.getMonth() + 1);
+    var dueDay = String(dueDate.getDate());
+    if (dueMonth.length < 2) dueMonth = "0" + dueMonth;
+    if (dueDay.length < 2) dueDay = "0" + dueDay;
+    dueDateInput.value = dueDate.getFullYear() + "-" + dueMonth + "-" + dueDay;
     statusSelect.value = "unpaid";
     dialog.showModal();
   }
 
+  // Ferme la fenêtre d'ajout.
   function closeDialog() {
-    if (dialog.open) dialog.close();
+    if (dialog.open) {
+      dialog.close();
+    }
     errorMessage.textContent = "";
   }
 
-  document.querySelectorAll(".service-card").forEach(card => {
-    card.addEventListener("click", () => selectProvider(card.dataset.provider));
-  });
-  search.addEventListener("input", renderInvoices);
-  document.getElementById("openInvoiceDialog").addEventListener("click", openDialog);
-  document.getElementById("openInvoiceDialogAside").addEventListener("click", openDialog);
-  document.getElementById("closeInvoiceDialog").addEventListener("click", closeDialog);
-  document.getElementById("cancelInvoiceDialog").addEventListener("click", closeDialog);
-  dialog.addEventListener("click", event => {
-    if (event.target === dialog) closeDialog();
+  var cards = document.querySelectorAll(".service-card");
+  var i;
+  for (i = 0; i < cards.length; i = i + 1) {
+    cards[i].addEventListener("click", function () {
+      selectProvider(this.dataset.provider);
+    });
+  }
+
+  tenantSelect.addEventListener("change", function () {
+    selectTenantResidence();
   });
 
-  form.addEventListener("submit", event => {
+  search.addEventListener("input", function () {
+    renderInvoices();
+  });
+
+  document.getElementById("openInvoiceDialog").addEventListener("click", function () {
+    openDialog();
+  });
+  document.getElementById("openInvoiceDialogAside").addEventListener("click", function () {
+    openDialog();
+  });
+  document.getElementById("closeInvoiceDialog").addEventListener("click", function () {
+    closeDialog();
+  });
+  document.getElementById("cancelInvoiceDialog").addEventListener("click", function () {
+    closeDialog();
+  });
+
+  dialog.addEventListener("click", function (event) {
+    if (event.target === dialog) {
+      closeDialog();
+    }
+  });
+
+  form.addEventListener("submit", function (event) {
     event.preventDefault();
-    const amount = Number(amountInput.value);
-    if (!Number.isFinite(amount) || amount <= 0) {
+
+    var amount = Number(amountInput.value);
+    if (!tenantSelect.value || !residenceSelect.value) {
+      errorMessage.textContent = "Choisissez un locataire avec un logement attribué.";
+      tenantSelect.focus();
+      return;
+    }
+    if (!isFinite(amount) || amount <= 0) {
       errorMessage.textContent = "Saisissez un montant de facture valide.";
       amountInput.focus();
       return;
     }
 
-    invoices.push({
-      id: `invoice-${Date.now()}`,
+    var newInvoice = {
+      id: "invoice-" + Date.now(),
       provider: providerSelect.value,
+      tenantId: tenantSelect.value,
+      tenant: "",
+      residenceId: "",
       residence: residenceSelect.value,
       period: periodInput.value,
-      amount,
+      dueDate: dueDateInput.value,
+      amount: amount,
       status: statusSelect.value
-    });
-    if (!saveInvoices()) {
-      invoices.pop();
-      errorMessage.textContent = "La facture n’a pas pu être enregistrée dans ce navigateur.";
-      return;
+    };
+    for (var tenantIndex = 0; tenantIndex < invoiceTenants.length; tenantIndex += 1) {
+      if (invoiceTenants[tenantIndex].id === newInvoice.tenantId) {
+        newInvoice.tenant = invoiceTenants[tenantIndex].name;
+      }
+    }
+    for (var propertyIndex = 0; propertyIndex < invoiceProperties.length; propertyIndex += 1) {
+      if (invoiceProperties[propertyIndex].label === newInvoice.residence) {
+        newInvoice.residenceId = invoiceProperties[propertyIndex].id;
+      }
     }
 
-    const provider = providerSelect.value;
+    invoices.push(newInvoice);
+    saveInvoices();
+    var notifications = JSON.parse(localStorage.getItem("notifications") || "[]");
+    if (newInvoice.status === "paid") {
+      notifications.unshift({
+        type: "success",
+        title: "Facture " + newInvoice.provider + " réglée",
+        detail: newInvoice.residence + " · " + formatMoney(newInvoice.amount),
+        date: new Date().toISOString()
+      });
+    } else {
+      notifications.unshift({
+        type: "reminder",
+        title: "Nouvelle facture " + newInvoice.provider,
+        detail: newInvoice.residence + " · paiement avant le " + newInvoice.dueDate,
+        date: new Date().toISOString()
+      });
+    }
+    localStorage.setItem("notifications", JSON.stringify(notifications));
     closeDialog();
-    selectProvider(provider);
+    selectProvider(providerSelect.value);
     renderSummary();
-    showToast(`Facture ${provider} enregistrée.`);
+    showToast("Facture " + providerSelect.value + " enregistrée.");
   });
 
   selectProvider(activeProvider);

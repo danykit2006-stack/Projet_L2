@@ -1203,6 +1203,13 @@
             box-shadow: 0 0 0 3px rgba(74, 53, 32, 0.1);
         }
 
+        .payment-form-error {
+            min-height: 1.2em;
+            margin-top: 8px;
+            color: #9f3c2f;
+            font-size: 0.82rem;
+        }
+
         .modal-actions {
             display: flex;
             justify-content: flex-end;

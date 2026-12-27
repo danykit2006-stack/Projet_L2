@@ -1,774 +1,1014 @@
- // Données des locataires issues des deux maquettes
-    const tenants = [
-      {
-        initials: "MJ",
-        contractNumber: "CTR-001",
-        shortName: "MBALA",
-        fullName: "MBALA Kabeya Jonathan",
-        residenceClosed: "Les Palmiers — A1 • 400 USD /mois",
-        residenceOpen: "Les Palmiers — Appt A1",
-        rentSummary: "400 USD / Mensuelle — Bail 1 an — Éch. le 5",
-        phone: "+243 812 345 678",
-        emergency: "Urgence : Hélène Kabeya",
-        cautionClosed: 800,
-        cautionOpen: "600 USD",
-        idDoc: "Carte électeur • 30981245789",
-        idDocSheet: "Carte électeur N° 30981245789",
-        incident: "MBALA - Fuite salle de bain • Statut : En cours"
-      },
-      {
-        initials: "MS",
-        contractNumber: "CTR-002",
-        shortName: "MBUYI",
-        fullName: "MBUYI Tshilombo Sarah",
-        residenceClosed: "Les Palmiers — A2 • 350 USD /mois",
-        residenceOpen: "Les Palmiers — Appt A2",
-        rentSummary: "350 USD / Mensuelle — Bail 1 an — Éch. le 10",
-        phone: "+243 998 765 432",
-        emergency: "Urgence : Patrick Mbuyi",
-        cautionClosed: 700,
-        cautionOpen: "700 USD",
-        idDoc: "Passeport • OP0982341",
-        idDocSheet: "Passeport N° OP0982341",
-        incident: "MBUYI - Prise électrique • Statut : Ouvert"
-      },
-      {
-        initials: "LH",
-        contractNumber: "CTR-003",
-        shortName: "LUMUMBA",
-        fullName: "LUMUMBA Kanku Hervé",
-        residenceClosed: "Immeuble Étoile • 3B • 600 USD /mois",
-        residenceOpen: "Immeuble Étoile — Appt 3B",
-        rentSummary: "600 USD / Mensuelle — Bail 2 ans — Éch. le 1",
-        phone: "+243 824 111 222",
-        emergency: "Urgence : Chantal Lumumba",
-        cautionClosed: 1200,
-        cautionOpen: "1200 USD",
-        idDoc: "Carte électeur • A0129834712",
-        idDocSheet: "Carte électeur N° A0129834712",
-        incident: "LUMUMBA — Immeuble Étoile • Carte électeur • A0129834712"
-      }
-    ];
-
-    const tenantStorageKey = "locataire_page_tenants";
-    const savedTenants = JSON.parse(localStorage.getItem(tenantStorageKey) || "[]");
-    if (!Array.isArray(savedTenants)) {
-      throw new TypeError("Les locataires enregistrés localement doivent être une liste.");
+// Données des locataires issues des deux maquettes
+// Valeurs de départ. Elles sont enregistrées dans localStorage dès la première ouverture.
+var defaultTenants = [{
+  id: "1",
+  matricule: "LOC-2026-001",
+  status: "active",
+  initials: "MJ",
+  contractNumber: "CTR-001",
+  shortName: "MBALA",
+  fullName: "Jonathan Mbala",
+  residenceClosed: "Les Palmiers — A1 • 400 USD /mois",
+  residenceOpen: "Les Palmiers — Appt A1",
+  residencePropertyId: "unit-101-a1",
+  residenceId: 101,
+  apartment: "Appt A1",
+  rent: 400,
+  rentDueDay: 5,
+  currency: "USD",
+  rentSummary: "400 USD / Mensuelle — Bail 1 an — Éch. le 5",
+  phone: "+243 812 345 678",
+  emergency: "Urgence : Hélène Kabeya",
+  cautionClosed: 800,
+  cautionOpen: "800 USD",
+  depositCurrency: "USD",
+  idDoc: "Carte électeur • 30981245789",
+  idDocSheet: "Carte électeur N° 30981245789",
+  incident: "MBALA - Fuite salle de bain • Statut : En cours"
+}, {
+  id: "2",
+  matricule: "LOC-2026-002",
+  status: "active",
+  initials: "MS",
+  contractNumber: "CTR-002",
+  shortName: "MBUYI",
+  fullName: "Sarah Mbuyi",
+  residenceClosed: "Les Palmiers — A2 • 350 USD /mois",
+  residenceOpen: "Les Palmiers — Appt A2",
+  residencePropertyId: "unit-101-a2",
+  residenceId: 101,
+  apartment: "Appt A2",
+  rent: 350,
+  rentDueDay: 10,
+  currency: "USD",
+  rentSummary: "350 USD / Mensuelle — Bail 1 an — Éch. le 10",
+  phone: "+243 998 765 432",
+  emergency: "Urgence : Patrick Mbuyi",
+  cautionClosed: 700,
+  cautionOpen: "700 USD",
+  depositCurrency: "USD",
+  idDoc: "Passeport • OP0982341",
+  idDocSheet: "Passeport N° OP0982341",
+  incident: "MBUYI - Prise électrique • Statut : Ouvert"
+}, {
+  id: "3",
+  matricule: "LOC-2026-003",
+  status: "active",
+  initials: "LH",
+  contractNumber: "CTR-003",
+  shortName: "LUMUMBA",
+  fullName: "Hervé Lumumba",
+  residenceClosed: "Immeuble Étoile • 3B • 600 USD /mois",
+  residenceOpen: "Immeuble Étoile — Appt 3B",
+  residencePropertyId: "unit-102-3b",
+  residenceId: 102,
+  apartment: "Appt 3B",
+  rent: 600,
+  rentDueDay: 1,
+  currency: "USD",
+  rentSummary: "600 USD / Mensuelle — Bail 2 ans — Éch. le 1",
+  phone: "+243 824 111 222",
+  emergency: "Urgence : Chantal Lumumba",
+  cautionClosed: 1200,
+  cautionOpen: "1200 USD",
+  depositCurrency: "USD",
+  idDoc: "Carte électeur • A0129834712",
+  idDocSheet: "Carte électeur N° A0129834712",
+  incident: "LUMUMBA — Immeuble Étoile • Carte électeur • A0129834712"
+}];
+var tenantStorageKey = "tenants";
+// Lit les anciennes données ajoutées par l'ancien formulaire.
+var oldSavedTenants = JSON.parse(localStorage.getItem("locataire_page_tenants") || "[]");
+// Lit la liste actuelle des locataires.
+var savedStoredTenants = localStorage.getItem(tenantStorageKey);
+var storedTenants = [];
+if (savedStoredTenants) storedTenants = JSON.parse(savedStoredTenants);
+var tenants = [];
+var i;
+for (i = 0; i < defaultTenants.length; i += 1) tenants.push(defaultTenants[i]);
+for (i = 0; i < storedTenants.length; i += 1) {
+  if (storedTenants[i].id && storedTenants[i].id.indexOf("local-") === 0) tenants.push(storedTenants[i]);
+}
+for (i = 0; i < oldSavedTenants.length; i += 1) {
+  if (oldSavedTenants[i].id && oldSavedTenants[i].id.indexOf("local-") === 0) {
+    var alreadyAdded = false;
+    for (var duplicateIndex = 0; duplicateIndex < tenants.length; duplicateIndex += 1) {
+      if (tenants[duplicateIndex].id === oldSavedTenants[i].id) alreadyAdded = true;
     }
-    tenants.push(...savedTenants);
-
-    const terminatedContractStorageKey = "locataire_page_terminated_contracts";
-    const savedTerminatedContracts = JSON.parse(localStorage.getItem(terminatedContractStorageKey) || "[]");
-    if (!Array.isArray(savedTerminatedContracts) || savedTerminatedContracts.some((contractNumber) => typeof contractNumber !== "string")) {
-      throw new TypeError("Les contrats rompus localement doivent être une liste de numéros de contrat.");
+    if (!alreadyAdded) tenants.push(oldSavedTenants[i]);
+  }
+}
+// Sauvegarde la liste complète des locataires.
+localStorage.setItem(tenantStorageKey, JSON.stringify(tenants));
+var savedTenants = [];
+for (i = 0; i < tenants.length; i += 1) {
+  if (tenants[i].id && tenants[i].id.indexOf("local-") === 0) savedTenants.push(tenants[i]);
+}
+var terminatedContractStorageKey = "terminated_contracts";
+// Lit les contrats qui ont été rompus.
+var savedTerminatedContractsText = localStorage.getItem(terminatedContractStorageKey);
+var savedTerminatedContracts = [];
+if (savedTerminatedContractsText) savedTerminatedContracts = JSON.parse(savedTerminatedContractsText);
+var terminatedContracts = [];
+if (Array.isArray(savedTerminatedContracts)) {
+  for (i = 0; i < savedTerminatedContracts.length; i += 1) {
+    if (typeof savedTerminatedContracts[i] === "string") {
+      terminatedContracts.push(savedTerminatedContracts[i]);
     }
-    const terminatedContracts = new Set(savedTerminatedContracts);
-    tenants.forEach((tenant) => {
-      if (terminatedContracts.has(tenant.contractNumber)) {
-        tenant.status = "inactive";
-        tenant.contract = { ...tenant.contract, number: tenant.contractNumber, status: "Résilié" };
+  }
+}
+for (i = 0; i < tenants.length; i += 1) {
+  if (terminatedContracts.indexOf(tenants[i].contractNumber) !== -1) {
+    tenants[i].status = "inactive";
+    tenants[i].contract = { number: tenants[i].contractNumber, status: "Résilié" };
+  }
+}
+localStorage.setItem(tenantStorageKey, JSON.stringify(tenants));
+var isNotebookOpen = false;
+var activeTenantIndex = 0;
+var tenantSearchQuery = "";
+var tenantStatusFilter = "all";
+var notebookWrapper = document.getElementById("notebookWrapper");
+var closeBookBtn = document.getElementById("closeBookBtn");
+var terminateContractBtn = document.getElementById("terminateContractBtn");
+var resetHomeBtn = document.getElementById("resetHomeBtn");
+var rightSidebar = document.getElementById("rightSidebar");
+var utilityTableBody = document.getElementById("utilityTableBody");
+var notebookYear = document.getElementById("notebookYear");
+var openAddTenantBtn = document.getElementById("openAddTenantBtn");
+var tenantModal = document.getElementById("tenantModal");
+var addTenantForm = document.getElementById("addTenantForm");
+var tenantFormError = document.getElementById("tenantFormError");
+var tenantMatriculeInput = document.getElementById("newTenantMatricule");
+var tenantResidenceSelect = document.getElementById("newTenantResidence");
+var tenantRentInput = document.getElementById("newTenantRent");
+var tenantDueDayInput = document.getElementById("newTenantDueDay");
+var tenantDetailDialog = document.getElementById("tenantDetailDialog");
+var tenantDetailEyebrow = document.getElementById("tenantDetailEyebrow");
+var tenantDetailTitle = document.getElementById("tenantDetailTitle");
+var tenantDetailContent = document.getElementById("tenantDetailContent");
+var tenantDetailClose = document.getElementById("tenantDetailClose");
+notebookYear.value = new Date().getFullYear();
+
+// Génération des 12 lignes du carnet, sans champs de signature
+var months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+for (var monthIndex = 0; monthIndex < months.length; monthIndex += 1) {
+  var month = months[monthIndex];
+  var row = document.createElement("tr");
+  var dateCell = row.insertCell();
+  var dateInput = document.createElement("input");
+  dateInput.className = "utility-entry";
+  dateInput.type = "date";
+  dateInput.min = "1";
+  dateInput.max = "31";
+  dateInput.step = "1";
+  dateInput.placeholder = "—";
+  dateInput.setAttribute("aria-label", "Jour payé en " + month);
+  dateCell.appendChild(dateInput);
+
+  var monthCell = row.insertCell();
+  monthCell.textContent = month;
+  var amountCell = row.insertCell();
+  var amountInput = document.createElement("input");
+  amountInput.className = "utility-entry";
+  amountInput.type = "number";
+  amountInput.min = "0";
+  amountInput.step = "1";
+  amountInput.placeholder = "—";
+  amountInput.setAttribute("aria-label", "Montant payé en " + month + ", en dollars américains");
+  amountCell.appendChild(amountInput);
+  utilityTableBody.appendChild(row);
+}
+var notebookRecords = [];
+for (var tenantIndex = 0; tenantIndex < tenants.length; tenantIndex += 1) {
+  var entries = [];
+  for (var entryIndex = 0; entryIndex < months.length; entryIndex += 1) {
+    entries.push({ day: "", amount: "" });
+  }
+  notebookRecords.push({ year: notebookYear.value, entries: entries });
+}
+function escapeHTML(value) {
+  var text = "";
+  if (value != null) text = String(value);
+  return text.replace(/[&<>"']/g, function (character) {
+    if (character === "&") return "&amp;";
+    if (character === "<") return "&lt;";
+    if (character === ">") return "&gt;";
+    if (character === '"') return "&quot;";
+    return "&#39;";
+  });
+}
+function formatMoney(amount, currency) {
+  return Number(amount || 0).toLocaleString("fr-FR") + " " + currency;
+}
+function normalizeTenantSearch(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr").replace(/[^a-z0-9]/g, "");
+}
+function isTenantActive(tenant) {
+  return tenant.status !== "inactive";
+}
+function getFilteredTenants() {
+  var query = normalizeTenantSearch(tenantSearchQuery);
+  var results = [];
+  for (var index = 0; index < tenants.length; index += 1) {
+    var tenant = tenants[index];
+    var matchesStatus = tenantStatusFilter === "all" ||
+      (tenantStatusFilter === "active" && isTenantActive(tenant)) ||
+      (tenantStatusFilter === "inactive" && !isTenantActive(tenant));
+    var searchableValues = [tenant.fullName, tenant.shortName, tenant.matricule, tenant.contractNumber, tenant.phone];
+    var matchesQuery = !query;
+    for (var valueIndex = 0; valueIndex < searchableValues.length; valueIndex += 1) {
+      if (normalizeTenantSearch(searchableValues[valueIndex]).indexOf(query) !== -1) matchesQuery = true;
+    }
+    if (matchesStatus && matchesQuery) results.push({ tenant: tenant, index: index });
+  }
+  return results;
+}
+function renderClosedTenantRows() {
+  var filteredTenants = getFilteredTenants();
+  var tenantList = document.getElementById("closedTenantList");
+  var resultCount = document.getElementById("tenantResultCount");
+  if (!tenantList || !resultCount) return;
+  var resultSuffix = "";
+  if (filteredTenants.length > 1) resultSuffix = "s";
+  resultCount.textContent = filteredTenants.length + " résultat" + resultSuffix;
+  tenantList.innerHTML = function () {
+    if (filteredTenants.length) {
+      return function () {
+        var _source1 = filteredTenants,
+          _result1 = [];
+        for (var _index1 = 0; _index1 < _source1.length; _index1++) {
+          var _item1 = _source1[_index1];
+          var tenant = _item1.tenant;
+          var index = _item1.index;
+          var _callbackResult1 = function () {
+            return "\n            <div class=\"tenant-row\" onclick=\"selectAndOpenTenant(".concat(index, ")\">\n              <div class=\"tenant-left\">\n                <div class=\"avatar-circle\">").concat(escapeHTML(tenant.initials), "</div>\n                <div class=\"tenant-meta\">\n                  <div class=\"tenant-name-line\">\n                    <div class=\"tenant-name\">").concat(escapeHTML(tenant.fullName), "</div>\n                    <span class=\"tenant-status ").concat(function () {
+              if (isTenantActive(tenant)) {
+                return "tenant-status--active";
+              } else {
+                return "tenant-status--inactive";
+              }
+            }(), "\">\n                      ").concat(function () {
+              if (isTenantActive(tenant)) {
+                return "Actif";
+              } else {
+                return "Inactif";
+              }
+            }(), "\n                    </span>\n                  </div>\n                  <div class=\"tenant-sub\">").concat(escapeHTML(tenant.residenceClosed), "</div>\n                </div>\n              </div>\n            </div>\n          ");
+          }();
+          _result1.push(_callbackResult1);
+        }
+        return _result1;
+      }().join("");
+    } else {
+      return '<p class="tenant-empty-state">Aucun locataire ne correspond à la recherche.</p>';
+    }
+  }();
+}
+function getNextContractNumber() {
+  var lastNumber = 0;
+  for (var i = 0; i < tenants.length; i += 1) {
+    var match = /^CTR-(\d+)$/.exec(tenants[i].contractNumber || "");
+    if (match && Number(match[1]) > lastNumber) lastNumber = Number(match[1]);
+  }
+  return "CTR-" + String(lastNumber + 1).padStart(3, "0");
+}
+function openTenantModal() {
+  addTenantForm.reset();
+  tenantFormError.textContent = "";
+  tenantMatriculeInput.setCustomValidity("");
+  loadAvailableTenantProperties();
+  document.getElementById("newTenantContractNumber").textContent = getNextContractNumber();
+  tenantModal.classList.add("active");
+  tenantMatriculeInput.focus();
+}
+function loadAvailableTenantProperties() {
+  var properties = [];
+  var usedIds = [];
+  var savedResidences = JSON.parse(localStorage.getItem("residences") || "[]");
+  var savedProperties = JSON.parse(localStorage.getItem("biens") || "[]");
+  var savedAssociations = JSON.parse(localStorage.getItem("immogest_residence_affectations_v1") || "{}");
+  var propertyIndex;
+
+  function addProperty(property) {
+    if (!property || !property.propertyId || !property.title || usedIds.indexOf(String(property.propertyId)) !== -1) return;
+    usedIds.push(String(property.propertyId));
+
+    var childUnits = 0;
+    if (!property.apartment && property.residenceId) {
+      for (var childIndex = 0; childIndex < savedResidences.length; childIndex += 1) {
+        if (savedResidences[childIndex].residenceId === property.residenceId &&
+            savedResidences[childIndex].apartment) childUnits += 1;
       }
+    }
+
+    var occupants = [];
+    if (Array.isArray(savedAssociations[property.propertyId])) {
+      for (var associationIndex = 0; associationIndex < savedAssociations[property.propertyId].length; associationIndex += 1) {
+        var associatedTenantId = String(savedAssociations[property.propertyId][associationIndex]);
+        var associatedTenantActive = true;
+        for (var associatedIndex = 0; associatedIndex < tenants.length; associatedIndex += 1) {
+          if (String(tenants[associatedIndex].id) === associatedTenantId &&
+              tenants[associatedIndex].status === "inactive") associatedTenantActive = false;
+        }
+        if (associatedTenantActive && occupants.indexOf(associatedTenantId) === -1) {
+          occupants.push(associatedTenantId);
+        }
+      }
+    }
+    for (var tenantIndex = 0; tenantIndex < tenants.length; tenantIndex += 1) {
+      var tenant = tenants[tenantIndex];
+      if (tenant.status === "inactive") continue;
+      var assignedToProperty = tenant.residencePropertyId === String(property.propertyId);
+      if (property.residenceId && tenant.residenceId === property.residenceId) {
+        if (!property.apartment ||
+            normalizeTenantSearch(tenant.apartment) === normalizeTenantSearch(property.apartment)) {
+          assignedToProperty = true;
+        }
+      }
+      if (assignedToProperty && occupants.indexOf(String(tenant.id)) === -1) {
+        occupants.push(String(tenant.id));
+      }
+    }
+
+    var capacity = Number(property.capacity || 1);
+    if (occupants.length >= capacity) return;
+
+    var rent = Number(property.monthlyRent || 0);
+    var dueDay = Number(property.rentDueDay || 5);
+    for (var existingIndex = 0; existingIndex < tenants.length; existingIndex += 1) {
+      var existingTenant = tenants[existingIndex];
+      if (property.apartment && property.residenceId && existingTenant.residenceId === property.residenceId &&
+          normalizeTenantSearch(existingTenant.apartment) === normalizeTenantSearch(property.apartment)) {
+        if (!rent) rent = Number(existingTenant.rent || 0);
+        if (!property.rentDueDay) dueDay = Number(existingTenant.rentDueDay || 5);
+      }
+    }
+
+    properties.push({
+      id: String(property.propertyId),
+      name: property.title,
+      residenceId: property.residenceId || "",
+      apartment: property.apartment || "",
+      capacity: capacity,
+      rent: rent,
+      dueDay: dueDay,
+      available: capacity - occupants.length,
+      sharedResidence: childUnits > 0
     });
+  }
 
-    let isNotebookOpen = false;
-    let activeTenantIndex = 0;
-    let tenantSearchQuery = "";
-    let tenantStatusFilter = "all";
-
-    const notebookWrapper = document.getElementById("notebookWrapper");
-    const closeBookBtn = document.getElementById("closeBookBtn");
-    const terminateContractBtn = document.getElementById("terminateContractBtn");
-    const resetHomeBtn = document.getElementById("resetHomeBtn");
-    const rightSidebar = document.getElementById("rightSidebar");
-    const utilityTableBody = document.getElementById("utilityTableBody");
-    const notebookYear = document.getElementById("notebookYear");
-    const openAddTenantBtn = document.getElementById("openAddTenantBtn");
-    const tenantModal = document.getElementById("tenantModal");
-    const addTenantForm = document.getElementById("addTenantForm");
-    const tenantFormError = document.getElementById("tenantFormError");
-    const tenantMatriculeInput = document.getElementById("newTenantMatricule");
-    const tenantDetailDialog = document.getElementById("tenantDetailDialog");
-    const tenantDetailEyebrow = document.getElementById("tenantDetailEyebrow");
-    const tenantDetailTitle = document.getElementById("tenantDetailTitle");
-    const tenantDetailContent = document.getElementById("tenantDetailContent");
-    const tenantDetailClose = document.getElementById("tenantDetailClose");
-
-    notebookYear.value = new Date().getFullYear();
-
-    // Génération des 12 lignes du carnet, sans champs de signature
-    const months = [
-      "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
-      "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
-    ];
-
-    months.forEach((month) => {
-      const tr = document.createElement("tr");
-
-      const dateCell = tr.insertCell();
-      const dateInput = document.createElement("input");
-      dateInput.className = "utility-entry";
-      dateInput.type = "date";
-      dateInput.min = "1";
-      dateInput.max = "31";
-      dateInput.step = "1";
-      dateInput.placeholder = "—";
-      dateInput.setAttribute("aria-label", `Jour payé en ${month}`);
-      dateCell.appendChild(dateInput);
-
-      const monthCell = tr.insertCell();
-      monthCell.textContent = month;
-
-      const amountCell = tr.insertCell();
-      const amountInput = document.createElement("input");
-      amountInput.className = "utility-entry";
-      amountInput.type = "number";
-      amountInput.min = "0";
-      amountInput.step = "1";
-      amountInput.placeholder = "—";
-      amountInput.setAttribute("aria-label", `Montant payé en ${month}, en dollars américains`);
-      amountCell.appendChild(amountInput);
-
-      utilityTableBody.appendChild(tr);
-    });
-
-    const notebookRecords = tenants.map(() => ({
-      year: notebookYear.value,
-      entries: months.map(() => ({ day: "", amount: "" }))
-    }));
-
-    function escapeHTML(value) {
-      return String(value == null ? "" : value).replace(/[&<>"']/g, (character) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[character]);
+  tenantResidenceSelect.innerHTML = '<option value="">Choisir un logement disponible</option>';
+  if (Array.isArray(savedResidences)) {
+    for (propertyIndex = 0; propertyIndex < savedResidences.length; propertyIndex += 1) {
+      addProperty(savedResidences[propertyIndex]);
     }
-
-    function formatMoney(amount, currency) {
-      return `${Number(amount || 0).toLocaleString("fr-FR")} ${currency}`;
+  }
+  if (Array.isArray(savedProperties)) {
+    for (propertyIndex = 0; propertyIndex < savedProperties.length; propertyIndex += 1) {
+      var savedProperty = savedProperties[propertyIndex];
+      if (!savedProperty || !savedProperty.id || !savedProperty.name) continue;
+      addProperty({
+        propertyId: savedProperty.id,
+        title: savedProperty.name,
+        capacity: savedProperty.capacity,
+        monthlyRent: savedProperty.monthlyRent,
+        rentDueDay: savedProperty.rentDueDay
+      });
     }
+  }
 
-    function normalizeTenantSearch(value) {
-      return String(value || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLocaleLowerCase("fr")
-        .replace(/[^a-z0-9]/g, "");
+  for (propertyIndex = 0; propertyIndex < properties.length; propertyIndex += 1) {
+    var option = document.createElement("option");
+    option.value = properties[propertyIndex].id;
+    option.textContent = properties[propertyIndex].name;
+    if (properties[propertyIndex].sharedResidence) {
+      option.textContent += " — logement à préciser (" + properties[propertyIndex].available + " places libres)";
     }
+    option.dataset.residenceId = String(properties[propertyIndex].residenceId);
+    option.dataset.apartment = properties[propertyIndex].apartment;
+    option.dataset.rent = String(properties[propertyIndex].rent);
+    option.dataset.dueDay = String(properties[propertyIndex].dueDay);
+    option.dataset.residenceName = properties[propertyIndex].name;
+    option.dataset.sharedResidence = String(properties[propertyIndex].sharedResidence);
+    tenantResidenceSelect.appendChild(option);
+  }
 
-    function isTenantActive(tenant) {
-      return tenant.status !== "inactive";
-    }
-
-    function getFilteredTenants() {
-      const query = normalizeTenantSearch(tenantSearchQuery);
-      return tenants
-        .map((tenant, index) => ({ tenant, index }))
-        .filter(({ tenant }) => {
-          const matchesStatus = tenantStatusFilter === "all"
-            || (tenantStatusFilter === "active" && isTenantActive(tenant))
-            || (tenantStatusFilter === "inactive" && !isTenantActive(tenant));
-          const searchableValues = [
-            tenant.fullName,
-            tenant.shortName,
-            tenant.matricule,
-            tenant.contractNumber,
-            tenant.phone
-          ];
-          const matchesQuery = !query || searchableValues.some(
-            (value) => normalizeTenantSearch(value).includes(query)
-          );
-          return matchesStatus && matchesQuery;
-        });
-    }
-
-    function renderClosedTenantRows() {
-      const filteredTenants = getFilteredTenants();
-      const tenantList = document.getElementById("closedTenantList");
-      const resultCount = document.getElementById("tenantResultCount");
-      if (!tenantList || !resultCount) return;
-
-      resultCount.textContent = `${filteredTenants.length} résultat${filteredTenants.length > 1 ? "s" : ""}`;
-      tenantList.innerHTML = filteredTenants.length
-        ? filteredTenants.map(({ tenant, index }) => `
-            <div class="tenant-row" onclick="selectAndOpenTenant(${index})">
-              <div class="tenant-left">
-                <div class="avatar-circle">${escapeHTML(tenant.initials)}</div>
-                <div class="tenant-meta">
-                  <div class="tenant-name-line">
-                    <div class="tenant-name">${escapeHTML(tenant.fullName)}</div>
-                    <span class="tenant-status ${isTenantActive(tenant) ? "tenant-status--active" : "tenant-status--inactive"}">
-                      ${isTenantActive(tenant) ? "Actif" : "Inactif"}
-                    </span>
-                  </div>
-                  <div class="tenant-sub">${escapeHTML(tenant.residenceClosed)}</div>
-                </div>
-              </div>
-            </div>
-          `).join("")
-        : '<p class="tenant-empty-state">Aucun locataire ne correspond à la recherche.</p>';
-    }
-
-    function getNextContractNumber() {
-      const lastNumber = tenants.reduce((maximum, tenant) => {
-        const match = /^CTR-(\d+)$/.exec(tenant.contractNumber || "");
-        return match ? Math.max(maximum, Number(match[1])) : maximum;
-      }, 0);
-      return `CTR-${String(lastNumber + 1).padStart(3, "0")}`;
-    }
-
-    function openTenantModal() {
-      addTenantForm.reset();
-      tenantFormError.textContent = "";
-      tenantMatriculeInput.setCustomValidity("");
-      document.getElementById("newTenantContractNumber").textContent = getNextContractNumber();
-      tenantModal.classList.add("active");
-      tenantMatriculeInput.focus();
-    }
-
-    function closeTenantModal() {
-      tenantModal.classList.remove("active");
-      openAddTenantBtn.focus();
-    }
-
-    function saveNewTenant(event) {
-      event.preventDefault();
-      tenantFormError.textContent = "";
-      const matricule = tenantMatriculeInput.value.trim();
-      const duplicateMatricule = tenants.some(
-        (tenant) => (tenant.matricule || "").trim().toLocaleLowerCase("fr") === matricule.toLocaleLowerCase("fr")
-      );
-      tenantMatriculeInput.setCustomValidity(
-        duplicateMatricule ? "Ce matricule est déjà attribué à un locataire." : ""
-      );
-      if (!addTenantForm.reportValidity()) return;
-
-      const lastName = document.getElementById("newTenantLastName").value.trim();
-      const middleName = document.getElementById("newTenantMiddleName").value.trim();
-      const firstName = document.getElementById("newTenantFirstName").value.trim();
-      const phone = document.getElementById("newTenantPhone").value.trim();
-      const profession = document.getElementById("newTenantProfession").value.trim();
-      const deposit = Number(document.getElementById("newTenantDeposit").value);
-      const currency = document.getElementById("newTenantCurrency").value;
-      const contractNumber = getNextContractNumber();
-      const newTenant = {
-        id: `local-${Date.now()}`,
-        matricule,
-        status: "active",
-        contractNumber,
-        contract: { number: contractNumber, status: "Nouveau" },
-        initials: `${lastName.charAt(0)}${firstName.charAt(0)}`.toLocaleUpperCase("fr"),
-        shortName: lastName.toLocaleUpperCase("fr"),
-        fullName: `${lastName} ${middleName} ${firstName}`,
-        profession,
-        residenceClosed: `${profession} • Contrat ${contractNumber}`,
-        residenceOpen: "Résidence non renseignée",
-        rentSummary: `Contrat ${contractNumber} — loyer à définir`,
-        phone,
-        emergency: `Profession : ${profession}`,
-        cautionClosed: deposit,
-        cautionOpen: formatMoney(deposit, currency),
-        depositCurrency: currency,
-        idDoc: `Matricule ${matricule}`,
-        idDocSheet: `Matricule ${matricule}`,
-        incident: "Aucun signalement"
-      };
-
-      try {
-        localStorage.setItem(tenantStorageKey, JSON.stringify([...savedTenants, newTenant]));
-      } catch (error) {
-        console.error("Échec de l'enregistrement du locataire.", error);
-        tenantFormError.textContent = "Impossible d'enregistrer le locataire dans le stockage local.";
-        return;
+  tenantResidenceSelect.disabled = properties.length === 0;
+  if (properties.length === 0) {
+    tenantResidenceSelect.innerHTML = '<option value="">Aucun logement libre — ajoutez un bien ou libérez un logement</option>';
+    tenantFormError.textContent = "Aucun logement disponible. Ajoutez d’abord un bien ou libérez un logement.";
+  }
+}
+function closeTenantModal() {
+  tenantModal.classList.remove("active");
+  openAddTenantBtn.focus();
+}
+function saveNewTenant(event) {
+  event.preventDefault();
+  tenantFormError.textContent = "";
+  var matricule = tenantMatriculeInput.value.trim();
+  var duplicateMatricule = function () {
+    var _source11 = tenants,
+      _result11 = false;
+    for (var _index11 = 0; _index11 < _source11.length; _index11++) {
+      var _item11 = _source11[_index11];
+      var tenant = _item11;
+      var _callbackResult11 = function () {
+        return (tenant.matricule || "").trim().toLocaleLowerCase("fr") === matricule.toLocaleLowerCase("fr");
+      }();
+      if (_callbackResult11) {
+        _result11 = true;
+        break;
       }
-
-      savedTenants.push(newTenant);
-      tenants.push(newTenant);
-      notebookRecords.push({
-        year: String(new Date().getFullYear()),
-        entries: months.map(() => ({ day: "", amount: "" }))
-      });
-      addTenantForm.reset();
-      closeTenantModal();
-      updateNotebookPage(tenants.length - 1);
     }
-
-    function saveActiveNotebook() {
-      const record = notebookRecords[activeTenantIndex];
-      record.year = notebookYear.value;
-      utilityTableBody.querySelectorAll("tr").forEach((row, index) => {
-        const inputs = row.querySelectorAll("input");
-        record.entries[index] = {
-          day: inputs[0].value,
-          amount: inputs[1].value
-        };
-      });
+    return _result11;
+  }();
+  tenantMatriculeInput.setCustomValidity(function () {
+    if (duplicateMatricule) {
+      return "Ce matricule est déjà attribué à un locataire.";
+    } else {
+      return "";
     }
-
-    function loadNotebook(index) {
-      const record = notebookRecords[index];
-      notebookYear.value = record.year;
-      utilityTableBody.querySelectorAll("tr").forEach((row, rowIndex) => {
-        const inputs = row.querySelectorAll("input");
-        inputs[0].value = record.entries[rowIndex].day;
-        inputs[1].value = record.entries[rowIndex].amount;
-      });
+  }());
+  if (!addTenantForm.reportValidity()) return;
+  var lastName = document.getElementById("newTenantLastName").value.trim();
+  var middleName = document.getElementById("newTenantMiddleName").value.trim();
+  var firstName = document.getElementById("newTenantFirstName").value.trim();
+  var phone = document.getElementById("newTenantPhone").value.trim();
+  var profession = document.getElementById("newTenantProfession").value.trim();
+  var deposit = Number(document.getElementById("newTenantDeposit").value);
+  var currency = document.getElementById("newTenantCurrency").value;
+  var propertyOption = tenantResidenceSelect.options[tenantResidenceSelect.selectedIndex];
+  var residencePropertyId = tenantResidenceSelect.value;
+  var rent = Number(tenantRentInput.value);
+  var rentDueDay = Number(tenantDueDayInput.value);
+  if (!residencePropertyId || !Number.isFinite(rent) || rent <= 0 ||
+      !Number.isSafeInteger(rentDueDay) || rentDueDay < 1 || rentDueDay > 28) {
+    tenantFormError.textContent = "Choisissez un logement, indiquez le loyer et le jour d’échéance.";
+    return;
+  }
+  var contractNumber = getNextContractNumber();
+  var residenceId = null;
+  if (propertyOption.dataset.residenceId) {
+    residenceId = Number(propertyOption.dataset.residenceId);
+    if (!Number.isSafeInteger(residenceId)) residenceId = null;
+  }
+  var apartment = propertyOption.dataset.apartment;
+  var residenceName = propertyOption.dataset.residenceName || propertyOption.textContent;
+  if (propertyOption.dataset.sharedResidence === "true") {
+    residenceName += " — logement à préciser";
+  }
+  var newTenant = {
+    id: "local-" + Date.now(),
+    matricule,
+    status: "active",
+    contractNumber,
+    contract: {
+      number: contractNumber,
+      status: "Nouveau"
+    },
+    initials: (lastName.charAt(0) + firstName.charAt(0)).toLocaleUpperCase("fr"),
+    shortName: lastName.toLocaleUpperCase("fr"),
+    fullName: lastName + " " + middleName + " " + firstName,
+    profession,
+    residenceClosed: residenceName + " • " + rent + " USD /mois",
+    residenceOpen: residenceName,
+    residencePropertyId,
+    residenceId,
+    apartment,
+    rent,
+    rentDueDay,
+    currency: "USD",
+    rentSummary: rent + " USD / Mensuelle — Éch. le " + rentDueDay,
+    phone,
+    emergency: "Profession : " + profession,
+    cautionClosed: deposit,
+    cautionOpen: formatMoney(deposit, currency),
+    depositCurrency: currency,
+    idDoc: "Matricule " + matricule,
+    idDocSheet: "Matricule " + matricule,
+    incident: "Aucun signalement"
+  };
+  // Ajoute le nouveau locataire puis sauvegarde la liste.
+  savedTenants.push(newTenant);
+  tenants.push(newTenant);
+  localStorage.setItem(tenantStorageKey, JSON.stringify(tenants));
+  var associations = JSON.parse(localStorage.getItem("immogest_residence_affectations_v1") || "{}");
+  if (!Array.isArray(associations[residencePropertyId])) associations[residencePropertyId] = [];
+  if (!apartment && residenceId) {
+    var savedResidences = JSON.parse(localStorage.getItem("residences") || "[]");
+    for (var buildingTenantIndex = 0; buildingTenantIndex < tenants.length; buildingTenantIndex += 1) {
+      var buildingTenant = tenants[buildingTenantIndex];
+      if (buildingTenant.status !== "inactive" && buildingTenant.residenceId === residenceId &&
+          associations[residencePropertyId].indexOf(String(buildingTenant.id)) === -1) {
+        associations[residencePropertyId].push(String(buildingTenant.id));
+      }
     }
-
-    // Met à jour la fiche de la page de gauche du carnet
-    function updateNotebookPage(index) {
-      saveActiveNotebook();
-      activeTenantIndex = index;
-      const t = tenants[index];
-      loadNotebook(index);
-      document.getElementById("sheetName").textContent = t.fullName;
-      document.getElementById("sheetContact").textContent = `${t.phone} — ${t.emergency}`;
-      document.getElementById("sheetResidence").textContent = t.residenceOpen;
-      document.getElementById("sheetRent").textContent = t.rentSummary;
-      document.getElementById("sheetCaution").textContent = t.cautionOpen;
-      document.getElementById("sheetId").textContent = t.idDocSheet;
-      syncTerminationButton();
-      renderRightSidebar();
+    for (var unitIndex = 0; unitIndex < savedResidences.length; unitIndex += 1) {
+      var unit = savedResidences[unitIndex];
+      if (!unit || unit.residenceId !== residenceId || !unit.apartment ||
+          !Array.isArray(associations[unit.propertyId])) continue;
+      for (var unitTenantIndex = 0; unitTenantIndex < associations[unit.propertyId].length; unitTenantIndex += 1) {
+        var unitTenantId = String(associations[unit.propertyId][unitTenantIndex]);
+        var unitTenantActive = true;
+        for (var tenantLookupIndex = 0; tenantLookupIndex < tenants.length; tenantLookupIndex += 1) {
+          if (String(tenants[tenantLookupIndex].id) === unitTenantId &&
+              tenants[tenantLookupIndex].status === "inactive") unitTenantActive = false;
+        }
+        if (unitTenantActive && associations[residencePropertyId].indexOf(unitTenantId) === -1) {
+          associations[residencePropertyId].push(unitTenantId);
+        }
+      }
     }
+  }
+  if (associations[residencePropertyId].indexOf(newTenant.id) === -1) {
+    associations[residencePropertyId].push(newTenant.id);
+  }
+  localStorage.setItem("immogest_residence_affectations_v1", JSON.stringify(associations));
+  notebookRecords.push({
+    year: String(new Date().getFullYear()),
+    entries: function () {
+      var _source12 = months,
+        _result12 = [];
+      for (var _index12 = 0; _index12 < _source12.length; _index12++) {
+        var _item12 = _source12[_index12];
+        var _callbackResult12 = function () {
+          return {
+            day: "",
+            amount: ""
+          };
+        }();
+        _result12.push(_callbackResult12);
+      }
+      return _result12;
+    }()
+  });
+  addTenantForm.reset();
+  closeTenantModal();
+  updateNotebookPage(tenants.length - 1);
+}
+tenantResidenceSelect.addEventListener("change", function () {
+  var option = tenantResidenceSelect.options[tenantResidenceSelect.selectedIndex];
+  if (!option || !option.value) return;
+  if (Number(option.dataset.rent) > 0) tenantRentInput.value = option.dataset.rent;
+  tenantDueDayInput.value = option.dataset.dueDay || "5";
+});
+function saveActiveNotebook() {
+  var record = notebookRecords[activeTenantIndex];
+  record.year = notebookYear.value;
+  var rows = utilityTableBody.querySelectorAll("tr");
+  for (var rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+    var inputs = rows[rowIndex].querySelectorAll("input");
+    record.entries[rowIndex] = {
+      day: inputs[0].value,
+      amount: inputs[1].value
+    };
+  }
+}
+function loadNotebook(index) {
+  var record = notebookRecords[index];
+  notebookYear.value = record.year;
+  var rows = utilityTableBody.querySelectorAll("tr");
+  for (var rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+    var inputs = rows[rowIndex].querySelectorAll("input");
+    inputs[0].value = record.entries[rowIndex].day;
+    inputs[1].value = record.entries[rowIndex].amount;
+  }
+}
 
-    function syncTerminationButton() {
-      const tenant = tenants[activeTenantIndex];
-      const active = isTenantActive(tenant);
-      terminateContractBtn.disabled = !active;
-      terminateContractBtn.textContent = active ? "Rompre le contrat" : "Contrat rompu";
-      terminateContractBtn.setAttribute(
-        "aria-label",
-        active ? `Rompre le contrat de ${tenant.fullName}` : `Le contrat de ${tenant.fullName} est rompu`
-      );
+// Met à jour la fiche de la page de gauche du carnet
+function updateNotebookPage(index) {
+  saveActiveNotebook();
+  activeTenantIndex = index;
+  var t = tenants[index];
+  loadNotebook(index);
+  document.getElementById("sheetName").textContent = t.fullName;
+  document.getElementById("sheetContact").textContent = t.phone + " — " + t.emergency;
+  document.getElementById("sheetResidence").textContent = t.residenceOpen;
+  document.getElementById("sheetRent").textContent = t.rentSummary;
+  document.getElementById("sheetCaution").textContent = t.cautionOpen;
+  document.getElementById("sheetId").textContent = t.idDocSheet;
+  syncTerminationButton();
+  renderRightSidebar();
+}
+function syncTerminationButton() {
+  var tenant = tenants[activeTenantIndex];
+  var active = isTenantActive(tenant);
+  terminateContractBtn.disabled = !active;
+  terminateContractBtn.textContent = function () {
+    if (active) {
+      return "Rompre le contrat";
+    } else {
+      return "Contrat rompu";
     }
+  }();
+  terminateContractBtn.setAttribute("aria-label", function () {
+    if (active) {
+      return "Rompre le contrat de " + tenant.fullName;
+    } else {
+      return "Le contrat de " + tenant.fullName + " est rompu";
+    }
+  }());
+}
 
-    // Rendu de la colonne de droite selon l'état du carnet (fermé vs ouvert)
-    function renderRightSidebar() {
-      const userIcon = '<span class="icon-glyph" aria-hidden="true">♙</span>';
-      const shieldIcon = '<span class="icon-glyph" aria-hidden="true">◆</span>';
-      const depositTotals = tenants.reduce((totals, tenant) => {
-        const currency = tenant.depositCurrency || "USD";
-        totals[currency] = (totals[currency] || 0) + Number(tenant.cautionClosed || 0);
-        return totals;
-      }, {});
-      const depositTotalLabel = Object.entries(depositTotals)
-        .map(([currency, total]) => escapeHTML(formatMoney(total, currency)))
-        .join(" • ");
-      const depositBreakdown = tenants
-        .map((tenant) => `${escapeHTML(tenant.shortName)} ${escapeHTML(formatMoney(tenant.cautionClosed, tenant.depositCurrency || "USD"))}`)
-        .join(" • ");
-
-      if (!isNotebookOpen) {
-        // ÉTAT 1 : CARNET FERMÉ (Image 1)
-        rightSidebar.innerHTML = `
-          <div class="info-card">
-            <div class="card-header-row">
-              <div class="card-header-icon">${userIcon}</div>
-              <h2 class="card-title">Nombre de locataires</h2>
-              <span class="tenant-count" aria-label="${tenants.length} locataires">${tenants.length}</span>
-            </div>
-            <div class="tenant-search-controls">
-              <label class="tenant-search-field">
-                <span class="visually-hidden">Rechercher par nom, matricule ou téléphone</span>
-                <span class="tenant-search-icon" aria-hidden="true">⌕</span>
-                <input id="tenantSearchInput" type="search" value="${escapeHTML(tenantSearchQuery)}" placeholder="Nom, matricule, téléphone..." autocomplete="off" />
-              </label>
-              <label class="tenant-filter-field">
-                <span class="visually-hidden">Filtrer les locataires par statut</span>
-                <select id="tenantStatusFilter">
-                  <option value="all" ${tenantStatusFilter === "all" ? "selected" : ""}>Tous</option>
-                  <option value="active" ${tenantStatusFilter === "active" ? "selected" : ""}>Actifs</option>
-                  <option value="inactive" ${tenantStatusFilter === "inactive" ? "selected" : ""}>Inactifs</option>
-                </select>
-              </label>
-            </div>
-            <div class="tenant-results-summary"><span id="tenantResultCount"></span></div>
-            <div class="tenant-list" id="closedTenantList"></div>
-          </div>
-
-          <div class="info-card">
-            <div class="card-header-row">
-              <div class="card-header-icon">${userIcon}</div>
-              <h2 class="card-title">Signalement locataire</h2>
-            </div>
-            <div class="tenant-list">
-              ${tenants.map((t, idx) => `
-                <div class="tenant-row" onclick="selectAndOpenTenant(${idx})">
-                  <div class="tenant-left">
-                    <div class="avatar-circle">${escapeHTML(t.initials)}</div>
-                    <div class="tenant-meta">
-                      <div class="tenant-name">${escapeHTML(idx === 2 ? t.shortName : t.incident)}</div>
-                      <div class="tenant-sub">${escapeHTML(idx === 2 ? "Immeuble Étoile • Carte électeur • A0129834712" : `${t.phone} • ${t.idDoc}`)}</div>
-                    </div>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <div class="info-card">
-            <div class="card-header-row">
-              <div class="card-header-icon">${shieldIcon}</div>
-              <h2 class="card-title">Dépôt de garantie Total</h2>
-            </div>
-            <div class="deposit-total-box">
-              <div class="deposit-amount">${depositTotalLabel}</div>
-              <div class="deposit-breakdown">${depositBreakdown}</div>
-            </div>
-          </div>
-        `;
-        renderClosedTenantRows();
+// Rendu de la colonne de droite selon l'état du carnet (fermé vs ouvert)
+function renderRightSidebar() {
+  var userIcon = '<span class="icon-glyph" aria-hidden="true">♙</span>';
+  var shieldIcon = '<span class="icon-glyph" aria-hidden="true">◆</span>';
+  var depositTotals = {};
+  for (var depositIndex = 0; depositIndex < tenants.length; depositIndex += 1) {
+    var depositTenant = tenants[depositIndex];
+    var currency = depositTenant.depositCurrency || "USD";
+    depositTotals[currency] = (depositTotals[currency] || 0) + Number(depositTenant.cautionClosed || 0);
+  }
+  var depositTotalLabel = "";
+  for (var currencyName in depositTotals) {
+    if (Object.prototype.hasOwnProperty.call(depositTotals, currencyName)) {
+      if (depositTotalLabel) depositTotalLabel += " • ";
+      depositTotalLabel += escapeHTML(formatMoney(depositTotals[currencyName], currencyName));
+    }
+  }
+  var depositBreakdown = function () {
+    var _source17 = tenants,
+      _result17 = [];
+    for (var _index17 = 0; _index17 < _source17.length; _index17++) {
+      var _item17 = _source17[_index17];
+      var tenant = _item17;
+      var _callbackResult17 = function () {
+        return escapeHTML(tenant.shortName) + " " + escapeHTML(formatMoney(tenant.cautionClosed, tenant.depositCurrency || "USD"));
+      }();
+      _result17.push(_callbackResult17);
+    }
+    return _result17;
+  }().join(" • ");
+  if (!isNotebookOpen) {
+    // ÉTAT 1 : CARNET FERMÉ (Image 1)
+    rightSidebar.innerHTML = "\n          <div class=\"info-card\">\n            <div class=\"card-header-row\">\n              <div class=\"card-header-icon\">".concat(userIcon, "</div>\n              <h2 class=\"card-title\">Nombre de locataires</h2>\n              <span class=\"tenant-count\" aria-label=\"").concat(tenants.length, " locataires\">").concat(tenants.length, "</span>\n            </div>\n            <div class=\"tenant-search-controls\">\n              <label class=\"tenant-search-field\">\n                <span class=\"visually-hidden\">Rechercher par nom, matricule ou téléphone</span>\n                <span class=\"tenant-search-icon\" aria-hidden=\"true\">⌕</span>\n                <input id=\"tenantSearchInput\" type=\"search\" value=\"").concat(escapeHTML(tenantSearchQuery), "\" placeholder=\"Nom, matricule, téléphone...\" autocomplete=\"off\" />\n              </label>\n              <label class=\"tenant-filter-field\">\n                <span class=\"visually-hidden\">Filtrer les locataires par statut</span>\n                <select id=\"tenantStatusFilter\">\n                  <option value=\"all\" ").concat(function () {
+      if (tenantStatusFilter === "all") {
+        return "selected";
       } else {
-        // ÉTAT 2 : CARNET OUVERT (Image 2)
-        rightSidebar.innerHTML = `
-          <div class="info-card">
-            <div class="card-header-row">
-              <div class="card-header-icon">${userIcon}</div>
-              <h2 class="card-title">État de loyer</h2>
-              <button type="button" class="view-all-tenants-btn" data-open-all-tenants aria-haspopup="dialog">
-                Voir tout <span aria-hidden="true">↗</span>
-              </button>
-            </div>
-            <div class="tenant-list">
-              ${tenants.map((t, idx) => `
-                <div class="tenant-row ${idx === activeTenantIndex ? "selected-tenant" : ""}" onclick="updateNotebookPage(${idx})">
-                  <div class="tenant-left">
-                    <div class="avatar-circle">${escapeHTML(t.initials)}</div>
-                    <div class="tenant-meta">
-                      <div class="tenant-name-line">
-                        <div class="tenant-name">${escapeHTML(t.fullName)}</div>
-                        <span class="tenant-status ${isTenantActive(t) ? "tenant-status--active" : "tenant-status--inactive"}">${isTenantActive(t) ? "Actif" : "Inactif"}</span>
-                      </div>
-                      <div class="tenant-sub">${escapeHTML(t.residenceClosed)}</div>
-                    </div>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <div class="info-card">
-            <div class="card-header-row">
-              <div class="card-header-icon">${userIcon}</div>
-              <h2 class="card-title">Signalement Locataire</h2>
-            </div>
-            <div class="tenant-list">
-              ${tenants.map((t, idx) => `
-                <div class="tenant-row ${idx === activeTenantIndex ? "selected-tenant" : ""}" onclick="updateNotebookPage(${idx})">
-                  <div class="tenant-left">
-                    <div class="avatar-circle">${escapeHTML(t.initials)}</div>
-                    <div class="tenant-meta">
-                      <div class="tenant-name">${escapeHTML(t.shortName)}</div>
-                      <div class="tenant-sub">${escapeHTML(`${t.phone} • ${t.idDoc}`)}</div>
-                    </div>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <div class="info-card">
-            <div class="card-header-row">
-              <div class="card-header-icon">${shieldIcon}</div>
-              <h2 class="card-title">Caution & Actions</h2>
-            </div>
-            <div class="tenant-list">
-              ${tenants.map((t, idx) => `
-                <div class="tenant-row ${idx === activeTenantIndex ? "selected-tenant" : ""}">
-                  <div class="tenant-left" onclick="updateNotebookPage(${idx})">
-                    <div class="avatar-circle">${escapeHTML(t.initials)}</div>
-                    <div class="tenant-meta">
-                      <div class="tenant-name">${escapeHTML(t.fullName)}</div>
-                      <div class="tenant-sub">Caution : ${escapeHTML(t.cautionOpen)}</div>
-                    </div>
-                  </div>
-                  <div class="row-actions">
-                    <button type="button" class="btn-fiche" data-show-tenant-details="${idx}">👁 Fiche</button>
-                    <button type="button" class="btn-cloturer" data-open-termination="${idx}" ${isTenantActive(t) ? "" : "disabled"}>${isTenantActive(t) ? "Clôturer" : "Inactif"}</button>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        `;
+        return "";
       }
+    }(), ">Tous</option>\n                  <option value=\"active\" ").concat(function () {
+      if (tenantStatusFilter === "active") {
+        return "selected";
+      } else {
+        return "";
+      }
+    }(), ">Actifs</option>\n                  <option value=\"inactive\" ").concat(function () {
+      if (tenantStatusFilter === "inactive") {
+        return "selected";
+      } else {
+        return "";
+      }
+    }(), ">Inactifs</option>\n                </select>\n              </label>\n            </div>\n            <div class=\"tenant-results-summary\"><span id=\"tenantResultCount\"></span></div>\n            <div class=\"tenant-list\" id=\"closedTenantList\"></div>\n          </div>\n\n          <div class=\"info-card\">\n            <div class=\"card-header-row\">\n              <div class=\"card-header-icon\">").concat(userIcon, "</div>\n              <h2 class=\"card-title\">Signalement locataire</h2>\n            </div>\n            <div class=\"tenant-list\">\n              ").concat(function () {
+      var _source18 = tenants,
+        _result18 = [];
+      for (var _index18 = 0; _index18 < _source18.length; _index18++) {
+        var _item18 = _source18[_index18];
+        var idx = _index18;
+        var t = _item18;
+        var _callbackResult18 = function () {
+          return "\n                <div class=\"tenant-row\" onclick=\"selectAndOpenTenant(".concat(idx, ")\">\n                  <div class=\"tenant-left\">\n                    <div class=\"avatar-circle\">").concat(escapeHTML(t.initials), "</div>\n                    <div class=\"tenant-meta\">\n                      <div class=\"tenant-name\">").concat(escapeHTML(function () {
+            if (idx === 2) {
+              return t.shortName;
+            } else {
+              return t.incident;
+            }
+          }()), "</div>\n                      <div class=\"tenant-sub\">").concat(escapeHTML(function () {
+            if (idx === 2) {
+              return "Immeuble Étoile • Carte électeur • A0129834712";
+            } else {
+              return t.phone + " • " + t.idDoc;
+            }
+          }()), "</div>\n                    </div>\n                  </div>\n                </div>\n              ");
+        }();
+        _result18.push(_callbackResult18);
+      }
+      return _result18;
+    }().join(""), "\n            </div>\n          </div>\n\n          <div class=\"info-card\">\n            <div class=\"card-header-row\">\n              <div class=\"card-header-icon\">").concat(shieldIcon, "</div>\n              <h2 class=\"card-title\">Dépôt de garantie Total</h2>\n            </div>\n            <div class=\"deposit-total-box\">\n              <div class=\"deposit-amount\">").concat(depositTotalLabel, "</div>\n              <div class=\"deposit-breakdown\">").concat(depositBreakdown, "</div>\n            </div>\n          </div>\n        ");
+    renderClosedTenantRows();
+  } else {
+    // ÉTAT 2 : CARNET OUVERT (Image 2)
+    rightSidebar.innerHTML = "\n          <div class=\"info-card\">\n            <div class=\"card-header-row\">\n              <div class=\"card-header-icon\">".concat(userIcon, "</div>\n              <h2 class=\"card-title\">État de loyer</h2>\n              <button type=\"button\" class=\"view-all-tenants-btn\" data-open-all-tenants aria-haspopup=\"dialog\">\n                Voir tout <span aria-hidden=\"true\">↗</span>\n              </button>\n            </div>\n            <div class=\"tenant-list\">\n              ").concat(function () {
+      var _source19 = tenants,
+        _result19 = [];
+      for (var _index19 = 0; _index19 < _source19.length; _index19++) {
+        var _item19 = _source19[_index19];
+        var idx = _index19;
+        var t = _item19;
+        var _callbackResult19 = function () {
+          return "\n                <div class=\"tenant-row ".concat(function () {
+            if (idx === activeTenantIndex) {
+              return "selected-tenant";
+            } else {
+              return "";
+            }
+          }(), "\" onclick=\"updateNotebookPage(").concat(idx, ")\">\n                  <div class=\"tenant-left\">\n                    <div class=\"avatar-circle\">").concat(escapeHTML(t.initials), "</div>\n                    <div class=\"tenant-meta\">\n                      <div class=\"tenant-name-line\">\n                        <div class=\"tenant-name\">").concat(escapeHTML(t.fullName), "</div>\n                        <span class=\"tenant-status ").concat(function () {
+            if (isTenantActive(t)) {
+              return "tenant-status--active";
+            } else {
+              return "tenant-status--inactive";
+            }
+          }(), "\">").concat(function () {
+            if (isTenantActive(t)) {
+              return "Actif";
+            } else {
+              return "Inactif";
+            }
+          }(), "</span>\n                      </div>\n                      <div class=\"tenant-sub\">").concat(escapeHTML(t.residenceClosed), "</div>\n                    </div>\n                  </div>\n                </div>\n              ");
+        }();
+        _result19.push(_callbackResult19);
+      }
+      return _result19;
+    }().join(""), "\n            </div>\n          </div>\n\n          <div class=\"info-card\">\n            <div class=\"card-header-row\">\n              <div class=\"card-header-icon\">").concat(userIcon, "</div>\n              <h2 class=\"card-title\">Signalement Locataire</h2>\n            </div>\n            <div class=\"tenant-list\">\n              ").concat(function () {
+      var _source20 = tenants,
+        _result20 = [];
+      for (var _index20 = 0; _index20 < _source20.length; _index20++) {
+        var _item20 = _source20[_index20];
+        var idx = _index20;
+        var t = _item20;
+        var _callbackResult20 = function () {
+          return "\n                <div class=\"tenant-row ".concat(function () {
+            if (idx === activeTenantIndex) {
+              return "selected-tenant";
+            } else {
+              return "";
+            }
+          }(), "\" onclick=\"updateNotebookPage(").concat(idx, ")\">\n                  <div class=\"tenant-left\">\n                    <div class=\"avatar-circle\">").concat(escapeHTML(t.initials), "</div>\n                    <div class=\"tenant-meta\">\n                      <div class=\"tenant-name\">").concat(escapeHTML(t.shortName), "</div>\n                      <div class=\"tenant-sub\">").concat(escapeHTML("".concat(t.phone, " • ").concat(t.idDoc)), "</div>\n                    </div>\n                  </div>\n                </div>\n              ");
+        }();
+        _result20.push(_callbackResult20);
+      }
+      return _result20;
+    }().join(""), "\n            </div>\n          </div>\n\n          <div class=\"info-card\">\n            <div class=\"card-header-row\">\n              <div class=\"card-header-icon\">").concat(shieldIcon, "</div>\n              <h2 class=\"card-title\">Caution & Actions</h2>\n            </div>\n            <div class=\"tenant-list\">\n              ").concat(function () {
+      var _source21 = tenants,
+        _result21 = [];
+      for (var _index21 = 0; _index21 < _source21.length; _index21++) {
+        var _item21 = _source21[_index21];
+        var idx = _index21;
+        var t = _item21;
+        var _callbackResult21 = function () {
+          return "\n                <div class=\"tenant-row ".concat(function () {
+            if (idx === activeTenantIndex) {
+              return "selected-tenant";
+            } else {
+              return "";
+            }
+          }(), "\">\n                  <div class=\"tenant-left\" onclick=\"updateNotebookPage(").concat(idx, ")\">\n                    <div class=\"avatar-circle\">").concat(escapeHTML(t.initials), "</div>\n                    <div class=\"tenant-meta\">\n                      <div class=\"tenant-name\">").concat(escapeHTML(t.fullName), "</div>\n                      <div class=\"tenant-sub\">Caution : ").concat(escapeHTML(t.cautionOpen), "</div>\n                    </div>\n                  </div>\n                  <div class=\"row-actions\">\n                    <button type=\"button\" class=\"btn-fiche\" data-show-tenant-details=\"").concat(idx, "\">👁 Fiche</button>\n                    <button type=\"button\" class=\"btn-cloturer\" data-open-termination=\"").concat(idx, "\" ").concat(function () {
+            if (isTenantActive(t)) {
+              return "";
+            } else {
+              return "disabled";
+            }
+          }(), ">").concat(function () {
+            if (isTenantActive(t)) {
+              return "Clôturer";
+            } else {
+              return "Inactif";
+            }
+          }(), "</button>\n                  </div>\n                </div>\n              ");
+        }();
+        _result21.push(_callbackResult21);
+      }
+      return _result21;
+    }().join(""), "\n            </div>\n          </div>\n        ");
+  }
+}
+function openTenantDetailView(kicker, title, html) {
+  tenantDetailEyebrow.textContent = kicker;
+  tenantDetailTitle.textContent = title;
+  tenantDetailContent.innerHTML = html;
+  tenantDetailDialog.classList.remove("is-closing");
+  if (!tenantDetailDialog.open) tenantDetailDialog.showModal();
+}
+function showTenantDetails(index, returnToAll) {
+  var tenant = tenants[index];
+  if (!tenant) return;
+  var status = "Actif";
+  var statusClass = "tenant-status--active";
+  if (!isTenantActive(tenant)) {
+    status = "Contrat rompu";
+    statusClass = "tenant-status--inactive";
+  }
+  var details = [
+    ["Statut du contrat", "<span class=\"tenant-status " + statusClass + "\">" + status + "</span>"],
+    ["Numéro de contrat", escapeHTML(tenant.contractNumber || "—")],
+    ["Matricule", escapeHTML(tenant.matricule || "—")],
+    ["Téléphone", escapeHTML(tenant.phone || "—")],
+    ["Résidence", escapeHTML(tenant.residenceOpen || "—")],
+    ["Loyer", escapeHTML(tenant.rentSummary || "—")],
+    ["Dépôt de garantie", escapeHTML(tenant.cautionOpen || "—")],
+    ["Pièce d’identité", escapeHTML(tenant.idDocSheet || tenant.idDoc || "—")]
+  ];
+  var detailRows = "";
+  for (var detailIndex = 0; detailIndex < details.length; detailIndex += 1) {
+    detailRows += "<div class=\"tenant-detail-field\"><span>" + details[detailIndex][0] +
+      "</span><strong>" + details[detailIndex][1] + "</strong></div>";
+  }
+  var backButton = "";
+  if (returnToAll) backButton = '<button type="button" class="tenant-detail-secondary" data-back-to-all>← Tous les locataires</button>';
+  var html = "<div class=\"tenant-detail-overview\">" +
+    "<div class=\"tenant-detail-avatar\">" + escapeHTML(tenant.initials || "♙") + "</div>" +
+    "<div><p>Fiche du locataire</p><strong>" + escapeHTML(tenant.shortName || tenant.fullName) + "</strong></div></div>" +
+    "<div class=\"tenant-detail-grid\">" + detailRows + "</div>" +
+    "<div class=\"tenant-detail-actions\">" + backButton +
+    "<button type=\"button\" class=\"tenant-detail-primary\" data-open-tenant-book=\"" + index + "\">" +
+    "Ouvrir dans le carnet <span aria-hidden=\"true\">→</span></button></div>";
+  openTenantDetailView("DOSSIER LOCATAIRE", tenant.fullName, html);
+}
+function showAllTenants() {
+  var rows = "";
+  for (var tenantIndex = 0; tenantIndex < tenants.length; tenantIndex += 1) {
+    var tenant = tenants[tenantIndex];
+    var status = "Inactif";
+    var statusClass = "tenant-status--inactive";
+    if (isTenantActive(tenant)) {
+      status = "Actif";
+      statusClass = "tenant-status--active";
     }
+    rows += "<article class=\"tenant-all-row\"><div class=\"tenant-all-avatar\">" +
+      escapeHTML(tenant.initials || "♙") + "</div><div class=\"tenant-all-meta\"><strong>" +
+      escapeHTML(tenant.fullName || tenant.shortName || "Locataire") + "</strong><span>" +
+      escapeHTML(tenant.residenceClosed || "Résidence non renseignée") + "</span></div>" +
+      "<span class=\"tenant-status " + statusClass + "\">" + status + "</span>" +
+      "<button type=\"button\" class=\"tenant-all-view-button\" data-show-tenant-details=\"" +
+      tenantIndex + "\">Voir la fiche <span aria-hidden=\"true\">↗</span></button></article>";
+  }
+  if (!tenants.length) rows = '<p class="tenant-dialog-empty">Aucun locataire n’est enregistré pour le moment.</p>';
+  else rows = '<div class="tenant-all-list">' + rows + "</div>";
+  openTenantDetailView("ÉTAT DE LOYER", "Tous les locataires · " + tenants.length, rows);
+}
+function showTerminationConfirmation(index) {
+  var tenant = tenants[index];
+  if (!tenant || !isTenantActive(tenant)) return;
+  openTenantDetailView("GESTION DU CONTRAT", "Rompre le contrat ?", "\n          <div class=\"tenant-termination-notice\">\n            <span class=\"tenant-termination-icon\" aria-hidden=\"true\">!</span>\n            <div><strong>".concat(escapeHTML(tenant.fullName), "</strong><p>Le contrat sera marqué comme rompu. Le dossier et son historique seront conservés dans les locataires inactifs.</p></div>\n          </div>\n          <p class=\"tenant-dialog-error\" data-tenant-dialog-error role=\"alert\" hidden></p>\n          <div class=\"tenant-detail-actions\">\n            <button type=\"button\" class=\"tenant-detail-secondary\" data-close-tenant-detail>Garder le contrat</button>\n            <button type=\"button\" class=\"tenant-termination-button\" data-confirm-termination=\"").concat(index, "\">Confirmer la rupture</button>\n          </div>\n        "));
+}
+function confirmTenantTermination(index) {
+  var tenant = tenants[index];
+  var error = tenantDetailContent.querySelector("[data-tenant-dialog-error]");
+  if (!tenant || !isTenantActive(tenant)) return;
+  if (typeof tenant.contractNumber !== "string" || !tenant.contractNumber.trim()) {
+    error.textContent = "Ce dossier ne contient pas de numéro de contrat exploitable.";
+    error.hidden = false;
+    return;
+  }
+  var terminatedContractNumbers = [];
+  var contractFound = false;
+  for (var contractIndex = 0; contractIndex < savedTerminatedContracts.length; contractIndex += 1) {
+    terminatedContractNumbers.push(savedTerminatedContracts[contractIndex]);
+    if (savedTerminatedContracts[contractIndex] === tenant.contractNumber) contractFound = true;
+  }
+  if (!contractFound) terminatedContractNumbers.push(tenant.contractNumber);
+  // Sauvegarde les contrats rompus.
+  localStorage.setItem(terminatedContractStorageKey, JSON.stringify(terminatedContractNumbers));
+  savedTerminatedContracts = terminatedContractNumbers;
+  terminatedContracts = terminatedContractNumbers;
+  tenant.status = "inactive";
+  tenant.contract = { number: tenant.contractNumber, status: "Résilié" };
+  localStorage.setItem(tenantStorageKey, JSON.stringify(tenants));
+  syncTerminationButton();
+  renderRightSidebar();
+  openTenantDetailView("DOSSIER ARCHIVÉ", "Contrat rompu", "\n          <div class=\"tenant-termination-success\">\n            <span aria-hidden=\"true\">✓</span>\n            <p>Le contrat de <strong>".concat(escapeHTML(tenant.fullName), "</strong> est rompu. Son dossier reste disponible dans la liste des locataires inactifs.</p>\n          </div>\n          <div class=\"tenant-detail-actions\">\n            <button type=\"button\" class=\"tenant-detail-secondary\" data-close-tenant-detail>Terminé</button>\n            <button type=\"button\" class=\"tenant-detail-primary\" data-show-all-tenants>Voir tous les locataires <span aria-hidden=\"true\">→</span></button>\n          </div>\n        "));
+}
+function closeTenantDetailDialog() {
+  if (tenantDetailDialog.open) tenantDetailDialog.classList.add("is-closing");
+}
 
-    function openTenantDetailView(kicker, title, html) {
-      tenantDetailEyebrow.textContent = kicker;
-      tenantDetailTitle.textContent = title;
-      tenantDetailContent.innerHTML = html;
-      tenantDetailDialog.classList.remove("is-closing");
-      if (!tenantDetailDialog.open) tenantDetailDialog.showModal();
+// Fonctions d'ouverture et de fermeture du carnet
+function openNotebook() {
+  if (isNotebookOpen) return;
+  isNotebookOpen = true;
+  notebookWrapper.classList.remove("is-closing");
+  notebookWrapper.classList.add("is-open");
+  document.body.classList.add("carnet-ouvert");
+  renderRightSidebar();
+}
+function closeNotebook(e) {
+  if (e) e.stopPropagation();
+  if (!isNotebookOpen) return;
+  isNotebookOpen = false;
+  notebookWrapper.classList.remove("is-open");
+  notebookWrapper.classList.add("is-closing");
+  document.body.classList.remove("carnet-ouvert");
+  renderRightSidebar();
+}
+function selectAndOpenTenant(idx) {
+  updateNotebookPage(idx);
+  openNotebook();
+}
+
+// Écouteurs d'événements
+notebookWrapper.addEventListener("click", function () {
+  if (!isNotebookOpen) openNotebook();
+});
+notebookWrapper.addEventListener("keydown", function (e) {
+  if ((e.key === "Enter" || e.key === " ") && !isNotebookOpen) {
+    e.preventDefault();
+    openNotebook();
+  }
+});
+closeBookBtn.addEventListener("click", closeNotebook);
+resetHomeBtn.addEventListener("click", closeNotebook);
+terminateContractBtn.addEventListener("click", function () {
+  return showTerminationConfirmation(activeTenantIndex);
+});
+
+// Active l’onglet choisi et désactive les autres.
+function bindTenantTab(button) {
+  button.addEventListener("click", function () {
+    var buttons = document.querySelectorAll(".tab-pill[data-tab]");
+    for (var tabIndex = 0; tabIndex < buttons.length; tabIndex += 1) {
+      buttons[tabIndex].classList.remove("active");
     }
+    button.classList.add("active");
+  });
+}
+var tenantTabButtons = document.querySelectorAll(".tab-pill[data-tab]");
+for (var tabIndex = 0; tabIndex < tenantTabButtons.length; tabIndex += 1) {
+  bindTenantTab(tenantTabButtons[tabIndex]);
+}
+openAddTenantBtn.addEventListener("click", openTenantModal);
+addTenantForm.addEventListener("submit", saveNewTenant);
+tenantMatriculeInput.addEventListener("input", function () {
+  tenantMatriculeInput.setCustomValidity("");
+});
+document.getElementById("closeTenantModalBtn").addEventListener("click", closeTenantModal);
+document.getElementById("cancelTenantModalBtn").addEventListener("click", closeTenantModal);
+tenantModal.addEventListener("click", function (event) {
+  if (event.target === tenantModal) closeTenantModal();
+});
+rightSidebar.addEventListener("click", function (event) {
+  if (!(event.target instanceof Element)) return;
+  if (event.target.closest("[data-open-all-tenants]")) {
+    showAllTenants();
+    return;
+  }
+  var detailsButton = event.target.closest("[data-show-tenant-details]");
+  if (detailsButton) {
+    showTenantDetails(Number(detailsButton.dataset.showTenantDetails));
+    return;
+  }
+  var terminationButton = event.target.closest("[data-open-termination]");
+  if (terminationButton) {
+    showTerminationConfirmation(Number(terminationButton.dataset.openTermination));
+  }
+});
+tenantDetailContent.addEventListener("click", function (event) {
+  if (!(event.target instanceof Element)) return;
+  if (event.target.closest("[data-show-all-tenants]")) {
+    showAllTenants();
+    return;
+  }
+  if (event.target.closest("[data-back-to-all]")) {
+    showAllTenants();
+    return;
+  }
+  if (event.target.closest("[data-close-tenant-detail]")) {
+    closeTenantDetailDialog();
+    return;
+  }
+  var detailsButton = event.target.closest("[data-show-tenant-details]");
+  if (detailsButton) {
+    showTenantDetails(Number(detailsButton.dataset.showTenantDetails), true);
+    return;
+  }
+  var notebookButton = event.target.closest("[data-open-tenant-book]");
+  if (notebookButton) {
+    updateNotebookPage(Number(notebookButton.dataset.openTenantBook));
+    openNotebook();
+    closeTenantDetailDialog();
+    return;
+  }
+  var terminationButton = event.target.closest("[data-confirm-termination]");
+  if (terminationButton) {
+    confirmTenantTermination(Number(terminationButton.dataset.confirmTermination));
+  }
+});
+tenantDetailClose.addEventListener("click", closeTenantDetailDialog);
+tenantDetailDialog.addEventListener("cancel", function (event) {
+  event.preventDefault();
+  closeTenantDetailDialog();
+});
+tenantDetailDialog.addEventListener("click", function (event) {
+  if (event.target === tenantDetailDialog) closeTenantDetailDialog();
+});
+tenantDetailDialog.addEventListener("animationend", function (event) {
+  if (event.target === tenantDetailDialog && event.animationName === "tenant-detail-dialog-out") {
+    tenantDetailDialog.close();
+    tenantDetailDialog.classList.remove("is-closing");
+  }
+});
+rightSidebar.addEventListener("input", function (event) {
+  if (event.target.id !== "tenantSearchInput") return;
+  tenantSearchQuery = event.target.value;
+  renderClosedTenantRows();
+});
+rightSidebar.addEventListener("change", function (event) {
+  if (event.target.id !== "tenantStatusFilter") return;
+  tenantStatusFilter = event.target.value;
+  renderClosedTenantRows();
+});
 
-    function showTenantDetails(index, returnToAll = false) {
-      const tenant = tenants[index];
-      if (!tenant) return;
-
-      const status = isTenantActive(tenant) ? "Actif" : "Contrat rompu";
-      const statusClass = isTenantActive(tenant) ? "tenant-status--active" : "tenant-status--inactive";
-      const details = [
-        ["Statut du contrat", `<span class="tenant-status ${statusClass}">${status}</span>`],
-        ["Numéro de contrat", escapeHTML(tenant.contractNumber || "—")],
-        ["Matricule", escapeHTML(tenant.matricule || "—")],
-        ["Téléphone", escapeHTML(tenant.phone || "—")],
-        ["Résidence", escapeHTML(tenant.residenceOpen || "—")],
-        ["Loyer", escapeHTML(tenant.rentSummary || "—")],
-        ["Dépôt de garantie", escapeHTML(tenant.cautionOpen || "—")],
-        ["Pièce d’identité", escapeHTML(tenant.idDocSheet || tenant.idDoc || "—")]
-      ];
-
-      openTenantDetailView(
-        "DOSSIER LOCATAIRE",
-        tenant.fullName,
-        `
-          <div class="tenant-detail-overview">
-            <div class="tenant-detail-avatar">${escapeHTML(tenant.initials || "♙")}</div>
-            <div><p>Fiche du locataire</p><strong>${escapeHTML(tenant.shortName || tenant.fullName)}</strong></div>
-          </div>
-          <div class="tenant-detail-grid">
-            ${details.map(([label, value]) => `<div class="tenant-detail-field"><span>${label}</span><strong>${value}</strong></div>`).join("")}
-          </div>
-          <div class="tenant-detail-actions">
-            ${returnToAll ? '<button type="button" class="tenant-detail-secondary" data-back-to-all>← Tous les locataires</button>' : ""}
-            <button type="button" class="tenant-detail-primary" data-open-tenant-book="${index}">Ouvrir dans le carnet <span aria-hidden="true">→</span></button>
-          </div>
-        `
-      );
-    }
-
-    function showAllTenants() {
-      openTenantDetailView(
-        "ÉTAT DE LOYER",
-        `Tous les locataires · ${tenants.length}`,
-        tenants.length
-          ? `
-            <div class="tenant-all-list">
-              ${tenants.map((tenant, index) => `
-                <article class="tenant-all-row">
-                  <div class="tenant-all-avatar">${escapeHTML(tenant.initials || "♙")}</div>
-                  <div class="tenant-all-meta">
-                    <strong>${escapeHTML(tenant.fullName || tenant.shortName || "Locataire")}</strong>
-                    <span>${escapeHTML(tenant.residenceClosed || "Résidence non renseignée")}</span>
-                  </div>
-                  <span class="tenant-status ${isTenantActive(tenant) ? "tenant-status--active" : "tenant-status--inactive"}">${isTenantActive(tenant) ? "Actif" : "Inactif"}</span>
-                  <button type="button" class="tenant-all-view-button" data-show-tenant-details="${index}">Voir la fiche <span aria-hidden="true">↗</span></button>
-                </article>
-              `).join("")}
-            </div>
-          `
-          : '<p class="tenant-dialog-empty">Aucun locataire n’est enregistré pour le moment.</p>'
-      );
-    }
-
-    function showTerminationConfirmation(index) {
-      const tenant = tenants[index];
-      if (!tenant || !isTenantActive(tenant)) return;
-
-      openTenantDetailView(
-        "GESTION DU CONTRAT",
-        "Rompre le contrat ?",
-        `
-          <div class="tenant-termination-notice">
-            <span class="tenant-termination-icon" aria-hidden="true">!</span>
-            <div><strong>${escapeHTML(tenant.fullName)}</strong><p>Le contrat sera marqué comme rompu. Le dossier et son historique seront conservés dans les locataires inactifs.</p></div>
-          </div>
-          <p class="tenant-dialog-error" data-tenant-dialog-error role="alert" hidden></p>
-          <div class="tenant-detail-actions">
-            <button type="button" class="tenant-detail-secondary" data-close-tenant-detail>Garder le contrat</button>
-            <button type="button" class="tenant-termination-button" data-confirm-termination="${index}">Confirmer la rupture</button>
-          </div>
-        `
-      );
-    }
-
-    function confirmTenantTermination(index) {
-      const tenant = tenants[index];
-      const error = tenantDetailContent.querySelector("[data-tenant-dialog-error]");
-      if (!tenant || !isTenantActive(tenant)) return;
-      if (typeof tenant.contractNumber !== "string" || !tenant.contractNumber.trim()) {
-        error.textContent = "Ce dossier ne contient pas de numéro de contrat exploitable.";
-        error.hidden = false;
-        return;
-      }
-
-      try {
-        const nextTerminatedContracts = new Set(terminatedContracts);
-        nextTerminatedContracts.add(tenant.contractNumber);
-        localStorage.setItem(terminatedContractStorageKey, JSON.stringify([...nextTerminatedContracts]));
-      } catch (saveError) {
-        console.error("Impossible d’enregistrer la rupture du contrat.", saveError);
-        error.textContent = "La rupture n’a pas pu être enregistrée. Vérifiez le stockage du navigateur puis réessayez.";
-        error.hidden = false;
-        return;
-      }
-
-      terminatedContracts.add(tenant.contractNumber);
-      tenant.status = "inactive";
-      tenant.contract = { ...tenant.contract, number: tenant.contractNumber, status: "Résilié" };
-      syncTerminationButton();
-      renderRightSidebar();
-      openTenantDetailView(
-        "DOSSIER ARCHIVÉ",
-        "Contrat rompu",
-        `
-          <div class="tenant-termination-success">
-            <span aria-hidden="true">✓</span>
-            <p>Le contrat de <strong>${escapeHTML(tenant.fullName)}</strong> est rompu. Son dossier reste disponible dans la liste des locataires inactifs.</p>
-          </div>
-          <div class="tenant-detail-actions">
-            <button type="button" class="tenant-detail-secondary" data-close-tenant-detail>Terminé</button>
-            <button type="button" class="tenant-detail-primary" data-show-all-tenants>Voir tous les locataires <span aria-hidden="true">→</span></button>
-          </div>
-        `
-      );
-    }
-
-    function closeTenantDetailDialog() {
-      if (tenantDetailDialog.open) tenantDetailDialog.classList.add("is-closing");
-    }
-
-    // Fonctions d'ouverture et de fermeture du carnet
-    function openNotebook() {
-      if (isNotebookOpen) return;
-      isNotebookOpen = true;
-      notebookWrapper.classList.remove("is-closing");
-      notebookWrapper.classList.add("is-open");
-      document.body.classList.add("carnet-ouvert");
-      renderRightSidebar();
-    }
-
-    function closeNotebook(e) {
-      if (e) e.stopPropagation();
-      if (!isNotebookOpen) return;
-      isNotebookOpen = false;
-      notebookWrapper.classList.remove("is-open");
-      notebookWrapper.classList.add("is-closing");
-      document.body.classList.remove("carnet-ouvert");
-      renderRightSidebar();
-    }
-
-    function selectAndOpenTenant(idx) {
-      updateNotebookPage(idx);
-      openNotebook();
-    }
-
-    // Écouteurs d'événements
-    notebookWrapper.addEventListener("click", () => {
-      if (!isNotebookOpen) openNotebook();
-    });
-
-    notebookWrapper.addEventListener("keydown", (e) => {
-      if ((e.key === "Enter" || e.key === " ") && !isNotebookOpen) {
-        e.preventDefault();
-        openNotebook();
-      }
-    });
-
-    closeBookBtn.addEventListener("click", closeNotebook);
-    resetHomeBtn.addEventListener("click", closeNotebook);
-    terminateContractBtn.addEventListener("click", () => showTerminationConfirmation(activeTenantIndex));
-
-    // Onglets du haut
-    document.querySelectorAll(".tab-pill[data-tab]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-pill[data-tab]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-      });
-    });
-
-    openAddTenantBtn.addEventListener("click", openTenantModal);
-    addTenantForm.addEventListener("submit", saveNewTenant);
-    tenantMatriculeInput.addEventListener("input", () => {
-      tenantMatriculeInput.setCustomValidity("");
-    });
-    document.getElementById("closeTenantModalBtn").addEventListener("click", closeTenantModal);
-    document.getElementById("cancelTenantModalBtn").addEventListener("click", closeTenantModal);
-    tenantModal.addEventListener("click", (event) => {
-      if (event.target === tenantModal) closeTenantModal();
-    });
-    rightSidebar.addEventListener("click", (event) => {
-      if (!(event.target instanceof Element)) return;
-      if (event.target.closest("[data-open-all-tenants]")) {
-        showAllTenants();
-        return;
-      }
-
-      const detailsButton = event.target.closest("[data-show-tenant-details]");
-      if (detailsButton) {
-        showTenantDetails(Number(detailsButton.dataset.showTenantDetails));
-        return;
-      }
-
-      const terminationButton = event.target.closest("[data-open-termination]");
-      if (terminationButton) {
-        showTerminationConfirmation(Number(terminationButton.dataset.openTermination));
-      }
-    });
-    tenantDetailContent.addEventListener("click", (event) => {
-      if (!(event.target instanceof Element)) return;
-      if (event.target.closest("[data-show-all-tenants]")) {
-        showAllTenants();
-        return;
-      }
-
-      if (event.target.closest("[data-back-to-all]")) {
-        showAllTenants();
-        return;
-      }
-
-      if (event.target.closest("[data-close-tenant-detail]")) {
-        closeTenantDetailDialog();
-        return;
-      }
-
-      const detailsButton = event.target.closest("[data-show-tenant-details]");
-      if (detailsButton) {
-        showTenantDetails(Number(detailsButton.dataset.showTenantDetails), true);
-        return;
-      }
-
-      const notebookButton = event.target.closest("[data-open-tenant-book]");
-      if (notebookButton) {
-        updateNotebookPage(Number(notebookButton.dataset.openTenantBook));
-        openNotebook();
-        closeTenantDetailDialog();
-        return;
-      }
-
-      const terminationButton = event.target.closest("[data-confirm-termination]");
-      if (terminationButton) {
-        confirmTenantTermination(Number(terminationButton.dataset.confirmTermination));
-      }
-    });
-    tenantDetailClose.addEventListener("click", closeTenantDetailDialog);
-    tenantDetailDialog.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      closeTenantDetailDialog();
-    });
-    tenantDetailDialog.addEventListener("click", (event) => {
-      if (event.target === tenantDetailDialog) closeTenantDetailDialog();
-    });
-    tenantDetailDialog.addEventListener("animationend", (event) => {
-      if (event.target === tenantDetailDialog && event.animationName === "tenant-detail-dialog-out") {
-        tenantDetailDialog.close();
-        tenantDetailDialog.classList.remove("is-closing");
-      }
-    });
-    rightSidebar.addEventListener("input", (event) => {
-      if (event.target.id !== "tenantSearchInput") return;
-      tenantSearchQuery = event.target.value;
-      renderClosedTenantRows();
-    });
-    rightSidebar.addEventListener("change", (event) => {
-      if (event.target.id !== "tenantStatusFilter") return;
-      tenantStatusFilter = event.target.value;
-      renderClosedTenantRows();
-    });
-
-    // Initialisation
-    syncTerminationButton();
-    renderRightSidebar();
+// Initialisation
+updateNotebookPage(0);
