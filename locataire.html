@@ -82,10 +82,18 @@
     <!-- Espace de travail principal -->
     <main class="workspace-grid">
       <aside class="barre-laterale" aria-label="Navigation latérale">
-        <a href="bg.html" class="bouton-lateral" title="Tableau de bord">⌂</a>
-        <a href="paiement.html" class="bouton-lateral" title="Loyers et paiement">$</a>
-        <a href="compteur.html" class="bouton-lateral" title="Compteur électricité et eau">◔</a>
-        <a href="archives.html" class="bouton-lateral" title="Archives">▤</a>
+        <a href="bg.html" class="bouton-lateral" title="Tableau de bord">
+          <span aria-hidden="true">⌂</span><span class="bouton-lateral__texte">Accueil</span>
+        </a>
+        <a href="paiement.html" class="bouton-lateral" title="Loyers et paiement">
+          <span aria-hidden="true">$</span><span class="bouton-lateral__texte">Paiements</span>
+        </a>
+        <a href="compteur.html" class="bouton-lateral" title="Compteur électricité et eau">
+          <span aria-hidden="true">◔</span><span class="bouton-lateral__texte">Compteurs</span>
+        </a>
+        <a href="archives.html" class="bouton-lateral" title="Archives">
+          <span aria-hidden="true">▤</span><span class="bouton-lateral__texte">Archives</span>
+        </a>
       </aside>
 
       <!-- Scène centrale avec le Carnet interactif -->
@@ -115,7 +123,7 @@
                 <div class="tenant-sheet-list">
                   <div class="sheet-field">
                     <div class="sheet-label">Locataire actif :</div>
-                    <div class="sheet-value highlight-name" id="sheetName">MBALA Kabeya Jonathan</div>
+                    <div class="sheet-value highlight-name" id="sheetName">Jonathan Mbala</div>
                   </div>
                   <div class="sheet-field">
                     <div class="sheet-label">Contact et urgence :</div>
@@ -131,7 +139,7 @@
                   </div>
                   <div class="sheet-field">
                     <div class="sheet-label">Caution :</div>
-                    <div class="sheet-value" id="sheetCaution">600 USD</div>
+                    <div class="sheet-value" id="sheetCaution">800 USD</div>
                   </div>
                   <div class="sheet-field">
                     <div class="sheet-label">Pièce d'identité :</div> 
@@ -241,6 +249,12 @@
       </div>
       <form id="addTenantForm">
         <div class="tenant-form-grid">
+          <div class="form-group full">
+            <label for="newTenantResidence">Logement attribué *</label>
+            <select id="newTenantResidence" name="residence" required>
+              <option value="">Chargement des logements disponibles</option>
+            </select>
+          </div>
           <div class="form-group">
             <label for="newTenantMatricule">Matricule *</label>
             <input id="newTenantMatricule" name="matricule" type="text" required autocomplete="off" />
@@ -271,13 +285,20 @@
               <input id="newTenantDeposit" name="deposit" type="number" min="0" step="0.01" required />
               <select id="newTenantCurrency" name="currency" aria-label="Devise de la garantie">
                 <option value="USD">USD</option>
-                <option value="USD">USD ($)</option>
               </select>
             </div>
           </div>
+          <div class="form-group">
+            <label for="newTenantRent">Loyer mensuel (USD) *</label>
+            <input id="newTenantRent" name="rent" type="number" min="0.01" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label for="newTenantDueDay">Jour d’échéance *</label>
+            <input id="newTenantDueDay" name="dueDay" type="number" min="1" max="28" step="1" value="5" required />
+          </div>
         </div>
         <div class="contract-notice">
-          Nouveau contrat à compléter : <strong id="newTenantContractNumber"></strong>
+          Contrat <strong id="newTenantContractNumber"></strong> · le logement, le loyer et l’échéance seront enregistrés avec le dossier.
         </div>
         <p id="tenantFormError" class="tenant-form-error" role="alert"></p>
         <div class="modal-footer">

@@ -70,10 +70,18 @@
 
     <div class="corps-application">
       <aside class="barre-laterale" aria-label="Navigation latérale">
-        <a href="bg.html" class="bouton-lateral" title="Tableau de bord" aria-label="Tableau de bord">⌂</a>
-        <a href="paiement.html" class="bouton-lateral" title="Loyers et paiement" aria-label="Loyers et paiement">$</a>
-        <a href="compteur.html" class="bouton-lateral bouton-lateral--actif" title="Compteur électricité et eau">◔</a>
-        <a href="archives.html" class="bouton-lateral" title="Archives" aria-label="Archives">▤</a>
+        <a href="bg.html" class="bouton-lateral" title="Tableau de bord" aria-label="Tableau de bord">
+          <span aria-hidden="true">⌂</span><span class="bouton-lateral__texte">Accueil</span>
+        </a>
+        <a href="paiement.html" class="bouton-lateral" title="Loyers et paiement" aria-label="Loyers et paiement">
+          <span aria-hidden="true">$</span><span class="bouton-lateral__texte">Paiements</span>
+        </a>
+        <a href="compteur.html" class="bouton-lateral bouton-lateral--actif" title="Compteur électricité et eau">
+          <span aria-hidden="true">◔</span><span class="bouton-lateral__texte">Compteurs</span>
+        </a>
+        <a href="archives.html" class="bouton-lateral" title="Archives" aria-label="Archives">
+          <span aria-hidden="true">▤</span><span class="bouton-lateral__texte">Archives</span>
+        </a>
       </aside>
 
       <main class="grille-dashboard compteur-dashboard">
@@ -135,7 +143,9 @@
                     <th scope="col">Service</th>
                     <th scope="col">Période</th>
                     <th scope="col">Résidence</th>
+                    <th scope="col">Locataire</th>
                     <th scope="col">Montant</th>
+                    <th scope="col">Échéance</th>
                     <th scope="col">État</th>
                   </tr>
                 </thead>
@@ -189,10 +199,15 @@
         </select>
       </label>
       <label class="invoice-field">
+        Locataire
+        <select id="invoiceTenant" name="tenant" required>
+          <option value="">Choisir un locataire existant</option>
+        </select>
+      </label>
+      <label class="invoice-field">
         Résidence
-        <select id="invoiceResidence" name="residence" required>
-          <option value="Résidence Les Palmiers">Résidence Les Palmiers</option>
-          <option value="Immeuble Étoile">Immeuble Étoile</option>
+        <select id="invoiceResidence" name="residence" required disabled>
+          <option value="">Choisir un locataire d’abord</option>
         </select>
       </label>
       <label class="invoice-field">
@@ -202,6 +217,10 @@
       <label class="invoice-field">
         Montant de la facture ($)
         <input id="invoiceAmount" name="amount" type="number" min="0.01" step="0.01" placeholder="Ex. 85" required />
+      </label>
+      <label class="invoice-field">
+        Date limite de paiement
+        <input id="invoiceDueDate" name="dueDate" type="date" required />
       </label>
       <label class="invoice-field">
         État

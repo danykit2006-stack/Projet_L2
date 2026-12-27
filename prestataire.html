@@ -77,10 +77,18 @@
 
         <div class="corps-application">
             <aside class="barre-laterale" aria-label="Navigation latérale">
-                <a href="bg.html" class="bouton-lateral" title="Tableau de bord">⌂</a>
-                <a href="paiement.html" class="bouton-lateral" title="Loyers et paiement">$</a>
-                <a href="compteur.html" class="bouton-lateral" title="Compteur électricité et eau">◔</a>
-                <a href="archives.html" class="bouton-lateral" title="Archives">▤</a>
+                <a href="bg.html" class="bouton-lateral" title="Tableau de bord">
+                    <span aria-hidden="true">⌂</span><span class="bouton-lateral__texte">Accueil</span>
+                </a>
+                <a href="paiement.html" class="bouton-lateral" title="Loyers et paiement">
+                    <span aria-hidden="true">$</span><span class="bouton-lateral__texte">Paiements</span>
+                </a>
+                <a href="compteur.html" class="bouton-lateral" title="Compteur électricité et eau">
+                    <span aria-hidden="true">◔</span><span class="bouton-lateral__texte">Compteurs</span>
+                </a>
+                <a href="archives.html" class="bouton-lateral" title="Archives">
+                    <span aria-hidden="true">▤</span><span class="bouton-lateral__texte">Archives</span>
+                </a>
             </aside>
 
             <main class="grille-dashboard">
@@ -138,10 +146,10 @@
                     <article class="carte carte-montant-total">
                         <div class="carte-bancaire-entete">
                             <div>
-                                <span class="libelle-carte">Carte de services</span>
+                                <span class="libelle-carte">Synthèse des interventions</span>
                                 <p class="libelle-montant">Total des interventions</p>
                             </div>
-                            <div class="logo-mastercard" role="img" aria-label="Mastercard">
+                            <div class="logo-mastercard" role="img" aria-label="Synthèse financière">
                                 <span class="logo-mastercard__rouge"></span>
                                 <span class="logo-mastercard__ambre"></span>
                             </div>
@@ -154,12 +162,12 @@
 
                         <div class="solde-carte">
                             <span class="libelle-solde">Montant total</span>
-                            <strong class="montant-geants" id="montant-total">205$</strong>
+                            <strong class="montant-geants" id="montant-total">205 $</strong>
                         </div>
 
                         <div class="details-montant">
-                            <p>En cours <strong id="montant-en-cours">85$</strong></p>
-                            <p>Terminées <strong id="montant-termine">120$</strong></p>
+                            <p>En cours <strong id="montant-en-cours">85 $</strong></p>
+                            <p>Terminées <strong id="montant-termine">120 $</strong></p>
                         </div>
                     </article>
 
@@ -173,7 +181,7 @@
                 <article class="carte carte-liste-prestataires">
                     <div class="entete-carte">
                         <i class="fa-regular fa-rectangle-list icone-section"></i>
-                        <h2>Liste de prestataire</h2>
+                        <h2>Liste des prestataires</h2>
                     </div>
 
                     <div class="tableau-responsive">
@@ -191,19 +199,19 @@
                                     <td class="texte-gras">Jean-Pierre Mbuyi</td>
                                     <td>Électricité</td>
                                     <td>099 123 4567</td>
-                                    <td class="texte-gras">120$</td>
+                                    <td class="texte-gras">120 $</td>
                                 </tr>
                                 <tr>
                                     <td class="texte-gras">Patrick Kabeya</td>
                                     <td>Plomberie</td>
                                     <td>097 765 4321</td>
-                                    <td class="texte-gras">85$</td>
+                                    <td class="texte-gras">85 $</td>
                                 </tr>
                                 <tr>
                                     <td class="texte-gras">Daniel Tshibuabua</td>
                                     <td>Peinture</td>
                                     <td>099 888 7766</td>
-                                    <td class="texte-gras">150$</td>
+                                    <td class="texte-gras">150 $</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -254,24 +262,36 @@
                     <table class="tableau-interventions">
                         <thead>
                             <tr>
-                                <th>Résidence</th>
-                                <th>Date</th>
+                                <th>Logement</th>
+                                <th>Travaux</th>
+                                <th>Prestataire</th>
+                                <th>Date intervention</th>
                                 <th>Coût</th>
-                                <th>Statut</th>
+                                <th>État intervention</th>
+                                <th>Paiement prévu</th>
+                                <th>État paiement</th>
                             </tr>
                         </thead>
                         <tbody id="corps-interventions">
                             <tr>
-                                <td>Résidence A</td>
+                                <td>RÉSIDENCE LES PALMIERS — A1</td>
+                                <td>Remplacement de serrure</td>
+                                <td>Patrick Kabeya</td>
                                 <td>02 Déc</td>
-                                <td class="texte-gras">120$</td>
+                                <td class="texte-gras">120 $</td>
                                 <td><span class="badge-statut terminee">Terminée</span></td>
+                                <td>—</td>
+                                <td>—</td>
                             </tr>
                             <tr>
-                                <td>Résidence B</td>
+                                <td>RÉSIDENCE LES PALMIERS — A2</td>
+                                <td>Réparation de prise</td>
+                                <td>Jean-Pierre Mbuyi</td>
                                 <td>03 Déc</td>
-                                <td class="texte-gras">85$</td>
+                                <td class="texte-gras">85 $</td>
                                 <td><span class="badge-statut en-cours">En cours</span></td>
+                                <td>—</td>
+                                <td>—</td>
                             </tr>
                         </tbody>
                     </table>
@@ -308,6 +328,12 @@
                     <label id="label-champ-1">Nom / Résidence</label>
                     <input type="text" id="input-champ-1" required placeholder="Ex: Résidence C">
                 </div>
+                <div class="groupe-champ" id="groupe-intervention-property" hidden>
+                    <label for="select-intervention-property">Logement concerné</label>
+                    <select id="select-intervention-property" required>
+                        <option value="">Choisir un logement</option>
+                    </select>
+                </div>
                 <div class="groupe-champ">
                     <label id="label-champ-2">Poste / Date</label>
                     <input type="text" id="input-champ-2" required placeholder="Ex: 04 Déc">
@@ -316,9 +342,37 @@
                     <label id="label-champ-3">Numéro / Statut</label>
                     <input type="text" id="input-champ-3" required placeholder="Ex: En cours">
                 </div>
+                <div class="groupe-champ" id="groupe-intervention-status" hidden>
+                    <label for="select-intervention-status">État de l’intervention</label>
+                    <select id="select-intervention-status" required>
+                        <option value="En cours">En cours</option>
+                        <option value="Terminée">Terminée</option>
+                    </select>
+                </div>
+                <div class="groupe-champ" id="groupe-intervention-detail" hidden>
+                    <label for="intervention-detail">Description des travaux</label>
+                    <input type="text" id="intervention-detail" maxlength="120" required placeholder="Ex. Réparer la fuite sous l’évier">
+                </div>
+                <div class="groupe-champ" id="groupe-intervention-provider" hidden>
+                    <label for="intervention-provider">Prestataire</label>
+                    <select id="intervention-provider" required>
+                        <option value="">Choisir un prestataire</option>
+                    </select>
+                </div>
+                <div class="groupe-champ" id="groupe-champ-4">
+                    <label id="label-champ-4" for="input-champ-4">Date prévue du paiement</label>
+                    <input type="date" id="input-champ-4" required>
+                </div>
+                <div class="groupe-champ" id="groupe-champ-5">
+                    <label for="input-champ-5">État du paiement</label>
+                    <select id="input-champ-5" required>
+                        <option value="À payer">À payer</option>
+                        <option value="Payé">Payé</option>
+                    </select>
+                </div>
                 <div class="groupe-champ">
                     <label>Montant ($)</label>
-                    <input type="number" id="input-montant" required placeholder="Ex: 95">
+                    <input type="number" id="input-montant" min="0.01" step="0.01" required placeholder="Ex: 95">
                 </div>
                 <button type="submit" class="bouton-valider">Enregistrer</button>
             </form>

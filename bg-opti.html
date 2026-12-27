@@ -450,7 +450,7 @@ body {
   line-height: 1;
 }
 
-/* Rangée inférieure : Résidence & occupation + Loyer Attendu */
+/* Rangée inférieure : Résidence & occupation + Loyers attendus */
 .rangee-statistiques {
   display: grid;
   grid-template-columns: 0.92fr 1.28fr;
@@ -493,7 +493,7 @@ body {
   color: #4d3e30;
 }
 
-/* Carte Loyer Attendu */
+/* Carte Loyers attendus */
 .titre-loyer-centre {
   width: 100%;
   text-align: center;
@@ -913,26 +913,26 @@ body {
 
             <article class="carte-interface carte-loyer-attendu">
               <div class="entete-carte">
-                <span class="titre-loyer-centre">Loyer Attendu</span>
+                <span class="titre-loyer-centre">Loyers attendus</span>
                 <span class="icone-calendrier" aria-hidden="true">◫</span>
               </div>
 
-              <div class="montant-attendu">$1350</div>
+              <div class="montant-attendu">1 350 $</div>
 
               <div class="sous-cartes-montants">
                 <div class="encaisse-bloc encaisse-bloc--paye">
-                  <span class="titre-encaisse">Total Encaisse</span>
-                  <strong class="valeur-encaisse">$600</strong>
+                  <span class="titre-encaisse">Total encaissé</span>
+                  <strong class="valeur-encaisse">600 $</strong>
                 </div>
                 <div class="encaisse-bloc encaisse-bloc--impaye">
-                  <span class="titre-encaisse">Non Encaisse</span>
-                  <strong class="valeur-encaisse">$750</strong>
+                  <span class="titre-encaisse">Reste à encaisser</span>
+                  <strong class="valeur-encaisse">750 $</strong>
                 </div>
               </div>
 
               <div class="pied-statuts-loyer">
-                <span class="statut-item">← 1 Locataire<br />à payer</span>
-                <span class="statut-item statut-item--droite">2 Locataires<br />en Retard</span>
+                <span class="statut-item">1 locataire<br />à jour</span>
+                <span class="statut-item statut-item--droite">2 locataires<br />à régulariser</span>
               </div>
             </article>
           </div>
@@ -944,34 +944,34 @@ body {
             <div class="entete-carte">
               <h2 class="titre-carte">
                 <span class="pastille-icone">▤</span>
-                <span>État de loyer</span>
+                <span>État des loyers</span>
               </h2>
             </div>
 
             <div class="tableau-loyers">
               <div class="ligne-loyer ligne-loyer--entete">
                 <span>Locataire</span>
-                <span>Résidence</span>
+                <span>Logement</span>
                 <span>Payé</span>
                 <span>Reste</span>
               </div>
               <div class="ligne-loyer">
-                <span class="nom-locataire">MBALA</span>
-                <span>Bureau</span>
-                <span>400$</span>
-                <span></span>
+                <span class="nom-locataire">Jonathan Mbala</span>
+                <span>Appt A1</span>
+                <span>400 $</span>
+                <span>—</span>
               </div>
               <div class="ligne-loyer">
-                <span class="nom-locataire">MENZUI</span>
-                <span>Chambre</span>
-                <span>200$</span>
-                <span>45</span>
+                <span class="nom-locataire">Sarah Mbuyi</span>
+                <span>Appt A2</span>
+                <span>200 $</span>
+                <span>150 $</span>
               </div>
               <div class="ligne-loyer">
-                <span class="nom-locataire">KAKU</span>
-                <span>Boutique</span>
-                <span>0$</span>
-                <span>600</span>
+                <span class="nom-locataire">Hervé Lumumba</span>
+                <span>Appt 3B</span>
+                <span>0 $</span>
+                <span>600 $</span>
               </div>
             </div>
           </article>
@@ -1009,7 +1009,7 @@ body {
 
             <div class="alerte-notification">
               <span class="pastille-info" aria-hidden="true">i</span>
-              <span class="texte-notification">MBALA a payé 400$</span>
+              <span class="texte-notification">Jonathan Mbala a payé 400 $</span>
             </div>
           </article>
         </aside>

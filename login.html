@@ -158,6 +158,16 @@
             box-shadow: 0 0 0 3px rgba(156, 116, 75, 0.16);
         }
 
+        .champ-saisie input.erreur {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.16);
+        }
+
+        .sous-titre-form.erreur {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
         .champ-saisie input::placeholder {
             color: var(--texte-gris);
         }
@@ -535,6 +545,218 @@
                 left: 24px;
             }
         }
+
+        /* --- Écran de bienvenue après connexion --- */
+        .ecran-bienvenue {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(255, 250, 244, 0.18), transparent 32%),
+                linear-gradient(135deg, #2d241c 0%, #6f5239 48%, #2d241c 100%);
+            transition: opacity 0.55s var(--courbe-douce),
+                        visibility 0.55s;
+        }
+
+        .ecran-bienvenue.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .ecran-bienvenue::before,
+        .ecran-bienvenue::after {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.28;
+            background: #c9a780;
+            animation: lueurBienvenue 5s ease-in-out infinite alternate;
+        }
+
+        .ecran-bienvenue::before {
+            top: -180px;
+            left: -160px;
+        }
+
+        .ecran-bienvenue::after {
+            right: -190px;
+            bottom: -210px;
+            animation-delay: -2.5s;
+        }
+
+        @keyframes lueurBienvenue {
+            from { transform: translate3d(-12px, -8px, 0) scale(0.92); }
+            to { transform: translate3d(16px, 12px, 0) scale(1.08); }
+        }
+
+        .contenu-bienvenue {
+            position: relative;
+            z-index: 1;
+            width: min(760px, calc(100% - 48px));
+            padding-bottom: 60px;
+            text-align: center;
+            color: #fffaf4;
+        }
+
+        .logo-bienvenue {
+            width: 92px;
+            height: 92px;
+            object-fit: contain;
+            margin-bottom: 18px;
+            opacity: 0;
+            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.28));
+            transform: translateY(14px) scale(0.92);
+        }
+
+        .ecran-bienvenue.visible .logo-bienvenue {
+            animation: apparitionLogo 0.9s var(--courbe-premium) 0.12s forwards;
+        }
+
+        @keyframes apparitionLogo {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .titre-bienvenue {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(44px, 7vw, 82px);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.035em;
+            opacity: 0;
+            transform: translateY(24px);
+        }
+
+        .ecran-bienvenue.visible .titre-bienvenue {
+            animation: apparitionTitre 1s var(--courbe-premium) 0.28s forwards;
+        }
+
+        @keyframes apparitionTitre {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .titre-bienvenue span {
+            display: inline-block;
+            color: #d9bb99;
+            font-style: italic;
+        }
+
+        .ligne-bienvenue {
+            display: block;
+            width: 68px;
+            height: 2px;
+            margin: 22px auto 0;
+            background: linear-gradient(90deg, transparent, #e5cba9, transparent);
+            transform: scaleX(0);
+        }
+
+        .ecran-bienvenue.visible .ligne-bienvenue {
+            animation: etendreLigne 0.8s var(--courbe-douce) 0.72s forwards;
+        }
+
+        @keyframes etendreLigne {
+            to { transform: scaleX(1); }
+        }
+
+        .texte-bienvenue-bas {
+            position: absolute;
+            left: 50%;
+            bottom: clamp(28px, 6vh, 64px);
+            z-index: 2;
+            width: min(620px, calc(100% - 48px));
+            margin: 0;
+            color: rgba(255, 250, 244, 0.82);
+            font-size: clamp(13px, 1.5vw, 16px);
+            line-height: 1.6;
+            letter-spacing: 0.08em;
+            text-align: center;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translate(-50%, 12px);
+        }
+
+        .ecran-bienvenue.visible .texte-bienvenue-bas {
+            animation: apparitionTexteBas 0.8s var(--courbe-douce) 0.95s forwards;
+        }
+
+        @keyframes apparitionTexteBas {
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        .barre-bienvenue {
+            position: absolute;
+            left: 50%;
+            bottom: 22px;
+            z-index: 2;
+            width: min(180px, 42vw);
+            height: 2px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: rgba(255, 250, 244, 0.16);
+            transform: translateX(-50%);
+        }
+
+        .barre-bienvenue::after {
+            content: "";
+            display: block;
+            width: 45%;
+            height: 100%;
+            background: #e5cba9;
+            transform: translateX(-110%);
+        }
+
+        .ecran-bienvenue.visible .barre-bienvenue::after {
+            animation: progressionBienvenue 2.1s var(--courbe-douce) 0.25s forwards;
+        }
+
+        @keyframes progressionBienvenue {
+            to { transform: translateX(220%); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ecran-bienvenue,
+            .ecran-bienvenue::before,
+            .ecran-bienvenue::after,
+            .logo-bienvenue,
+            .titre-bienvenue,
+            .ligne-bienvenue,
+            .texte-bienvenue-bas,
+            .barre-bienvenue::after {
+                animation: none !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .ecran-bienvenue.visible .logo-bienvenue,
+            .ecran-bienvenue.visible .titre-bienvenue,
+            .ecran-bienvenue.visible .ligne-bienvenue {
+                opacity: 1;
+                transform: none;
+            }
+
+            .ecran-bienvenue.visible .texte-bienvenue-bas {
+                opacity: 1;
+                transform: translateX(-50%);
+            }
+        }
     </style>
 </head>
 <body>
@@ -591,19 +813,31 @@
     <div class="conteneur" id="conteneur">
         <!-- Formulaire de Connexion -->
         <div class="boite-formulaire connexion">
-            <form action="#">
+            <form id="formulaireConnexion" novalidate>
                 <div class="marque-logo">
                     <img src="images/logo.png" alt="Propify">
                 </div>
                 <h1>Connexion</h1>
-                <p class="sous-titre-form">Accédez à votre tableau de bord locatif</p>
+                <p class="sous-titre-form" id="messageConnexion">
+                    Accédez à votre tableau de bord locatif
+                </p>
 
                 <div class="champ-saisie">
-                    <input type="text" placeholder="Nom d'utilisateur" required>
+                    <input
+                        type="text"
+                        id="champUsername"
+                        placeholder="Nom d'utilisateur"
+                        required
+                    >
                     <i class="fa-solid fa-user"></i>
                 </div>
                 <div class="champ-saisie">
-                    <input type="password" placeholder="Mot de passe" required>
+                    <input
+                        type="password"
+                        id="champPassword"
+                        placeholder="Mot de passe"
+                        required
+                    >
                     <i class="fa-solid fa-lock"></i>
                 </div>
                 <div class="lien-oublie">
@@ -690,41 +924,116 @@
         </div>
     </div>
 
-    <script>
-        const conteneur = document.getElementById('conteneur');
-        const boiteBascule = document.getElementById('boiteBascule');
-        const btnInscription = document.getElementById('btnInscription');
-        const btnConnexion = document.getElementById('btnConnexion');
+    <div class="ecran-bienvenue" id="ecranBienvenue" aria-hidden="true" aria-live="polite">
+        <div class="contenu-bienvenue">
+            <img src="images/logo.png" alt="" class="logo-bienvenue">
+            <h2 class="titre-bienvenue">Bienvenue dans <span>Propify</span></h2>
+            <span class="ligne-bienvenue" aria-hidden="true"></span>
+        </div>
+        <p class="texte-bienvenue-bas">
+            Votre espace de gestion locative est prêt — tout est réuni pour avancer sereinement.
+        </p>
+        <span class="barre-bienvenue" aria-hidden="true"></span>
+    </div>
 
-        btnInscription.addEventListener('click', () => {
+    <script>
+        // Éléments utilisés par la connexion
+        var formulaireConnexion = document.getElementById('formulaireConnexion');
+        var champUsername = document.getElementById('champUsername');
+        var champPassword = document.getElementById('champPassword');
+        var messageConnexion = document.getElementById('messageConnexion');
+        var ecranBienvenue = document.getElementById('ecranBienvenue');
+        var texteInitialConnexion = messageConnexion.textContent;
+        var temporisationRedirection;
+
+        // Remet l'écran de connexion dans son état initial
+        function reinitialiserEcranBienvenue() {
+            ecranBienvenue.classList.remove('visible');
+            ecranBienvenue.setAttribute('aria-hidden', 'true');
+            formulaireConnexion.removeAttribute('aria-busy');
+            var elements = document.querySelectorAll('.bouton, .champ-saisie input');
+            for (var i = 0; i < elements.length; i++) {
+                elements[i].disabled = false;
+            }
+        }
+
+        window.addEventListener('pageshow', function() {
+            clearTimeout(temporisationRedirection);
+            reinitialiserEcranBienvenue();
+        });
+
+        function gererSaisie(champ) {
+            champ.addEventListener('input', function() {
+                champ.classList.remove('erreur');
+                messageConnexion.textContent = texteInitialConnexion;
+                messageConnexion.classList.remove('erreur');
+            });
+        }
+
+        gererSaisie(champUsername);
+        gererSaisie(champPassword);
+
+        formulaireConnexion.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var champUser = champUsername.value.trim().toLowerCase();
+            var champPass = champPassword.value;
+
+            if (champUser === 'dayan' && champPass === 'smash') {
+                formulaireConnexion.setAttribute('aria-busy', 'true');
+                ecranBienvenue.classList.add('visible');
+                ecranBienvenue.setAttribute('aria-hidden', 'false');
+                var elements = document.querySelectorAll('.bouton, .champ-saisie input');
+                for (var i = 0; i < elements.length; i++) {
+                    elements[i].disabled = true;
+                }
+                temporisationRedirection = setTimeout(function() {
+                    window.location.href = 'bg.html';
+                }, 3000);
+                return;
+            }
+
+            champUsername.classList.add('erreur');
+            champPassword.classList.add('erreur');
+            messageConnexion.textContent = "Nom d'utilisateur ou mot de passe incorrect.";
+            messageConnexion.classList.add('erreur');
+        });
+
+        // Gestion du changement entre connexion et inscription
+        var conteneur = document.getElementById('conteneur');
+        var boiteBascule = document.getElementById('boiteBascule');
+        var btnInscription = document.getElementById('btnInscription');
+        var btnConnexion = document.getElementById('btnConnexion');
+
+        btnInscription.addEventListener('click', function() {
             boiteBascule.classList.remove('vers-gauche');
             boiteBascule.classList.add('vers-droite');
             conteneur.classList.add('actif');
         });
 
-        btnConnexion.addEventListener('click', () => {
+        btnConnexion.addEventListener('click', function() {
             boiteBascule.classList.remove('vers-droite');
             boiteBascule.classList.add('vers-gauche');
             conteneur.classList.remove('actif');
         });
 
-        const diapos = document.querySelectorAll('.diapo');
-        const points = document.querySelectorAll('.point');
-        let indexActuel = 0;
-        let intervalleDiapo;
+        // Diaporama simple
+        var diapos = document.querySelectorAll('.diapo');
+        var points = document.querySelectorAll('.point');
+        var indexActuel = 0;
+        var intervalleDiapo;
 
         function afficherDiapo(index) {
-            diapos.forEach((diapo, i) => {
-                diapo.classList.toggle('visible', i === index);
-            });
-            points.forEach((point, i) => {
-                point.classList.toggle('actif', i === index);
-            });
+            for (var i = 0; i < diapos.length; i++) {
+                diapos[i].classList.toggle('visible', i === index);
+            }
+            for (var i = 0; i < points.length; i++) {
+                points[i].classList.toggle('actif', i === index);
+            }
             indexActuel = index;
         }
 
         function diapoSuivante() {
-            const prochainIndex = (indexActuel + 1) % diapos.length;
+            var prochainIndex = (indexActuel + 1) % diapos.length;
             afficherDiapo(prochainIndex);
         }
 
@@ -732,14 +1041,14 @@
             intervalleDiapo = setInterval(diapoSuivante, 5500);
         }
 
-        points.forEach((point) => {
-            point.addEventListener('click', () => {
-                const indexChoisi = Number(point.getAttribute('data-index'));
+        for (var i = 0; i < points.length; i++) {
+            points[i].addEventListener('click', function() {
+                var indexChoisi = Number(this.getAttribute('data-index'));
                 afficherDiapo(indexChoisi);
                 clearInterval(intervalleDiapo);
                 demarrerDiaporama();
             });
-        });
+        }
 
         demarrerDiaporama();
     </script>

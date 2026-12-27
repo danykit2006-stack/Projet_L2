@@ -1083,8 +1083,8 @@
   </div>
 
   <script>
-    // --- BASE DE DONNÉES RELATIONNELLE INITIALE ---
-    const defaultData = {
+    // --- BASE DE DONNÉES INITIALE ---
+    var defaultData = {
       rate: 1,
       residences: [
         { id: 101, name: "Résidence Les Palmiers", owner: "M. Kabamba", type: "Immeuble / Résidence", commune: "Limete", capacity: 6, address: "12ème Rue Résidentiel, N°45" },
@@ -1134,71 +1134,77 @@
       ]
     };
 
-    let db = JSON.parse(localStorage.getItem('immogest_v3_db')) || defaultData;
-    const legacyRate = Number(db.rate) || 1;
+    var db = JSON.parse(localStorage.getItem('immogest_v3_db')) || defaultData;
+    var legacyRate = Number(db.rate) || 1;
     if (legacyRate !== 1) {
       db.rate = 1;
       if (Array.isArray(db.tenants)) {
-        db.tenants.forEach(tenant => {
+        for (var i = 0; i < db.tenants.length; i++) {
+          var tenant = db.tenants[i];
           if (tenant.currency !== "USD") {
             tenant.rent = Number(tenant.rent || 0) / legacyRate;
             tenant.currency = "USD";
           }
-        });
+        }
       }
       if (Array.isArray(db.payments)) {
-        db.payments.forEach(payment => {
+        for (var i = 0; i < db.payments.length; i++) {
+          var payment = db.payments[i];
           if (payment.currency !== "USD") {
-            const usdAmount = Number(payment.amount || 0) / legacyRate;
+            var usdAmount = Number(payment.amount || 0) / legacyRate;
             payment.amount = usdAmount;
             payment.usdEquivalent = usdAmount;
             payment.currency = "USD";
           }
-        });
+        }
       }
       localStorage.setItem('immogest_v3_db', JSON.stringify(db));
     }
-    let tempUploads = { avatar: "", docImage: "", inspectionPhotos: [] };
+
+    var tempUploads = { avatar: "", docImage: "", inspectionPhotos: [] };
 
     function saveDB() {
       localStorage.setItem('immogest_v3_db', JSON.stringify(db));
     }
 
-    // --- GESTION DES UPLOADS IMAGES ---
+    // --- UPLOADS D'IMAGES ---
     function handleSingleImage(input, previewId) {
-      const file = input.files[0];
+      var file = input.files[0];
       if (!file) return;
-      const reader = new FileReader();
+      var reader = new FileReader();
       reader.onload = function(e) {
         if (previewId === 'avatarPreview') tempUploads.avatar = e.target.result;
         if (previewId === 'docPreview') tempUploads.docImage = e.target.result;
-        document.getElementById(previewId).innerHTML = `<img src="${e.target.result}" class="photo-thumb">`;
+        document.getElementById(previewId).innerHTML = '<img src="' + e.target.result + '" class="photo-thumb">';
       };
       reader.readAsDataURL(file);
     }
 
     function handleMultipleImages(input, previewId) {
       tempUploads.inspectionPhotos = [];
-      const container = document.getElementById(previewId);
+      var container = document.getElementById(previewId);
       container.innerHTML = "";
-      Array.from(input.files).forEach(file => {
-        const reader = new FileReader();
+      var files = input.files;
+      for (var i = 0; i < files.length; i++) {
+        var reader = new FileReader();
         reader.onload = function(e) {
           tempUploads.inspectionPhotos.push(e.target.result);
-          container.innerHTML += `<img src="${e.target.result}" class="photo-thumb">`;
+          container.innerHTML += '<img src="' + e.target.result + '" class="photo-thumb">';
         };
-        reader.readAsDataURL(file);
-      });
+        reader.readAsDataURL(files[i]);
+      }
     }
 
-    // --- NAVIGATION & MODALS ---
+    // --- NAVIGATION ---
     function switchView(viewName, btn) {
-      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(`view-${viewName}`).classList.add('active');
+      var sections = document.querySelectorAll('.view-section');
+      var navButtons = document.querySelectorAll('.nav-btn');
+      for (var i = 0; i < sections.length; i++) sections[i].classList.remove('active');
+      for (var i = 0; i < navButtons.length; i++) navButtons[i].classList.remove('active');
+      document.getElementById('view-' + viewName).classList.add('active');
       btn.classList.add('active');
 
-      const titles = {
+      var titles = {
         dashboard: ["Tableau de Bord Financier", "Vue consolidée des résidences, locataires et encaissements"],
         residences: ["Résidences", "Gestion des résidences, immeubles et parcelles des bailleurs"],
         tenants: ["Dossiers Locataires", "Fiches complètes d'identité, baux, pièces justificatives et états des lieux"],
@@ -1221,10 +1227,12 @@
     }
 
     function goWizardStep(stepNum) {
-      document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.w-tab').forEach(t => t.classList.remove('active'));
-      document.getElementById(`step-${stepNum}`).classList.add('active');
-      document.querySelectorAll('.w-tab')[stepNum - 1].classList.add('active');
+      var steps = document.querySelectorAll('.wizard-step');
+      var tabs = document.querySelectorAll('.w-tab');
+      for (var i = 0; i < steps.length; i++) steps[i].classList.remove('active');
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+      document.getElementById('step-' + stepNum).classList.add('active');
+      tabs[stepNum - 1].classList.add('active');
     }
 
     function openNewTenantModal() {
@@ -1238,25 +1246,27 @@
       document.getElementById('docPreview').innerHTML = "";
       document.getElementById('inspectionPreview').innerHTML = "";
 
-      const today = new Date().toISOString().split('T')[0];
+      var today = new Date().toISOString().split('T')[0];
       document.getElementById('tMoveInDate').value = today;
       document.getElementById('tLeaseStart').value = today;
 
-      document.getElementById('tResidenceSelect').innerHTML = db.residences
-        .map(r => `<option value="${r.id}">${r.name} (${r.owner} — ${r.commune})</option>`)
-        .join('');
-
+      var options = "";
+      for (var i = 0; i < db.residences.length; i++) {
+        var residence = db.residences[i];
+        options += '<option value="' + residence.id + '">' + residence.name + ' (' + residence.owner + ' — ' + residence.commune + ')</option>';
+      }
+      document.getElementById('tResidenceSelect').innerHTML = options;
       recalcFinancialPreview();
       goWizardStep(1);
       document.getElementById('tenantModal').classList.add('open');
     }
 
     function recalcFinancialPreview() {
-      const rent = parseFloat(document.getElementById('tRentAmount').value) || 0;
-      const paid = parseFloat(document.getElementById('tInitialRentPaid').value) || 0;
-      const curr = document.getElementById('tCurrency').value;
-      const bal = Math.max(0, rent - paid);
-      document.getElementById('tInitialBalance').value = `${bal.toLocaleString()} ${curr}`;
+      var rent = parseFloat(document.getElementById('tRentAmount').value) || 0;
+      var paid = parseFloat(document.getElementById('tInitialRentPaid').value) || 0;
+      var curr = document.getElementById('tCurrency').value;
+      var bal = Math.max(0, rent - paid);
+      document.getElementById('tInitialBalance').value = bal.toLocaleString() + ' ' + curr;
     }
 
     function updateRate(newRate) {
@@ -1265,38 +1275,73 @@
       renderAll();
     }
 
-    // --- HELPERS RELATIONNELS ---
-    function getFullName(t) {
-      return `${t.lastName.toUpperCase()} ${t.middleName} ${t.firstName}`;
+    // --- RECHERCHES SIMples ---
+    function findTenant(id) {
+      for (var i = 0; i < db.tenants.length; i++) {
+        if (db.tenants[i].id === id) return db.tenants[i];
+      }
+      return null;
     }
 
-    function getLocationLabel(t) {
-      const r = db.residences.find(x => x.id === t.residenceId);
-      return `${r ? r.name : 'Résidence'} — ${t.apartment}`;
+    function findResidence(id) {
+      for (var i = 0; i < db.residences.length; i++) {
+        if (db.residences[i].id === id) return db.residences[i];
+      }
+      return null;
+    }
+
+    function findPayment(id) {
+      for (var i = 0; i < db.payments.length; i++) {
+        if (db.payments[i].id === id) return db.payments[i];
+      }
+      return null;
+    }
+
+    function findTicket(id) {
+      for (var i = 0; i < db.tickets.length; i++) {
+        if (db.tickets[i].id === id) return db.tickets[i];
+      }
+      return null;
+    }
+
+    function getFullName(tenant) {
+      return tenant.lastName.toUpperCase() + ' ' + tenant.middleName + ' ' + tenant.firstName;
+    }
+
+    function getLocationLabel(tenant) {
+      var residence = findResidence(tenant.residenceId);
+      var name = 'Résidence';
+      if (residence) name = residence.name;
+      return name + ' — ' + tenant.apartment;
     }
 
     function getResidenceOwner(residenceId) {
-      const r = db.residences.find(x => x.id === residenceId);
-      return r ? r.owner : "Propriétaire";
+      var residence = findResidence(residenceId);
+      if (residence) return residence.owner;
+      return "Propriétaire";
     }
 
-    function getRentUsd(t) {
-      return t.rent;
+    function getRentUsd(tenant) {
+      return tenant.rent;
     }
 
-    function getTenantPaidForMonth(tenantId, month = "Novembre 2026") {
-      return db.payments
-        .filter(p => p.tenantId === tenantId && p.month === month)
-        .reduce((sum, p) => sum + p.usdEquivalent, 0);
+    function getTenantPaidForMonth(tenantId, month) {
+      if (!month) month = "Novembre 2026";
+      var total = 0;
+      for (var i = 0; i < db.payments.length; i++) {
+        var payment = db.payments[i];
+        if (payment.tenantId === tenantId && payment.month === month) total += payment.usdEquivalent;
+      }
+      return total;
     }
 
     function getLateStatus(tenant, balance) {
-      const currentDay = 22;
+      var currentDay = 22;
       if (balance <= 0.01) return { label: "Soldé", class: "badge-paid", penalty: 0 };
       if (currentDay > tenant.dueDay) {
-        const daysLate = currentDay - tenant.dueDay;
-        const penalty = Math.round(balance * 0.05);
-        return { label: `Retard (${daysLate}j) +$${penalty} pén.`, class: "badge-late", penalty };
+        var daysLate = currentDay - tenant.dueDay;
+        var penalty = Math.round(balance * 0.05);
+        return { label: "Retard (" + daysLate + "j) +$" + penalty + " pén.", class: "badge-late", penalty: penalty };
       }
       return { label: "Paiement Partiel", class: "badge-partial", penalty: 0 };
     }
@@ -1304,213 +1349,202 @@
     // --- RENDU GLOBAL ---
     function renderAll() {
       document.getElementById('exchangeRate').value = db.rate;
-      const selectedOwner = document.getElementById('ownerFilter').value;
+      var selectedOwner = document.getElementById('ownerFilter').value;
+      var owners = [];
+      for (var i = 0; i < db.residences.length; i++) {
+        var owner = db.residences[i].owner;
+        if (owners.indexOf(owner) === -1) owners.push(owner);
+      }
 
-      const owners = [...new Set(db.residences.map(r => r.owner))];
-      document.getElementById('ownerFilter').innerHTML =
-        `<option value="ALL">🏢 Tous les Propriétaires (${owners.length})</option>` +
-        owners.map(o => `<option value="${o}" ${o === selectedOwner ? 'selected' : ''}>👤 ${o}</option>`).join('');
+      var ownerOptions = '<option value="ALL">🏢 Tous les Propriétaires (' + owners.length + ')</option>';
+      for (var i = 0; i < owners.length; i++) {
+        var selected = "";
+        if (owners[i] === selectedOwner) selected = ' selected';
+        ownerOptions += '<option value="' + owners[i] + '"' + selected + '>👤 ' + owners[i] + '</option>';
+      }
+      document.getElementById('ownerFilter').innerHTML = ownerOptions;
 
-      const filteredResidences = selectedOwner === "ALL" ? db.residences : db.residences.filter(r => r.owner === selectedOwner);
-      const resIds = filteredResidences.map(r => r.id);
-      const filteredTenants = db.tenants.filter(t => resIds.includes(t.residenceId));
-      const tenantIds = filteredTenants.map(t => t.id);
+      var filteredResidences = [];
+      for (var i = 0; i < db.residences.length; i++) {
+        if (selectedOwner === "ALL" || db.residences[i].owner === selectedOwner) filteredResidences.push(db.residences[i]);
+      }
+      var resIds = [];
+      for (var i = 0; i < filteredResidences.length; i++) resIds.push(filteredResidences[i].id);
 
-      // KPIs
-      document.getElementById('kpiResidencesCount').innerText = `${filteredResidences.length} Bien(s)`;
-      document.getElementById('kpiTenantsCount').innerText = `${filteredTenants.length} locataire(s) actif(s)`;
+      var filteredTenants = [];
+      var tenantIds = [];
+      for (var i = 0; i < db.tenants.length; i++) {
+        if (resIds.indexOf(db.tenants[i].residenceId) !== -1) {
+          filteredTenants.push(db.tenants[i]);
+          tenantIds.push(db.tenants[i].id);
+        }
+      }
 
-      let totalExpected = 0, totalCollected = 0, lateCount = 0;
-      filteredTenants.forEach(t => {
-        const rentUsd = getRentUsd(t);
-        const paid = getTenantPaidForMonth(t.id);
-        const bal = Math.max(0, rentUsd - paid);
-        totalExpected += rentUsd;
+      var totalExpected = 0;
+      var totalCollected = 0;
+      var lateCount = 0;
+      for (var i = 0; i < filteredTenants.length; i++) {
+        var tenant = filteredTenants[i];
+        var rent = getRentUsd(tenant);
+        var paid = getTenantPaidForMonth(tenant.id);
+        var balance = Math.max(0, rent - paid);
+        totalExpected += rent;
         totalCollected += paid;
-        if (bal > 0.01 && 22 > t.dueDay) lateCount++;
-      });
+        if (balance > 0.01 && 22 > tenant.dueDay) lateCount++;
+      }
 
-      const remaining = Math.max(0, totalExpected - totalCollected);
-      const pct = totalExpected > 0 ? Math.round((totalCollected / totalExpected) * 100) : 0;
+      var remaining = Math.max(0, totalExpected - totalCollected);
+      var pct = 0;
+      if (totalExpected > 0) pct = Math.round((totalCollected / totalExpected) * 100);
+      document.getElementById('kpiResidencesCount').innerText = filteredResidences.length + ' Bien(s)';
+      document.getElementById('kpiTenantsCount').innerText = filteredTenants.length + ' locataire(s) actif(s)';
+      document.getElementById('kpiExpected').innerText = '$' + totalExpected.toFixed(0);
+      document.getElementById('kpiExpectedUsd').innerText = totalExpected.toFixed(0) + ' USD';
+      document.getElementById('kpiCollected').innerText = '$' + totalCollected.toFixed(2);
+      document.getElementById('kpiRatePercent').innerText = pct + '% de recouvrement';
+      document.getElementById('kpiRemaining').innerText = '$' + remaining.toFixed(2);
+      document.getElementById('kpiLateCount').innerText = lateCount + ' locataire(s) en retard';
 
-      document.getElementById('kpiExpected').innerText = `$${totalExpected.toFixed(0)}`;
-      document.getElementById('kpiExpectedUsd').innerText = `${totalExpected.toFixed(0)} USD`;
-      document.getElementById('kpiCollected').innerText = `$${totalCollected.toFixed(2)}`;
-      document.getElementById('kpiRatePercent').innerText = `${pct}% de recouvrement`;
-      document.getElementById('kpiRemaining').innerText = `$${remaining.toFixed(2)}`;
-      document.getElementById('kpiLateCount').innerText = `${lateCount} locataire(s) en retard`;
+      // Tableau du tableau de bord
+      var dashboardHtml = "";
+      for (var i = 0; i < filteredTenants.length; i++) {
+        var tenant = filteredTenants[i];
+        var rent = getRentUsd(tenant);
+        var paid = getTenantPaidForMonth(tenant.id);
+        var balance = Math.max(0, rent - paid);
+        var status = getLateStatus(tenant, balance);
+        var progress = 0;
+        if (rent > 0) progress = Math.min(100, Math.round((paid / rent) * 100));
+        var avatar = '<div class="avatar">' + tenant.lastName[0] + tenant.firstName[0] + '</div>';
+        if (tenant.avatar) avatar = '<img src="' + tenant.avatar + '" class="avatar">';
+        var payButton = "";
+        if (balance > 0.01) payButton = '<button class="btn btn-success btn-sm" onclick="quickPay(' + tenant.id + ', ' + balance.toFixed(2) + ')">Encaisser</button>';
+        var balanceColor = 'var(--accent)';
+        if (balance > 0.01) balanceColor = 'var(--danger)';
+        dashboardHtml += '<tr><td><div style="display:flex; align-items:center; gap:10px;">' + avatar +
+          '<div><strong>' + getFullName(tenant) + '</strong><br><span style="font-size:11px; color:var(--text-muted)">' + tenant.phone1 + '</span></div></div></td>' +
+          '<td>' + getLocationLabel(tenant) + '</td><td><strong>$' + rent.toFixed(0) + '</strong> <span style="font-size:11px;color:var(--text-muted)">(' + tenant.rent + ' ' + tenant.currency + ')</span></td>' +
+          '<td>$' + paid.toFixed(2) + '<div class="progress-bg"><div class="progress-fill" style="width:' + progress + '%"></div></div></td>' +
+          '<td style="color:' + balanceColor + '; font-weight:600;">$' + balance.toFixed(2) + '</td>' +
+          '<td><span class="badge ' + status.class + '">' + status.label + '</span></td>' +
+          '<td><button class="btn btn-ghost btn-sm" onclick="viewDossier(' + tenant.id + ')">Dossier</button>' + payButton + '</td></tr>';
+      }
+      document.getElementById('dashboardTableBody').innerHTML = dashboardHtml;
 
-      // Dashboard Table
-      document.getElementById('dashboardTableBody').innerHTML = filteredTenants.map(t => {
-        const rentUsd = getRentUsd(t);
-        const paid = getTenantPaidForMonth(t.id);
-        const bal = Math.max(0, rentUsd - paid);
-        const status = getLateStatus(t, bal);
-        const progress = Math.min(100, Math.round((paid / rentUsd) * 100));
+      // Grille des résidences
+      var residencesHtml = "";
+      for (var i = 0; i < filteredResidences.length; i++) {
+        var residence = filteredResidences[i];
+        var occupantsHtml = "";
+        var occupantCount = 0;
+        for (var j = 0; j < db.tenants.length; j++) {
+          var tenant = db.tenants[j];
+          if (tenant.residenceId === residence.id) {
+            occupantCount++;
+            occupantsHtml += '<div class="tenant-chip"><div><strong>' + tenant.apartment + '</strong> — ' + getFullName(tenant) +
+              '</div><span class="badge badge-paid">' + tenant.rent + ' ' + tenant.currency + '</span></div>';
+          }
+        }
+        if (occupantCount === 0) occupantsHtml = '<div style="font-size:12px; color:var(--text-muted); font-style:italic; padding:8px 0;">Aucun locataire enregistré dans cette résidence.</div>';
+        residencesHtml += '<div class="res-card"><div><div class="res-header"><div><h4 style="font-size:16px;">🏢 ' + residence.name +
+          '</h4><span style="font-size:12px; color:var(--text-muted);">' + residence.type + ' • ' + residence.commune + '</span><br><span style="font-size:11px; color:var(--text-muted);">' +
+          residence.address + '</span></div><span class="badge badge-info">' + residence.owner + '</span></div>' +
+          '<div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Occupation : <strong>' + occupantCount + ' / ' + residence.capacity +
+          '</strong> logement(s) occupé(s)</div>' + occupantsHtml + '</div><div style="margin-top:14px; display:flex; justify-content:flex-end;">' +
+          '<button class="btn btn-ghost btn-sm" onclick="openTenantForResidence(' + residence.id + ')">+ Placer un locataire ici</button></div></div>';
+      }
+      document.getElementById('residencesGrid').innerHTML = residencesHtml;
 
-        return `
-          <tr>
-            <td>
-              <div style="display:flex; align-items:center; gap:10px;">
-                ${t.avatar ? `<img src="${t.avatar}" class="avatar">` : `<div class="avatar">${t.lastName[0]}${t.firstName[0]}</div>`}
-                <div>
-                  <strong>${getFullName(t)}</strong><br>
-                  <span style="font-size:11px; color:var(--text-muted)">${t.phone1}</span>
-                </div>
-              </div>
-            </td>
-            <td>${getLocationLabel(t)}</td>
-            <td><strong>$${rentUsd.toFixed(0)}</strong> <span style="font-size:11px;color:var(--text-muted)">(${t.rent} ${t.currency})</span></td>
-            <td>
-              $${paid.toFixed(2)}
-              <div class="progress-bg"><div class="progress-fill" style="width:${progress}%"></div></div>
-            </td>
-            <td style="color:${bal > 0.01 ? 'var(--danger)' : 'var(--accent)'}; font-weight:600;">$${bal.toFixed(2)}</td>
-            <td><span class="badge ${status.class}">${status.label}</span></td>
-            <td>
-              <button class="btn btn-ghost btn-sm" onclick="viewDossier(${t.id})">Dossier</button>
-              ${bal > 0.01 ? `<button class="btn btn-success btn-sm" onclick="quickPay(${t.id}, ${bal.toFixed(2)})">Encaisser</button>` : ''}
-            </td>
-          </tr>
-        `;
-      }).join('');
+      // Tableau des locataires
+      var tenantsHtml = "";
+      for (var i = 0; i < filteredTenants.length; i++) {
+        var tenant = filteredTenants[i];
+        var avatar = '<div class="avatar">' + tenant.lastName[0] + tenant.firstName[0] + '</div>';
+        if (tenant.avatar) avatar = '<img src="' + tenant.avatar + '" class="avatar">';
+        tenantsHtml += '<tr><td><div style="display:flex; align-items:center; gap:10px;">' + avatar +
+          '<div><strong>' + getFullName(tenant) + '</strong><br><span style="font-size:11px; color:var(--text-muted)">' + tenant.gender + ' • ' + tenant.nationality + ' • ' + tenant.marital +
+          '</span></div></div></td><td>' + tenant.phone1 + '<br><span style="font-size:11px; color:var(--warning)">Urgence: ' + tenant.emergName + ' (' + tenant.emergPhone +
+          ')</span></td><td><strong>' + tenant.docType + '</strong><br><span style="font-size:11px; color:var(--text-muted)">N° ' + tenant.docNumber +
+          '</span></td><td>' + getLocationLabel(tenant) + '</td><td><strong>' + tenant.rent + ' ' + tenant.currency + '</strong> / ' + tenant.frequency +
+          '<br><span style="font-size:11px; color:var(--text-muted)">Bail: ' + tenant.leaseDuration + ' (Éch. le ' + tenant.dueDay +
+          ')</span></td><td><span class="badge badge-paid">' + tenant.depositPaid + ' ' + tenant.currency + '</span></td>' +
+          '<td><button class="btn btn-primary btn-sm" onclick="viewDossier(' + tenant.id + ')">👁️ Fiche</button>' +
+          '<button class="btn btn-ghost btn-sm" onclick="archiveTenant(' + tenant.id + ')">Clôturer</button></td></tr>';
+      }
+      document.getElementById('tenantsTableBody').innerHTML = tenantsHtml;
 
-      // Résidences Grid
-      document.getElementById('residencesGrid').innerHTML = filteredResidences.map(r => {
-        const occupants = db.tenants.filter(t => t.residenceId === r.id);
-        return `
-          <div class="res-card">
-            <div>
-              <div class="res-header">
-                <div>
-                  <h4 style="font-size:16px;">🏢 ${r.name}</h4>
-                  <span style="font-size:12px; color:var(--text-muted);">${r.type} • ${r.commune}</span><br>
-                  <span style="font-size:11px; color:var(--text-muted);">${r.address}</span>
-                </div>
-                <span class="badge badge-info">${r.owner}</span>
-              </div>
-              <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
-                Occupation : <strong>${occupants.length} / ${r.capacity}</strong> logement(s) occupé(s)
-              </div>
-              ${occupants.length > 0 ? occupants.map(t => `
-                <div class="tenant-chip">
-                  <div>
-                    <strong>${t.apartment}</strong> — ${getFullName(t)}
-                  </div>
-                  <span class="badge badge-paid">${t.rent} ${t.currency}</span>
-                </div>
-              `).join('') : `<div style="font-size:12px; color:var(--text-muted); font-style:italic; padding:8px 0;">Aucun locataire enregistré dans cette résidence.</div>`}
-            </div>
-            <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-              <button class="btn btn-ghost btn-sm" onclick="openTenantForResidence(${r.id})">+ Placer un locataire ici</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      // Tableau des paiements
+      var paymentsHtml = "";
+      for (var i = db.payments.length - 1; i >= 0; i--) {
+        var payment = db.payments[i];
+        if (tenantIds.indexOf(payment.tenantId) === -1) continue;
+        var tenant = findTenant(payment.tenantId);
+        var tenantName = 'Locataire';
+        if (tenant) tenantName = getFullName(tenant);
+        paymentsHtml += '<tr><td><strong>' + payment.id + '</strong></td><td>' + payment.date + '</td><td>' + tenantName + '</td><td>' + payment.month +
+          '</td><td><strong>' + payment.amount.toLocaleString() + ' ' + payment.currency + '</strong></td><td>$' + payment.usdEquivalent.toFixed(2) +
+          '</td><td>' + payment.method + '</td><td><button class="btn btn-primary btn-sm" onclick="showReceipt(\'' + payment.id + '\')">📄 Reçu PDF</button></td></tr>';
+      }
+      document.getElementById('paymentsTableBody').innerHTML = paymentsHtml;
 
-      // Table Dossiers Locataires
-      document.getElementById('tenantsTableBody').innerHTML = filteredTenants.map(t => `
-        <tr>
-          <td>
-            <div style="display:flex; align-items:center; gap:10px;">
-              ${t.avatar ? `<img src="${t.avatar}" class="avatar">` : `<div class="avatar">${t.lastName[0]}${t.firstName[0]}</div>`}
-              <div>
-                <strong>${getFullName(t)}</strong><br>
-                <span style="font-size:11px; color:var(--text-muted)">${t.gender} • ${t.nationality} • ${t.marital}</span>
-              </div>
-            </div>
-          </td>
-          <td>
-            ${t.phone1}<br>
-            <span style="font-size:11px; color:var(--warning)">Urgence: ${t.emergName} (${t.emergPhone})</span>
-          </td>
-          <td>
-            <strong>${t.docType}</strong><br>
-            <span style="font-size:11px; color:var(--text-muted)">N° ${t.docNumber}</span>
-          </td>
-          <td>${getLocationLabel(t)}</td>
-          <td>
-            <strong>${t.rent} ${t.currency}</strong> / ${t.frequency}<br>
-            <span style="font-size:11px; color:var(--text-muted)">Bail: ${t.leaseDuration} (Éch. le ${t.dueDay})</span>
-          </td>
-          <td><span class="badge badge-paid">${t.depositPaid} ${t.currency}</span></td>
-          <td>
-            <button class="btn btn-primary btn-sm" onclick="viewDossier(${t.id})">👁️ Fiche</button>
-            <button class="btn btn-ghost btn-sm" onclick="archiveTenant(${t.id})">Clôturer</button>
-          </td>
-        </tr>
-      `).join('');
+      // Tableau des compteurs
+      var metersHtml = "";
+      for (var i = db.meters.length - 1; i >= 0; i--) {
+        var meter = db.meters[i];
+        if (tenantIds.indexOf(meter.tenantId) === -1) continue;
+        var tenant = findTenant(meter.tenantId);
+        var tenantName = "";
+        var location = "";
+        if (tenant) {
+          tenantName = getFullName(tenant);
+          location = getLocationLabel(tenant);
+        }
+        metersHtml += '<tr><td>' + meter.date + '</td><td><strong>' + tenantName + '</strong><br><span style="font-size:11px;color:var(--text-muted)">' +
+          location + '</span></td><td>' + meter.type + '</td><td>' + meter.prev + '</td><td>' + meter.curr + '</td><td><strong>' +
+          (meter.curr - meter.prev) + ' unités</strong></td><td style="color:var(--warning); font-weight:700;">$' + meter.total.toFixed(2) + '</td></tr>';
+      }
+      document.getElementById('metersTableBody').innerHTML = metersHtml;
 
-      // Table Paiements
-      const filteredPayments = db.payments.filter(p => tenantIds.includes(p.tenantId));
-      document.getElementById('paymentsTableBody').innerHTML = filteredPayments.slice().reverse().map(p => {
-        const t = db.tenants.find(x => x.id === p.tenantId);
-        return `
-          <tr>
-            <td><strong>${p.id}</strong></td>
-            <td>${p.date}</td>
-            <td>${t ? getFullName(t) : 'Locataire'}</td>
-            <td>${p.month}</td>
-            <td><strong>${p.amount.toLocaleString()} ${p.currency}</strong></td>
-            <td>$${p.usdEquivalent.toFixed(2)}</td>
-            <td>${p.method}</td>
-            <td><button class="btn btn-primary btn-sm" onclick="showReceipt('${p.id}')">📄 Reçu PDF</button></td>
-          </tr>
-        `;
-      }).join('');
+      // Tableau des incidents
+      var ticketsHtml = "";
+      for (var i = db.tickets.length - 1; i >= 0; i--) {
+        var ticket = db.tickets[i];
+        if (tenantIds.indexOf(ticket.tenantId) === -1) continue;
+        var tenant = findTenant(ticket.tenantId);
+        var location = "";
+        if (tenant) location = getLocationLabel(tenant);
+        var badgeClass = 'badge-partial';
+        var resolveButton = '<button class="btn btn-success btn-sm" onclick="resolveTicket(' + ticket.id + ')">Résoudre</button>';
+        if (ticket.status === "Résolu") {
+          badgeClass = 'badge-paid';
+          resolveButton = '✓';
+        }
+        ticketsHtml += '<tr><td>' + ticket.date + '</td><td><strong>' + location + '</strong></td><td>' + ticket.desc + '</td><td>$' + ticket.cost +
+          '</td><td>' + ticket.payer + '</td><td><span class="badge ' + badgeClass + '">' + ticket.status + '</span></td><td>' + resolveButton + '</td></tr>';
+      }
+      document.getElementById('ticketsTableBody').innerHTML = ticketsHtml;
 
-      // Table Compteurs
-      document.getElementById('metersTableBody').innerHTML = db.meters.filter(m => tenantIds.includes(m.tenantId)).slice().reverse().map(m => {
-        const t = db.tenants.find(x => x.id === m.tenantId);
-        return `
-          <tr>
-            <td>${m.date}</td>
-            <td><strong>${t ? getFullName(t) : ''}</strong><br><span style="font-size:11px;color:var(--text-muted)">${t ? getLocationLabel(t) : ''}</span></td>
-            <td>${m.type}</td>
-            <td>${m.prev}</td>
-            <td>${m.curr}</td>
-            <td><strong>${m.curr - m.prev} unités</strong></td>
-            <td style="color:var(--warning); font-weight:700;">$${m.total.toFixed(2)}</td>
-          </tr>
-        `;
-      }).join('');
-
-      // Table Tickets
-      document.getElementById('ticketsTableBody').innerHTML = db.tickets.filter(k => tenantIds.includes(k.tenantId)).slice().reverse().map(k => {
-        const t = db.tenants.find(x => x.id === k.tenantId);
-        const isRes = k.status === "Résolu";
-        return `
-          <tr>
-            <td>${k.date}</td>
-            <td><strong>${t ? getLocationLabel(t) : ''}</strong></td>
-            <td>${k.desc}</td>
-            <td>$${k.cost}</td>
-            <td>${k.payer}</td>
-            <td><span class="badge ${isRes ? 'badge-paid' : 'badge-partial'}">${k.status}</span></td>
-            <td>${!isRes ? `<button class="btn btn-success btn-sm" onclick="resolveTicket(${k.id})">Résoudre</button>` : '✓'}</td>
-          </tr>
-        `;
-      }).join('');
-
-      // Table Archives
-      document.getElementById('archiveTableBody').innerHTML = db.archives.map(a => `
-        <tr>
-          <td><strong>${a.name}</strong></td>
-          <td>${a.location}</td>
-          <td>${a.period}</td>
-          <td>$${a.depositPaid}</td>
-          <td style="color:var(--accent); font-weight:600;">$${a.depositReturned}</td>
-          <td>${a.reason}</td>
-        </tr>
-      `).join('');
+      // Tableau des archives
+      var archivesHtml = "";
+      for (var i = 0; i < db.archives.length; i++) {
+        var archive = db.archives[i];
+        archivesHtml += '<tr><td><strong>' + archive.name + '</strong></td><td>' + archive.location + '</td><td>' + archive.period +
+          '</td><td>$' + archive.depositPaid + '</td><td style="color:var(--accent); font-weight:600;">$' + archive.depositReturned +
+          '</td><td>' + archive.reason + '</td></tr>';
+      }
+      document.getElementById('archiveTableBody').innerHTML = archivesHtml;
     }
 
-    // --- ACTIONS & ENREGISTREMENTS ---
+    // --- ACTIONS ---
     function populateCommonSelects() {
-      const tOpts = db.tenants.map(t => `<option value="${t.id}">${getFullName(t)} — ${getLocationLabel(t)}</option>`).join('');
-      document.getElementById('pTenantId').innerHTML = tOpts;
-      document.getElementById('mTenantId').innerHTML = tOpts;
-      document.getElementById('kTenantId').innerHTML = tOpts;
+      var options = "";
+      for (var i = 0; i < db.tenants.length; i++) {
+        var tenant = db.tenants[i];
+        options += '<option value="' + tenant.id + '">' + getFullName(tenant) + ' — ' + getLocationLabel(tenant) + '</option>';
+      }
+      document.getElementById('pTenantId').innerHTML = options;
+      document.getElementById('mTenantId').innerHTML = options;
+      document.getElementById('kTenantId').innerHTML = options;
     }
 
     function addResidence(e) {
@@ -1537,13 +1571,12 @@
 
     function saveFullTenant(e) {
       e.preventDefault();
-      const tenantId = Date.now();
-      const rent = parseFloat(document.getElementById('tRentAmount').value);
-      const currency = document.getElementById('tCurrency').value;
-      const initialRentPaid = parseFloat(document.getElementById('tInitialRentPaid').value) || 0;
-      const payMethod = document.getElementById('tPayMethod').value;
-
-      const newTenant = {
+      var tenantId = Date.now();
+      var rent = parseFloat(document.getElementById('tRentAmount').value);
+      var currency = document.getElementById('tCurrency').value;
+      var initialRentPaid = parseFloat(document.getElementById('tInitialRentPaid').value) || 0;
+      var payMethod = document.getElementById('tPayMethod').value;
+      var tenant = {
         id: tenantId,
         lastName: document.getElementById('tLastName').value,
         middleName: document.getElementById('tMiddleName').value,
@@ -1582,15 +1615,12 @@
         notes: document.getElementById('tNotes').value,
         inspectionPhotos: tempUploads.inspectionPhotos
       };
-
-      // 1. Enregistrer le locataire
-      db.tenants.push(newTenant);
-
-      // 2. Si un loyer initial a été versé, l'enregistrer dans la table PAYMENTS
+      db.tenants.push(tenant);
       if (initialRentPaid > 0) {
-        const usdEq = currency === "USD" ? initialRentPaid : (initialRentPaid / db.rate);
+        var usdEq = initialRentPaid;
+        if (currency !== "USD") usdEq = initialRentPaid / db.rate;
         db.payments.push({
-          id: `REC-2026-00${db.payments.length + 1}`,
+          id: 'REC-2026-00' + (db.payments.length + 1),
           date: new Date().toISOString().split('T')[0],
           tenantId: tenantId,
           month: "Novembre 2026",
@@ -1600,65 +1630,55 @@
           method: payMethod
         });
       }
-
       saveDB();
       closeModal('tenantModal');
       renderAll();
     }
 
     function viewDossier(id) {
-      const t = db.tenants.find(x => x.id === id);
-      if (!t) return;
-      document.getElementById('dossierContent').innerHTML = `
-        <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
-          ${t.avatar ? `<img src="${t.avatar}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;">` : `<div class="avatar" style="width:68px;height:68px;font-size:22px;">${t.lastName[0]}${t.firstName[0]}</div>`}
-          <div>
-            <h3 style="font-size:19px;">${getFullName(t)}</h3>
-            <p style="font-size:13px; color:var(--text-muted);">${getLocationLabel(t)} • Bailleur : ${getResidenceOwner(t.residenceId)}</p>
-          </div>
-        </div>
-
-        <div class="dossier-section">
-          <h4>1. Informations Personnelles & Coordonnées</h4>
-          <div class="dossier-grid">
-            <div class="dossier-item"><span>Sexe / État civil</span>${t.gender} • ${t.marital}</div>
-            <div class="dossier-item"><span>Date naissance / Nationalité</span>${t.dob} • ${t.nationality}</div>
-            <div class="dossier-item"><span>Téléphones</span>${t.phone1} ${t.phone2 ? '/ ' + t.phone2 : ''}</div>
-            <div class="dossier-item"><span>E-mail</span>${t.email || 'Non renseigné'}</div>
-            <div class="dossier-item"><span>Contact d'urgence</span>${t.emergName} (${t.emergPhone})</div>
-            <div class="dossier-item"><span>Occupation logement</span>${t.occupants} pers. (${t.children} enfant(s)) • Animaux: ${t.pets}</div>
-          </div>
-        </div>
-
-        <div class="dossier-section">
-          <h4>2. Documents d'Identification</h4>
-          <div class="dossier-grid">
-            <div class="dossier-item"><span>Pièce présentée</span>${t.docType}</div>
-            <div class="dossier-item"><span>Numéro</span>${t.docNumber}</div>
-            <div class="dossier-item"><span>Expiration</span>${t.docExpiry || 'N/A'}</div>
-          </div>
-          ${t.docImage ? `<div style="margin-top:10px;"><img src="${t.docImage}" style="max-height:140px; border-radius:8px; border:1px solid var(--border);"></div>` : ''}
-        </div>
-
-        <div class="dossier-section">
-          <h4>3. Contrat de Bail & Finances</h4>
-          <div class="dossier-grid">
-            <div class="dossier-item"><span>Entrée / Début bail</span>${t.moveInDate} / ${t.leaseStart}</div>
-            <div class="dossier-item"><span>Durée / Fréquence</span>${t.leaseDuration} (${t.frequency})</div>
-            <div class="dossier-item"><span>Loyer Mensuel</span><strong>${t.rent} ${t.currency}</strong> (Échéance le ${t.dueDay})</div>
-            <div class="dossier-item"><span>Caution Versée</span><strong>${t.depositPaid} / ${t.depositRequired} ${t.currency}</strong></div>
-            <div class="dossier-item"><span>Mode préféré</span>${t.payMethod} ${t.payAccount ? '(' + t.payAccount + ')' : ''}</div>
-          </div>
-        </div>
-
-        <div class="dossier-section" style="border:none;">
-          <h4>4. État des Lieux & Observations</h4>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">${t.notes || 'Aucune observation particulière.'}</p>
-          <div class="photo-preview-grid">
-            ${(t.inspectionPhotos || []).map(src => `<img src="${src}" class="photo-thumb" style="width:100px;height:100px;">`).join('')}
-          </div>
-        </div>
-      `;
+      var tenant = findTenant(id);
+      if (!tenant) return;
+      var avatar = '<div class="avatar" style="width:68px;height:68px;font-size:22px;">' + tenant.lastName[0] + tenant.firstName[0] + '</div>';
+      if (tenant.avatar) avatar = '<img src="' + tenant.avatar + '" style="width:68px;height:68px;border-radius:50%;object-fit:cover;">';
+      var phone2 = "";
+      if (tenant.phone2) phone2 = '/ ' + tenant.phone2;
+      var email = 'Non renseigné';
+      if (tenant.email) email = tenant.email;
+      var docExpiry = 'N/A';
+      if (tenant.docExpiry) docExpiry = tenant.docExpiry;
+      var docImage = "";
+      if (tenant.docImage) docImage = '<div style="margin-top:10px;"><img src="' + tenant.docImage + '" style="max-height:140px; border-radius:8px; border:1px solid var(--border);"></div>';
+      var payAccount = "";
+      if (tenant.payAccount) payAccount = '(' + tenant.payAccount + ')';
+      var notes = 'Aucune observation particulière.';
+      if (tenant.notes) notes = tenant.notes;
+      var photos = "";
+      var inspectionPhotos = tenant.inspectionPhotos || [];
+      for (var i = 0; i < inspectionPhotos.length; i++) {
+        photos += '<img src="' + inspectionPhotos[i] + '" class="photo-thumb" style="width:100px;height:100px;">';
+      }
+      document.getElementById('dossierContent').innerHTML =
+        '<div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">' + avatar +
+        '<div><h3 style="font-size:19px;">' + getFullName(tenant) + '</h3><p style="font-size:13px; color:var(--text-muted);">' +
+        getLocationLabel(tenant) + ' • Bailleur : ' + getResidenceOwner(tenant.residenceId) + '</p></div></div>' +
+        '<div class="dossier-section"><h4>1. Informations Personnelles & Coordonnées</h4><div class="dossier-grid">' +
+        '<div class="dossier-item"><span>Sexe / État civil</span>' + tenant.gender + ' • ' + tenant.marital + '</div>' +
+        '<div class="dossier-item"><span>Date naissance / Nationalité</span>' + tenant.dob + ' • ' + tenant.nationality + '</div>' +
+        '<div class="dossier-item"><span>Téléphones</span>' + tenant.phone1 + ' ' + phone2 + '</div>' +
+        '<div class="dossier-item"><span>E-mail</span>' + email + '</div><div class="dossier-item"><span>Contact d\'urgence</span>' +
+        tenant.emergName + ' (' + tenant.emergPhone + ')</div><div class="dossier-item"><span>Occupation logement</span>' +
+        tenant.occupants + ' pers. (' + tenant.children + ' enfant(s)) • Animaux: ' + tenant.pets + '</div></div></div>' +
+        '<div class="dossier-section"><h4>2. Documents d\'Identification</h4><div class="dossier-grid">' +
+        '<div class="dossier-item"><span>Pièce présentée</span>' + tenant.docType + '</div><div class="dossier-item"><span>Numéro</span>' +
+        tenant.docNumber + '</div><div class="dossier-item"><span>Expiration</span>' + docExpiry + '</div></div>' + docImage + '</div>' +
+        '<div class="dossier-section"><h4>3. Contrat de Bail & Finances</h4><div class="dossier-grid">' +
+        '<div class="dossier-item"><span>Entrée / Début bail</span>' + tenant.moveInDate + ' / ' + tenant.leaseStart + '</div>' +
+        '<div class="dossier-item"><span>Durée / Fréquence</span>' + tenant.leaseDuration + ' (' + tenant.frequency + ')</div>' +
+        '<div class="dossier-item"><span>Loyer Mensuel</span><strong>' + tenant.rent + ' ' + tenant.currency + '</strong> (Échéance le ' + tenant.dueDay + ')</div>' +
+        '<div class="dossier-item"><span>Caution Versée</span><strong>' + tenant.depositPaid + ' / ' + tenant.depositRequired + ' ' + tenant.currency + '</strong></div>' +
+        '<div class="dossier-item"><span>Mode préféré</span>' + tenant.payMethod + ' ' + payAccount + '</div></div></div>' +
+        '<div class="dossier-section" style="border:none;"><h4>4. État des Lieux & Observations</h4><p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">' +
+        notes + '</p><div class="photo-preview-grid">' + photos + '</div></div>';
       document.getElementById('dossierModal').classList.add('open');
     }
 
@@ -1671,23 +1691,22 @@
 
     function addPayment(e) {
       e.preventDefault();
-      const tenantId = parseInt(document.getElementById('pTenantId').value);
-      const currency = document.getElementById('pCurrency').value;
-      const amount = parseFloat(document.getElementById('pAmount').value);
-      const usdEquivalent = currency === "USD" ? amount : (amount / db.rate);
-      const receiptId = `REC-2026-00${db.payments.length + 1}`;
-
+      var tenantId = parseInt(document.getElementById('pTenantId').value);
+      var currency = document.getElementById('pCurrency').value;
+      var amount = parseFloat(document.getElementById('pAmount').value);
+      var usdEquivalent = amount;
+      if (currency !== "USD") usdEquivalent = amount / db.rate;
+      var receiptId = 'REC-2026-00' + (db.payments.length + 1);
       db.payments.push({
         id: receiptId,
         date: new Date().toISOString().split('T')[0],
-        tenantId,
+        tenantId: tenantId,
         month: document.getElementById('pMonth').value,
-        amount,
-        currency,
-        usdEquivalent,
+        amount: amount,
+        currency: currency,
+        usdEquivalent: usdEquivalent,
         method: document.getElementById('pMethod').value
       });
-
       saveDB();
       closeModal('paymentModal');
       renderAll();
@@ -1696,17 +1715,21 @@
 
     function addMeterReading(e) {
       e.preventDefault();
-      const prev = parseFloat(document.getElementById('mPrev').value);
-      const curr = parseFloat(document.getElementById('mCurr').value);
-      if (curr < prev) { alert("Le nouvel index doit être supérieur ou égal à l'ancien."); return; }
-      const rate = parseFloat(document.getElementById('mRate').value);
-
+      var prev = parseFloat(document.getElementById('mPrev').value);
+      var curr = parseFloat(document.getElementById('mCurr').value);
+      if (curr < prev) {
+        alert("Le nouvel index doit être supérieur ou égal à l'ancien.");
+        return;
+      }
+      var rate = parseFloat(document.getElementById('mRate').value);
       db.meters.push({
         id: Date.now(),
         date: new Date().toISOString().split('T')[0],
         tenantId: parseInt(document.getElementById('mTenantId').value),
         type: document.getElementById('mType').value,
-        prev, curr, rate,
+        prev: prev,
+        curr: curr,
+        rate: rate,
         total: (curr - prev) * rate
       });
       saveDB();
@@ -1731,103 +1754,79 @@
     }
 
     function resolveTicket(id) {
-      const ticket = db.tickets.find(t => t.id === id);
+      var ticket = findTicket(id);
       if (ticket) ticket.status = "Résolu";
       saveDB();
       renderAll();
     }
 
     function archiveTenant(id) {
-      const idx = db.tenants.findIndex(t => t.id === id);
-      if (idx === -1) return;
-      const t = db.tenants[idx];
-      const returned = prompt(`Clôture du bail de ${getFullName(t)}.\nCaution versée : ${t.depositPaid} ${t.currency}.\nMontant restitué après état des lieux :`, t.depositPaid);
+      var index = -1;
+      for (var i = 0; i < db.tenants.length; i++) {
+        if (db.tenants[i].id === id) {
+          index = i;
+          break;
+        }
+      }
+      if (index === -1) return;
+      var tenant = db.tenants[index];
+      var returned = prompt('Clôture du bail de ' + getFullName(tenant) + '.\nCaution versée : ' + tenant.depositPaid + ' ' + tenant.currency + '.\nMontant restitué après état des lieux :', tenant.depositPaid);
       if (returned === null) return;
-
       db.archives.push({
-        name: getFullName(t),
-        location: getLocationLabel(t),
-        period: `${t.leaseStart} au ${new Date().toISOString().split('T')[0]}`,
-        depositPaid: t.depositPaid,
+        name: getFullName(tenant),
+        location: getLocationLabel(tenant),
+        period: tenant.leaseStart + ' au ' + new Date().toISOString().split('T')[0],
+        depositPaid: tenant.depositPaid,
         depositReturned: parseFloat(returned) || 0,
         reason: "Clôture de bail & Libération du logement"
       });
-      db.tenants.splice(idx, 1);
+      db.tenants.splice(index, 1);
       saveDB();
       renderAll();
     }
 
     function showReceipt(receiptId) {
-      const p = db.payments.find(x => x.id === receiptId);
-      const t = db.tenants.find(x => x.id === p.tenantId);
-      const rentUsd = t ? getRentUsd(t) : p.usdEquivalent;
-      const totalPaidMonth = t ? getTenantPaidForMonth(t.id, p.month) : p.usdEquivalent;
-      const remaining = Math.max(0, rentUsd - totalPaidMonth);
-
-      document.getElementById('receiptContent').innerHTML = `
-        <div class="receipt-header">
-          <div>
-            <h2 style="margin:0; font-size:20px;">QUITTANCE DE LOYER</h2>
-            <p style="margin:4px 0 0; font-size:12px; color:#475569;">Propify — Gestion Immobilière Certifiée</p>
-          </div>
-          <div style="text-align:right;">
-            <strong>N° ${p.id}</strong><br>
-            <span style="font-size:12px;">Date : ${p.date}</span>
-          </div>
-        </div>
-
-        <div class="receipt-grid">
-          <div>
-            <strong>BAILLEUR / PROPRIÉTAIRE :</strong><br>
-            ${t ? getResidenceOwner(t.residenceId) : '-'}<br>
-            Résidence louée : ${t ? getLocationLabel(t) : '-'}
-          </div>
-          <div>
-            <strong>LOCATAIRE :</strong><br>
-            ${t ? getFullName(t) : 'Locataire Archivé'}<br>
-            Tél : ${t ? t.phone1 : 'N/A'}
-          </div>
-        </div>
-
-        <table class="receipt-table">
-          <thead>
-            <tr>
-              <th>Désignation</th>
-              <th>Période</th>
-              <th>Mode</th>
-              <th>Montant Versé</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Loyer (${remaining <= 0.01 ? 'Soldé' : 'Paiement Partiel'})</td>
-              <td>${p.month}</td>
-              <td>${p.method}</td>
-              <td><strong>${p.amount.toLocaleString()} ${p.currency}</strong> ($${p.usdEquivalent.toFixed(2)})</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div style="background:#f8fafc; padding:12px; border-radius:6px; font-size:13px; border:1px solid #e2e8f0;">
-          <strong>Situation du mois (${p.month}) :</strong><br>
-          Loyer contractuel : $${rentUsd.toFixed(2)} | Total versé : $${totalPaidMonth.toFixed(2)} | 
-          <span style="color:${remaining > 0.01 ? '#dc2626' : '#059669'}; font-weight:700;">
-            Reste à payer : $${remaining.toFixed(2)}
-          </span>
-        </div>
-
-        <div class="receipt-footer">
-          <div>Taux appliqué : 1 USD</div>
-          <div style="text-align:right;">
-            <strong>Cachet & Signature du Bailleur</strong><br><br>
-            ___________________________
-          </div>
-        </div>
-      `;
+      var payment = findPayment(receiptId);
+      if (!payment) return;
+      var tenant = findTenant(payment.tenantId);
+      var rentUsd = payment.usdEquivalent;
+      if (tenant) rentUsd = getRentUsd(tenant);
+      var totalPaidMonth = payment.usdEquivalent;
+      if (tenant) totalPaidMonth = getTenantPaidForMonth(tenant.id, payment.month);
+      var remaining = Math.max(0, rentUsd - totalPaidMonth);
+      var situation = 'Paiement Partiel';
+      if (remaining <= 0.01) situation = 'Soldé';
+      var owner = '-';
+      var location = '-';
+      var tenantName = 'Locataire Archivé';
+      var phone = 'N/A';
+      if (tenant) {
+        owner = getResidenceOwner(tenant.residenceId);
+        location = getLocationLabel(tenant);
+        tenantName = getFullName(tenant);
+        phone = tenant.phone1;
+      }
+      var remainingColor = '#dc2626';
+      if (remaining <= 0.01) remainingColor = '#059669';
+      document.getElementById('receiptContent').innerHTML =
+        '<div class="receipt-header"><div><h2 style="margin:0; font-size:20px;">QUITTANCE DE LOYER</h2>' +
+        '<p style="margin:4px 0 0; font-size:12px; color:#475569;">Propify — Gestion Immobilière Certifiée</p></div>' +
+        '<div style="text-align:right;"><strong>N° ' + payment.id + '</strong><br><span style="font-size:12px;">Date : ' + payment.date +
+        '</span></div></div><div class="receipt-grid"><div><strong>BAILLEUR / PROPRIÉTAIRE :</strong><br>' + owner +
+        '<br>Résidence louée : ' + location + '</div><div><strong>LOCATAIRE :</strong><br>' + tenantName + '<br>Tél : ' + phone +
+        '</div></div><table class="receipt-table"><thead><tr><th>Désignation</th><th>Période</th><th>Mode</th><th>Montant Versé</th></tr></thead>' +
+        '<tbody><tr><td>Loyer (' + situation + ')</td><td>' + payment.month + '</td><td>' + payment.method + '</td><td><strong>' +
+        payment.amount.toLocaleString() + ' ' + payment.currency + '</strong> ($' + payment.usdEquivalent.toFixed(2) +
+        ')</td></tr></tbody></table><div style="background:#f8fafc; padding:12px; border-radius:6px; font-size:13px; border:1px solid #e2e8f0;">' +
+        '<strong>Situation du mois (' + payment.month + ') :</strong><br>Loyer contractuel : $' + rentUsd.toFixed(2) +
+        ' | Total versé : $' + totalPaidMonth.toFixed(2) + ' | <span style="color:' + remainingColor +
+        '; font-weight:700;">Reste à payer : $' + remaining.toFixed(2) + '</span></div>' +
+        '<div class="receipt-footer"><div>Taux appliqué : 1 USD</div><div style="text-align:right;"><strong>Cachet & Signature du Bailleur</strong><br><br>___________________________</div></div>';
       document.getElementById('receiptModal').classList.add('open');
     }
 
     renderAll();
-  </script>
+
+    </script>
 </body>
 </html>

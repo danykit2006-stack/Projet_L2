@@ -77,10 +77,22 @@
     <div class="corps-application">
       <!-- Barre latérale gauche -->
       <aside class="barre-laterale" aria-label="Navigation latérale">
-        <a href="bg.html" class="bouton-lateral bouton-lateral--actif" title="Tableau de bord">⌂</a>
-        <a href="paiement.html" class="bouton-lateral" title="Loyers et paiement">$</a>
-        <a href="compteur.html" class="bouton-lateral" title="Compteur électricité et eau">◔</a>
-        <a href="archives.html" class="bouton-lateral" title="Archives">▤</a>
+        <a href="bg.html" class="bouton-lateral bouton-lateral--actif" title="Tableau de bord">
+          <span aria-hidden="true">⌂</span>
+          <span class="bouton-lateral__texte">Accueil</span>
+        </a>
+        <a href="paiement.html" class="bouton-lateral" title="Loyers et paiement">
+          <span aria-hidden="true">$</span>
+          <span class="bouton-lateral__texte">Paiements</span>
+        </a>
+        <a href="compteur.html" class="bouton-lateral" title="Compteur électricité et eau">
+          <span aria-hidden="true">◔</span>
+          <span class="bouton-lateral__texte">Compteurs</span>
+        </a>
+        <a href="archives.html" class="bouton-lateral" title="Archives">
+          <span aria-hidden="true">▤</span>
+          <span class="bouton-lateral__texte">Archives</span>
+        </a>
       </aside>
 
       <!-- Zone centrale + colonne droite -->
@@ -109,7 +121,7 @@
               <div class="entete-carte">
                 <h2 class="titre-carte">
                   <span class="pastille-icone">⌂</span>
-                  <span>Résidence et occupation</span>
+                  <span>Résidences et occupation</span>
                 </h2>
                 <button type="button" class="chevron-carte bouton-agrandir" data-dashboard-dialog="occupation" aria-label="Voir le détail des résidences et de l’occupation" aria-haspopup="dialog">›</button>
               </div>
@@ -122,36 +134,36 @@
                   </svg>
                   <span class="chiffre-occupation">2</span>
                 </div>
-                <span class="libelle-residence">Résidence</span>
+                <span class="libelle-residence">Résidences</span>
               </div>
 
               <div class="pied-carte-mini">
-                <span>3 Locataires</span>
+                <span>3 locataires</span>
               </div>
             </article>
 
             <article class="carte-interface carte-loyer-attendu">
               <div class="entete-carte">
-                <span class="titre-loyer-centre">Loyer Attendu</span>
+                <span class="titre-loyer-centre">Loyers attendus</span>
                 <button type="button" class="icone-calendrier bouton-agrandir" data-dashboard-dialog="loyer" aria-label="Voir le détail des loyers" aria-haspopup="dialog">◫</button>
               </div>
 
-              <div class="montant-attendu">$1350</div>
+              <div class="montant-attendu">1 350 $</div>
 
               <div class="sous-cartes-montants">
                 <div class="encaisse-bloc encaisse-bloc--paye">
-                  <span class="titre-encaisse">Total Encaisse</span>
-                  <strong class="valeur-encaisse">$600</strong>
+                  <span class="titre-encaisse">Total encaissé</span>
+                  <strong class="valeur-encaisse">600 $</strong>
                 </div>
                 <div class="encaisse-bloc encaisse-bloc--impaye">
-                  <span class="titre-encaisse">Non Encaisse</span>
-                  <strong class="valeur-encaisse">$750</strong>
+                  <span class="titre-encaisse">Reste à encaisser</span>
+                  <strong class="valeur-encaisse">750 $</strong>
                 </div>
               </div>
 
               <div class="pied-statuts-loyer">
-                <span class="statut-item">1 Locataire<br />à jour</span>
-                <span class="statut-item statut-item--droite">2 Locataires<br />à régulariser</span>
+                <span class="statut-item">1 locataire<br />à jour</span>
+                <span class="statut-item statut-item--droite">2 locataires<br />à régulariser</span>
               </div>
             </article>
           </div>
@@ -163,7 +175,7 @@
             <div class="entete-carte">
               <h2 class="titre-carte">
                 <span class="pastille-icone">▤</span>
-                <span>État de loyer</span>
+                <span>État des loyers</span>
               </h2>
               <button type="button" class="chevron-carte bouton-agrandir" data-dashboard-dialog="etat-loyer" aria-label="Agrandir l’état des loyers" aria-haspopup="dialog">›</button>
             </div>
@@ -171,27 +183,27 @@
             <div class="tableau-loyers">
               <div class="ligne-loyer ligne-loyer--entete">
                 <span>Locataire</span>
-                <span>Résidence</span>
+                <span>Logement</span>
                 <span>Payé</span>
                 <span>Reste</span>
               </div>
               <div class="ligne-loyer">
-                <span class="nom-locataire">MBALA</span>
+                <span class="nom-locataire">Jonathan Mbala</span>
                 <span>Appt A1</span>
-                <span>400$</span>
+                <span>400 $</span>
                 <span>—</span>
               </div>
               <div class="ligne-loyer">
-                <span class="nom-locataire">MBUYI</span>
+                <span class="nom-locataire">Sarah Mbuyi</span>
                 <span>Appt A2</span>
-                <span>200$</span>
-                <span>150$</span>
+                <span>200 $</span>
+                <span>150 $</span>
               </div>
               <div class="ligne-loyer">
-                <span class="nom-locataire">LUMUMBA</span>
+                <span class="nom-locataire">Hervé Lumumba</span>
                 <span>Appt 3B</span>
-                <span>0$</span>
-                <span>600$</span>
+                <span>0 $</span>
+                <span>600 $</span>
               </div>
             </div>
           </article>
@@ -227,21 +239,21 @@
               <div class="alerte-notification alerte-notification--succes">
                 <span class="pastille-info" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
                 <div class="contenu-notification">
-                  <span class="texte-notification">MBALA a payé 400 $</span>
+                  <span class="texte-notification">Jonathan Mbala a payé 400 $</span>
                   <span class="detail-notification">Loyer reçu · Aujourd'hui</span>
                 </div>
               </div>
               <div class="alerte-notification alerte-notification--rappel">
                 <span class="pastille-info" aria-hidden="true"><i class="fa-solid fa-circle-exclamation"></i></span>
                 <div class="contenu-notification">
-                  <span class="texte-notification">Sarah MBUYI doit encore 150 $</span>
+                  <span class="texte-notification">Sarah Mbuyi doit encore 150 $</span>
                   <span class="detail-notification">Solde restant · À régulariser</span>
                 </div>
               </div>
               <div class="alerte-notification alerte-notification--retard">
                 <span class="pastille-info" aria-hidden="true"><i class="fa-solid fa-circle-xmark"></i></span>
                 <div class="contenu-notification">
-                  <span class="texte-notification">Hervé LUMUMBA n'a pas encore payé</span>
+                  <span class="texte-notification">Hervé Lumumba n'a pas encore payé</span>
                   <span class="detail-notification">Loyer en attente · 600 $</span>
                 </div>
               </div>
