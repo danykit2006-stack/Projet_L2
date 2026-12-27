@@ -337,6 +337,7 @@
             <select name="type" required>
               <option value="">Sélectionner un type</option>
               <option>Appartement</option>
+              <option>Résidence</option>
               <option>Maison</option>
               <option>Immeuble</option>
               <option>Terrain</option>
@@ -362,7 +363,7 @@
 
           <label class="bien-form__champ">
             Loyer mensuel par logement (USD)
-            <input name="loyerMensuel" type="number" min="0.01" step="0.01" inputmode="decimal" required />
+            <input name="loyerMensuel" type="number" min="0" step="0.01" inputmode="decimal" />
           </label>
 
           <label class="bien-form__champ">

@@ -147,6 +147,7 @@
                     <th scope="col">Montant</th>
                     <th scope="col">Échéance</th>
                     <th scope="col">État</th>
+                    <th scope="col">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="invoiceRows"></tbody>
@@ -232,7 +233,7 @@
       <p class="invoice-error" id="invoiceError" role="alert" aria-live="polite"></p>
       <footer class="invoice-dialog__actions">
         <button type="button" class="invoice-cancel" id="cancelInvoiceDialog">Annuler</button>
-        <button type="submit" class="invoice-submit">Enregistrer la facture <span aria-hidden="true">→</span></button>
+        <button type="submit" class="invoice-submit" id="saveInvoiceButton">Enregistrer la facture <span aria-hidden="true">→</span></button>
       </footer>
     </form>
   </dialog>
