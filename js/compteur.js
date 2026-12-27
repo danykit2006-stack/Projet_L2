@@ -39,6 +39,7 @@
   var toast = document.getElementById("compteurToast");
   var invoiceTenants = [];
   var invoiceProperties = [];
+  var editingInvoiceId = null;
   window.addEventListener("storage", function (event) {
     if (event.key === "invoices" || event.key === "tenants" ||
         event.key === "biens" || event.key === "residences") {
@@ -286,7 +287,18 @@
       statusButton.invoiceData = visibleInvoice;
 
       statusCell.append(statusButton);
+      var actionsCell = document.createElement("td");
+      var editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.textContent = "Modifier";
+      editButton.dataset.editInvoice = String(visibleInvoice.id);
+      var deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.textContent = "Supprimer";
+      deleteButton.dataset.deleteInvoice = String(visibleInvoice.id);
+      actionsCell.append(editButton, deleteButton);
       row.append(statusCell);
+      row.append(actionsCell);
       rows.append(row);
     }
 
@@ -387,7 +399,7 @@
   }
 
   // Ouvre la fenêtre d'ajout.
-  function openDialog() {
+  function openDialog(invoiceId) {
     errorMessage.textContent = "";
     loadInvoiceOptions();
     form.reset();
@@ -416,6 +428,58 @@
     if (dueDay.length < 2) dueDay = "0" + dueDay;
     dueDateInput.value = dueDate.getFullYear() + "-" + dueMonth + "-" + dueDay;
     statusSelect.value = "unpaid";
+    editingInvoiceId = null;
+    document.getElementById("invoiceDialogTitle").textContent = "Ajouter une facture";
+    document.getElementById("saveInvoiceButton").textContent = "Enregistrer la facture";
+    if (invoiceId) {
+      var invoiceToEdit = null;
+      for (var invoiceIndex = 0; invoiceIndex < invoices.length; invoiceIndex += 1) {
+        if (String(invoices[invoiceIndex].id) === String(invoiceId)) invoiceToEdit = invoices[invoiceIndex];
+      }
+      if (invoiceToEdit) {
+        editingInvoiceId = invoiceToEdit.id;
+        var tenantId = String(invoiceToEdit.tenantId || "");
+        var tenantFound = false;
+        for (var tenantIndex = 0; tenantIndex < invoiceTenants.length; tenantIndex += 1) {
+          if (invoiceTenants[tenantIndex].id === tenantId ||
+              (!tenantId && invoiceTenants[tenantIndex].name === invoiceToEdit.tenant)) {
+            tenantId = invoiceTenants[tenantIndex].id;
+            tenantFound = true;
+          }
+        }
+        if (!tenantFound) {
+          tenantId = String(invoiceToEdit.tenantId || "historique-" + invoiceToEdit.id);
+          invoiceTenants.push({
+            id: tenantId,
+            name: invoiceToEdit.tenant || "Locataire supprimé",
+            residence: invoiceToEdit.residence,
+            residenceId: invoiceToEdit.residenceId || ""
+          });
+          var archivedTenantOption = document.createElement("option");
+          archivedTenantOption.value = tenantId;
+          archivedTenantOption.textContent = (invoiceToEdit.tenant || "Locataire supprimé") + " (historique)";
+          tenantSelect.appendChild(archivedTenantOption);
+          addInvoiceProperty(invoiceToEdit.residenceId, invoiceToEdit.residence);
+        }
+        tenantSelect.value = tenantId;
+        selectTenantResidence();
+        if (residenceSelect.value !== invoiceToEdit.residence) {
+          var archivedResidenceOption = document.createElement("option");
+          archivedResidenceOption.value = invoiceToEdit.residence;
+          archivedResidenceOption.textContent = invoiceToEdit.residence;
+          residenceSelect.appendChild(archivedResidenceOption);
+          residenceSelect.disabled = false;
+          residenceSelect.value = invoiceToEdit.residence;
+        }
+        providerSelect.value = invoiceToEdit.provider;
+        periodInput.value = invoiceToEdit.period;
+        amountInput.value = invoiceToEdit.amount;
+        dueDateInput.value = invoiceToEdit.dueDate || "";
+        statusSelect.value = invoiceToEdit.status;
+        document.getElementById("invoiceDialogTitle").textContent = "Modifier une facture";
+        document.getElementById("saveInvoiceButton").textContent = "Enregistrer les modifications";
+      }
+    }
     dialog.showModal();
   }
 
@@ -461,6 +525,25 @@
       closeDialog();
     }
   });
+  rows.addEventListener("click", function (event) {
+    var editButton = event.target.closest("[data-edit-invoice]");
+    if (editButton) {
+      openDialog(editButton.dataset.editInvoice);
+      return;
+    }
+    var deleteButton = event.target.closest("[data-delete-invoice]");
+    if (deleteButton) {
+      if (!window.confirm("Supprimer définitivement cette facture ?")) return;
+      for (var invoiceIndex = invoices.length - 1; invoiceIndex >= 0; invoiceIndex -= 1) {
+        if (String(invoices[invoiceIndex].id) === String(deleteButton.dataset.deleteInvoice)) {
+          invoices.splice(invoiceIndex, 1);
+        }
+      }
+      saveInvoices();
+      renderInvoices();
+      renderSummary();
+    }
+  });
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -478,7 +561,7 @@
     }
 
     var newInvoice = {
-      id: "invoice-" + Date.now(),
+      id: editingInvoiceId || "invoice-" + Date.now(),
       provider: providerSelect.value,
       tenantId: tenantSelect.value,
       tenant: "",
@@ -500,7 +583,17 @@
       }
     }
 
-    invoices.push(newInvoice);
+    if (editingInvoiceId) {
+      for (var updateIndex = 0; updateIndex < invoices.length; updateIndex += 1) {
+        if (String(invoices[updateIndex].id) === String(editingInvoiceId)) {
+          if (!invoices[updateIndex].tenantId) newInvoice.tenantId = "";
+          if (!invoices[updateIndex].tenantId) newInvoice.residenceId = "";
+          invoices[updateIndex] = newInvoice;
+        }
+      }
+    } else {
+      invoices.push(newInvoice);
+    }
     saveInvoices();
     var notifications = JSON.parse(localStorage.getItem("notifications") || "[]");
     if (newInvoice.status === "paid") {
@@ -522,7 +615,9 @@
     closeDialog();
     selectProvider(providerSelect.value);
     renderSummary();
-    showToast("Facture " + providerSelect.value + " enregistrée.");
+    if (editingInvoiceId) showToast("Facture modifiée.");
+    else showToast("Facture " + providerSelect.value + " enregistrée.");
+    editingInvoiceId = null;
   });
 
   selectProvider(activeProvider);

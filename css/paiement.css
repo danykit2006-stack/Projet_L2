@@ -968,12 +968,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-wrap: wrap;
             gap: 8px;
         }
 
         .action-icon-btn {
-            width: 34px;
-            height: 34px;
+            min-width: 34px;
+            min-height: 34px;
+            padding: 0 8px;
             border-radius: 10px;
             background: var(--bg-sand);
             color: var(--espresso);

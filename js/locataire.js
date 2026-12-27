@@ -83,14 +83,33 @@ var oldSavedTenants = JSON.parse(localStorage.getItem("locataire_page_tenants") 
 var savedStoredTenants = localStorage.getItem(tenantStorageKey);
 var storedTenants = [];
 if (savedStoredTenants) storedTenants = JSON.parse(savedStoredTenants);
+var deletedTenantIds = JSON.parse(localStorage.getItem("deleted_tenants") || "[]");
 var tenants = [];
 var i;
-for (i = 0; i < defaultTenants.length; i += 1) tenants.push(defaultTenants[i]);
+for (i = 0; i < defaultTenants.length; i += 1) {
+  var defaultTenant = defaultTenants[i];
+  if (deletedTenantIds.indexOf(String(defaultTenant.id)) !== -1) continue;
+  var savedDefaultTenant = null;
+  for (var savedDefaultIndex = 0; savedDefaultIndex < storedTenants.length; savedDefaultIndex += 1) {
+    if (String(storedTenants[savedDefaultIndex].id) === String(defaultTenant.id)) {
+      savedDefaultTenant = storedTenants[savedDefaultIndex];
+      break;
+    }
+  }
+  if (savedDefaultTenant) tenants.push(savedDefaultTenant);
+  else tenants.push(defaultTenant);
+}
 for (i = 0; i < storedTenants.length; i += 1) {
-  if (storedTenants[i].id && storedTenants[i].id.indexOf("local-") === 0) tenants.push(storedTenants[i]);
+  var storedTenantExists = false;
+  for (var storedTenantIndex = 0; storedTenantIndex < tenants.length; storedTenantIndex += 1) {
+    if (String(tenants[storedTenantIndex].id) === String(storedTenants[i].id)) storedTenantExists = true;
+  }
+  if (!storedTenantExists && deletedTenantIds.indexOf(String(storedTenants[i].id)) === -1) {
+    tenants.push(storedTenants[i]);
+  }
 }
 for (i = 0; i < oldSavedTenants.length; i += 1) {
-  if (oldSavedTenants[i].id && oldSavedTenants[i].id.indexOf("local-") === 0) {
+  if (oldSavedTenants[i].id && deletedTenantIds.indexOf(String(oldSavedTenants[i].id)) === -1) {
     var alreadyAdded = false;
     for (var duplicateIndex = 0; duplicateIndex < tenants.length; duplicateIndex += 1) {
       if (tenants[duplicateIndex].id === oldSavedTenants[i].id) alreadyAdded = true;
@@ -143,6 +162,7 @@ var tenantMatriculeInput = document.getElementById("newTenantMatricule");
 var tenantResidenceSelect = document.getElementById("newTenantResidence");
 var tenantRentInput = document.getElementById("newTenantRent");
 var tenantDueDayInput = document.getElementById("newTenantDueDay");
+var editingTenantId = null;
 var tenantDetailDialog = document.getElementById("tenantDetailDialog");
 var tenantDetailEyebrow = document.getElementById("tenantDetailEyebrow");
 var tenantDetailTitle = document.getElementById("tenantDetailTitle");
@@ -273,16 +293,56 @@ function getNextContractNumber() {
   }
   return "CTR-" + String(lastNumber + 1).padStart(3, "0");
 }
-function openTenantModal() {
+function openTenantModal(tenantIndex) {
   addTenantForm.reset();
   tenantFormError.textContent = "";
   tenantMatriculeInput.setCustomValidity("");
-  loadAvailableTenantProperties();
-  document.getElementById("newTenantContractNumber").textContent = getNextContractNumber();
+  editingTenantId = null;
+  var title = document.getElementById("tenantModalTitle");
+  var saveButton = document.getElementById("saveTenantButton");
+  var contractNumber = getNextContractNumber();
+  if (tenantIndex !== undefined && tenants[tenantIndex]) {
+    var tenant = tenants[tenantIndex];
+    editingTenantId = String(tenant.id);
+    title.textContent = "Modifier le locataire";
+    saveButton.textContent = "Enregistrer les modifications";
+    contractNumber = tenant.contractNumber || "—";
+    var fullNameParts = String(tenant.fullName || "").trim().split(/\s+/);
+    var shortName = String(tenant.shortName || "").toLocaleLowerCase("fr");
+    var lastName = tenant.shortName || fullNameParts[fullNameParts.length - 1] || "";
+    var middleName = "";
+    var firstName = "";
+    if (fullNameParts[0].toLocaleLowerCase("fr") === shortName) {
+      lastName = fullNameParts[0];
+      middleName = fullNameParts.length > 2 ? fullNameParts[1] : "";
+      firstName = fullNameParts.slice(fullNameParts.length > 2 ? 2 : 1).join(" ");
+    } else if (fullNameParts[fullNameParts.length - 1].toLocaleLowerCase("fr") === shortName) {
+      lastName = fullNameParts[fullNameParts.length - 1];
+      firstName = fullNameParts.slice(0, fullNameParts.length - 1).join(" ");
+    } else {
+      firstName = fullNameParts.join(" ");
+    }
+    document.getElementById("newTenantLastName").value = lastName;
+    document.getElementById("newTenantMiddleName").value = middleName;
+    document.getElementById("newTenantFirstName").value = firstName;
+    document.getElementById("newTenantProfession").value = tenant.profession || "";
+    document.getElementById("newTenantPhone").value = tenant.phone || "";
+    document.getElementById("newTenantDeposit").value = tenant.cautionClosed || 0;
+    document.getElementById("newTenantCurrency").value = tenant.depositCurrency || "USD";
+    tenantMatriculeInput.value = tenant.matricule || "";
+    tenantRentInput.value = tenant.rent || "";
+    tenantDueDayInput.value = tenant.rentDueDay || 5;
+  } else {
+    title.textContent = "Ajouter un locataire";
+    saveButton.textContent = "Ajouter le locataire";
+  }
+  loadAvailableTenantProperties(editingTenantId);
+  if (editingTenantId) tenantResidenceSelect.value = tenants[tenantIndex].residencePropertyId || "";
+  document.getElementById("newTenantContractNumber").textContent = contractNumber;
   tenantModal.classList.add("active");
   tenantMatriculeInput.focus();
 }
-function loadAvailableTenantProperties() {
+function loadAvailableTenantProperties(currentTenantId) {
   var properties = [];
   var usedIds = [];
   var savedResidences = JSON.parse(localStorage.getItem("residences") || "[]");
@@ -306,6 +366,7 @@ function loadAvailableTenantProperties() {
     if (Array.isArray(savedAssociations[property.propertyId])) {
       for (var associationIndex = 0; associationIndex < savedAssociations[property.propertyId].length; associationIndex += 1) {
         var associatedTenantId = String(savedAssociations[property.propertyId][associationIndex]);
+        if (associatedTenantId === String(currentTenantId)) continue;
         var associatedTenantActive = true;
         for (var associatedIndex = 0; associatedIndex < tenants.length; associatedIndex += 1) {
           if (String(tenants[associatedIndex].id) === associatedTenantId &&
@@ -318,6 +379,7 @@ function loadAvailableTenantProperties() {
     }
     for (var tenantIndex = 0; tenantIndex < tenants.length; tenantIndex += 1) {
       var tenant = tenants[tenantIndex];
+      if (String(tenant.id) === String(currentTenantId)) continue;
       if (tenant.status === "inactive") continue;
       var assignedToProperty = tenant.residencePropertyId === String(property.propertyId);
       if (property.residenceId && tenant.residenceId === property.residenceId) {
@@ -415,7 +477,8 @@ function saveNewTenant(event) {
       var _item11 = _source11[_index11];
       var tenant = _item11;
       var _callbackResult11 = function () {
-        return (tenant.matricule || "").trim().toLocaleLowerCase("fr") === matricule.toLocaleLowerCase("fr");
+        return String(tenant.id) !== String(editingTenantId) &&
+          (tenant.matricule || "").trim().toLocaleLowerCase("fr") === matricule.toLocaleLowerCase("fr");
       }();
       if (_callbackResult11) {
         _result11 = true;
@@ -448,7 +511,23 @@ function saveNewTenant(event) {
     tenantFormError.textContent = "Choisissez un logement, indiquez le loyer et le jour d’échéance.";
     return;
   }
+  var existingTenant = null;
+  var existingTenantIndex = -1;
+  for (var existingIndex = 0; existingIndex < tenants.length; existingIndex += 1) {
+    if (String(tenants[existingIndex].id) === String(editingTenantId)) {
+      existingTenant = tenants[existingIndex];
+      existingTenantIndex = existingIndex;
+      break;
+    }
+  }
   var contractNumber = getNextContractNumber();
+  var tenantId = "local-" + Date.now();
+  var tenantStatus = "active";
+  if (existingTenant) {
+    tenantId = existingTenant.id;
+    tenantStatus = existingTenant.status || "active";
+    contractNumber = existingTenant.contractNumber || contractNumber;
+  }
   var residenceId = null;
   if (propertyOption.dataset.residenceId) {
     residenceId = Number(propertyOption.dataset.residenceId);
@@ -460,9 +539,9 @@ function saveNewTenant(event) {
     residenceName += " — logement à préciser";
   }
   var newTenant = {
-    id: "local-" + Date.now(),
+    id: tenantId,
     matricule,
-    status: "active",
+    status: tenantStatus,
     contractNumber,
     contract: {
       number: contractNumber,
@@ -470,7 +549,7 @@ function saveNewTenant(event) {
     },
     initials: (lastName.charAt(0) + firstName.charAt(0)).toLocaleUpperCase("fr"),
     shortName: lastName.toLocaleUpperCase("fr"),
-    fullName: lastName + " " + middleName + " " + firstName,
+    fullName: lastName,
     profession,
     residenceClosed: residenceName + " • " + rent + " USD /mois",
     residenceOpen: residenceName,
@@ -482,7 +561,7 @@ function saveNewTenant(event) {
     currency: "USD",
     rentSummary: rent + " USD / Mensuelle — Éch. le " + rentDueDay,
     phone,
-    emergency: "Profession : " + profession,
+    emergency: profession ? "Profession : " + profession : "",
     cautionClosed: deposit,
     cautionOpen: formatMoney(deposit, currency),
     depositCurrency: currency,
@@ -490,11 +569,35 @@ function saveNewTenant(event) {
     idDocSheet: "Matricule " + matricule,
     incident: "Aucun signalement"
   };
-  // Ajoute le nouveau locataire puis sauvegarde la liste.
-  savedTenants.push(newTenant);
-  tenants.push(newTenant);
+  if (middleName) newTenant.fullName += " " + middleName;
+  if (firstName) newTenant.fullName += " " + firstName;
+  // Modifie le dossier ou ajoute le nouveau locataire.
+  if (existingTenant) {
+    newTenant.contract = existingTenant.contract;
+    if (!profession) newTenant.emergency = existingTenant.emergency || "";
+    newTenant.idDoc = existingTenant.idDoc;
+    newTenant.idDocSheet = existingTenant.idDocSheet;
+    newTenant.incident = existingTenant.incident || "Aucun signalement";
+    tenants[existingTenantIndex] = newTenant;
+    updateTenantReferences(existingTenant, newTenant);
+  } else {
+    savedTenants.push(newTenant);
+    tenants.push(newTenant);
+  }
   localStorage.setItem(tenantStorageKey, JSON.stringify(tenants));
   var associations = JSON.parse(localStorage.getItem("immogest_residence_affectations_v1") || "{}");
+  for (var associationKey in associations) {
+    if (Object.prototype.hasOwnProperty.call(associations, associationKey) &&
+        Array.isArray(associations[associationKey])) {
+      var remainingTenantIds = [];
+      for (var associationTenantIndex = 0; associationTenantIndex < associations[associationKey].length; associationTenantIndex += 1) {
+        if (String(associations[associationKey][associationTenantIndex]) !== String(newTenant.id)) {
+          remainingTenantIds.push(String(associations[associationKey][associationTenantIndex]));
+        }
+      }
+      associations[associationKey] = remainingTenantIds;
+    }
+  }
   if (!Array.isArray(associations[residencePropertyId])) associations[residencePropertyId] = [];
   if (!apartment && residenceId) {
     var savedResidences = JSON.parse(localStorage.getItem("residences") || "[]");
@@ -526,7 +629,7 @@ function saveNewTenant(event) {
     associations[residencePropertyId].push(newTenant.id);
   }
   localStorage.setItem("immogest_residence_affectations_v1", JSON.stringify(associations));
-  notebookRecords.push({
+  if (!existingTenant) notebookRecords.push({
     year: String(new Date().getFullYear()),
     entries: function () {
       var _source12 = months,
@@ -546,7 +649,141 @@ function saveNewTenant(event) {
   });
   addTenantForm.reset();
   closeTenantModal();
-  updateNotebookPage(tenants.length - 1);
+  editingTenantId = null;
+  updateNotebookPage(existingTenantIndex >= 0 ? existingTenantIndex : tenants.length - 1);
+}
+function updateTenantReferences(oldTenant, newTenant) {
+  var linkedPaymentText = localStorage.getItem("payments");
+  var linkedPayments = [];
+  if (linkedPaymentText) linkedPayments = JSON.parse(linkedPaymentText);
+  for (var paymentIndex = 0; paymentIndex < linkedPayments.length; paymentIndex += 1) {
+    var payment = linkedPayments[paymentIndex];
+    if (String(payment.tenantId) === String(oldTenant.id) || payment.tenant === oldTenant.fullName) {
+      payment.tenantId = newTenant.id;
+      payment.tenant = newTenant.fullName;
+      if (payment.propertyId === oldTenant.residencePropertyId ||
+          payment.property === oldTenant.residenceOpen) {
+        payment.propertyId = newTenant.residencePropertyId;
+        payment.property = newTenant.residenceOpen;
+      }
+      if (Number.isFinite(payment.expectedAmount)) payment.expectedAmount = newTenant.rent;
+      if (Number.isFinite(payment.dueAmount)) {
+        payment.dueAmount = Math.max(newTenant.rent - Number(payment.amount || 0), 0);
+      }
+    }
+  }
+  if (linkedPaymentText) localStorage.setItem("payments", JSON.stringify(linkedPayments));
+
+  var linkedInvoiceText = localStorage.getItem("invoices");
+  var linkedInvoices = [];
+  if (linkedInvoiceText) linkedInvoices = JSON.parse(linkedInvoiceText);
+  for (var invoiceIndex = 0; invoiceIndex < linkedInvoices.length; invoiceIndex += 1) {
+    var invoice = linkedInvoices[invoiceIndex];
+    if (String(invoice.tenantId) === String(oldTenant.id) || invoice.tenant === oldTenant.fullName) {
+      invoice.tenantId = newTenant.id;
+      invoice.tenant = newTenant.fullName;
+      invoice.residenceId = newTenant.residencePropertyId;
+      invoice.residence = newTenant.residenceOpen;
+    }
+  }
+  if (linkedInvoiceText) localStorage.setItem("invoices", JSON.stringify(linkedInvoices));
+
+  var linkedArchivesText = localStorage.getItem("archives");
+  var linkedArchives = [];
+  if (linkedArchivesText) linkedArchives = JSON.parse(linkedArchivesText);
+  for (var archiveIndex = 0; archiveIndex < linkedArchives.length; archiveIndex += 1) {
+    var documents = linkedArchives[archiveIndex].documents || [];
+    for (var documentIndex = 0; documentIndex < documents.length; documentIndex += 1) {
+      if (documents[documentIndex].tenant === oldTenant.fullName) {
+        documents[documentIndex].tenant = newTenant.fullName;
+        if (documents[documentIndex].property === oldTenant.residenceOpen) {
+          documents[documentIndex].property = newTenant.residenceOpen;
+        }
+      }
+    }
+  }
+  if (linkedArchivesText) localStorage.setItem("archives", JSON.stringify(linkedArchives));
+
+  var oldBaseText = localStorage.getItem("immogest_v3_db");
+  if (oldBaseText) {
+    var oldBase = JSON.parse(oldBaseText);
+    if (oldBase && Array.isArray(oldBase.tenants)) {
+      for (var baseIndex = 0; baseIndex < oldBase.tenants.length; baseIndex += 1) {
+        if (String(oldBase.tenants[baseIndex].id) === String(oldTenant.id)) {
+          oldBase.tenants[baseIndex].fullName = newTenant.fullName;
+          oldBase.tenants[baseIndex].rent = newTenant.rent;
+          oldBase.tenants[baseIndex].residenceId = newTenant.residenceId;
+          oldBase.tenants[baseIndex].apartment = newTenant.apartment;
+        }
+      }
+      localStorage.setItem("immogest_v3_db", JSON.stringify(oldBase));
+    }
+  }
+}
+function deleteTenant(index) {
+  var tenant = tenants[index];
+  if (!tenant || tenants.length <= 1) {
+    window.alert("Il faut garder au moins un locataire pour utiliser le carnet.");
+    return;
+  }
+  if (!window.confirm("Supprimer " + tenant.fullName + " ? Les paiements et factures déjà enregistrés seront conservés dans l’historique.")) return;
+
+  var deletedPaymentText = localStorage.getItem("payments");
+  var deletedPayments = [];
+  if (deletedPaymentText) deletedPayments = JSON.parse(deletedPaymentText);
+  for (var paymentIndex = 0; paymentIndex < deletedPayments.length; paymentIndex += 1) {
+    if (String(deletedPayments[paymentIndex].tenantId) === String(tenant.id)) {
+      deletedPayments[paymentIndex].tenantId = "";
+    }
+  }
+  if (deletedPaymentText) localStorage.setItem("payments", JSON.stringify(deletedPayments));
+  var deletedInvoiceText = localStorage.getItem("invoices");
+  var deletedInvoices = [];
+  if (deletedInvoiceText) deletedInvoices = JSON.parse(deletedInvoiceText);
+  for (var invoiceIndex = 0; invoiceIndex < deletedInvoices.length; invoiceIndex += 1) {
+    if (String(deletedInvoices[invoiceIndex].tenantId) === String(tenant.id)) {
+      deletedInvoices[invoiceIndex].tenantId = "";
+    }
+  }
+  if (deletedInvoiceText) localStorage.setItem("invoices", JSON.stringify(deletedInvoices));
+
+  var associations = JSON.parse(localStorage.getItem("immogest_residence_affectations_v1") || "{}");
+  for (var key in associations) {
+    if (!Object.prototype.hasOwnProperty.call(associations, key) || !Array.isArray(associations[key])) continue;
+    var remainingIds = [];
+    for (var idIndex = 0; idIndex < associations[key].length; idIndex += 1) {
+      if (String(associations[key][idIndex]) !== String(tenant.id)) remainingIds.push(String(associations[key][idIndex]));
+    }
+    associations[key] = remainingIds;
+  }
+  localStorage.setItem("immogest_residence_affectations_v1", JSON.stringify(associations));
+
+  tenants.splice(index, 1);
+  deletedTenantIds.push(String(tenant.id));
+  localStorage.setItem("deleted_tenants", JSON.stringify(deletedTenantIds));
+  localStorage.setItem(tenantStorageKey, JSON.stringify(tenants));
+  var oldSaved = JSON.parse(localStorage.getItem("locataire_page_tenants") || "[]");
+  var keptOldSaved = [];
+  for (var oldIndex = 0; oldIndex < oldSaved.length; oldIndex += 1) {
+    if (String(oldSaved[oldIndex].id) !== String(tenant.id)) keptOldSaved.push(oldSaved[oldIndex]);
+  }
+  localStorage.setItem("locataire_page_tenants", JSON.stringify(keptOldSaved));
+  var oldBaseText = localStorage.getItem("immogest_v3_db");
+  if (oldBaseText) {
+    var oldBase = JSON.parse(oldBaseText);
+    if (oldBase && Array.isArray(oldBase.tenants)) {
+      var remainingBaseTenants = [];
+      for (var baseIndex = 0; baseIndex < oldBase.tenants.length; baseIndex += 1) {
+        if (String(oldBase.tenants[baseIndex].id) !== String(tenant.id)) remainingBaseTenants.push(oldBase.tenants[baseIndex]);
+      }
+      oldBase.tenants = remainingBaseTenants;
+      localStorage.setItem("immogest_v3_db", JSON.stringify(oldBase));
+    }
+  }
+  activeTenantIndex = Math.min(index, tenants.length - 1);
+  updateNotebookPage(activeTenantIndex);
+  renderRightSidebar();
+  showAllTenants();
 }
 tenantResidenceSelect.addEventListener("change", function () {
   var option = tenantResidenceSelect.options[tenantResidenceSelect.selectedIndex];
@@ -688,6 +925,7 @@ function renderRightSidebar() {
       }
       return _result18;
     }().join(""), "\n            </div>\n          </div>\n\n          <div class=\"info-card\">\n            <div class=\"card-header-row\">\n              <div class=\"card-header-icon\">").concat(shieldIcon, "</div>\n              <h2 class=\"card-title\">Dépôt de garantie Total</h2>\n            </div>\n            <div class=\"deposit-total-box\">\n              <div class=\"deposit-amount\">").concat(depositTotalLabel, "</div>\n              <div class=\"deposit-breakdown\">").concat(depositBreakdown, "</div>\n            </div>\n          </div>\n        ");
+    rightSidebar.querySelector(".info-card").classList.add("tenant-overview-card");
     renderClosedTenantRows();
   } else {
     // ÉTAT 2 : CARNET OUVERT (Image 2)
@@ -774,6 +1012,13 @@ function renderRightSidebar() {
       return _result21;
     }().join(""), "\n            </div>\n          </div>\n        ");
   }
+  var signalementCard = rightSidebar.children[1];
+  if (signalementCard) {
+    var signalementTitle = signalementCard.querySelector(".card-title");
+    if (signalementTitle && signalementTitle.textContent.toLowerCase().indexOf("signalement") !== -1) {
+      rightSidebar.removeChild(signalementCard);
+    }
+  }
 }
 function openTenantDetailView(kicker, title, html) {
   tenantDetailEyebrow.textContent = kicker;
@@ -813,6 +1058,8 @@ function showTenantDetails(index, returnToAll) {
     "<div><p>Fiche du locataire</p><strong>" + escapeHTML(tenant.shortName || tenant.fullName) + "</strong></div></div>" +
     "<div class=\"tenant-detail-grid\">" + detailRows + "</div>" +
     "<div class=\"tenant-detail-actions\">" + backButton +
+    "<button type=\"button\" class=\"tenant-detail-secondary\" data-edit-tenant=\"" + index + "\">Modifier</button>" +
+    "<button type=\"button\" class=\"tenant-detail-secondary\" data-delete-tenant=\"" + index + "\">Supprimer</button>" +
     "<button type=\"button\" class=\"tenant-detail-primary\" data-open-tenant-book=\"" + index + "\">" +
     "Ouvrir dans le carnet <span aria-hidden=\"true\">→</span></button></div>";
   openTenantDetailView("DOSSIER LOCATAIRE", tenant.fullName, html);
@@ -832,8 +1079,11 @@ function showAllTenants() {
       escapeHTML(tenant.fullName || tenant.shortName || "Locataire") + "</strong><span>" +
       escapeHTML(tenant.residenceClosed || "Résidence non renseignée") + "</span></div>" +
       "<span class=\"tenant-status " + statusClass + "\">" + status + "</span>" +
+      "<div class=\"tenant-all-actions\">" +
       "<button type=\"button\" class=\"tenant-all-view-button\" data-show-tenant-details=\"" +
-      tenantIndex + "\">Voir la fiche <span aria-hidden=\"true\">↗</span></button></article>";
+      tenantIndex + "\">Voir la fiche <span aria-hidden=\"true\">↗</span></button>" +
+      "<button type=\"button\" class=\"tenant-all-view-button\" data-edit-tenant=\"" + tenantIndex + "\">Modifier</button>" +
+      "<button type=\"button\" class=\"tenant-all-view-button\" data-delete-tenant=\"" + tenantIndex + "\">Supprimer</button></div></article>";
   }
   if (!tenants.length) rows = '<p class="tenant-dialog-empty">Aucun locataire n’est enregistré pour le moment.</p>';
   else rows = '<div class="tenant-all-list">' + rows + "</div>";
@@ -928,7 +1178,9 @@ var tenantTabButtons = document.querySelectorAll(".tab-pill[data-tab]");
 for (var tabIndex = 0; tabIndex < tenantTabButtons.length; tabIndex += 1) {
   bindTenantTab(tenantTabButtons[tabIndex]);
 }
-openAddTenantBtn.addEventListener("click", openTenantModal);
+openAddTenantBtn.addEventListener("click", function () {
+  openTenantModal();
+});
 addTenantForm.addEventListener("submit", saveNewTenant);
 tenantMatriculeInput.addEventListener("input", function () {
   tenantMatriculeInput.setCustomValidity("");
@@ -966,6 +1218,19 @@ tenantDetailContent.addEventListener("click", function (event) {
   }
   if (event.target.closest("[data-close-tenant-detail]")) {
     closeTenantDetailDialog();
+    return;
+  }
+  var editButton = event.target.closest("[data-edit-tenant]");
+  if (editButton) {
+    var editIndex = Number(editButton.dataset.editTenant);
+    tenantDetailDialog.close();
+    tenantDetailDialog.classList.remove("is-closing");
+    openTenantModal(editIndex);
+    return;
+  }
+  var deleteButton = event.target.closest("[data-delete-tenant]");
+  if (deleteButton) {
+    deleteTenant(Number(deleteButton.dataset.deleteTenant));
     return;
   }
   var detailsButton = event.target.closest("[data-show-tenant-details]");
@@ -1011,4 +1276,10 @@ rightSidebar.addEventListener("change", function (event) {
 });
 
 // Initialisation
+window.addEventListener("storage", function (event) {
+  if (event.key === "tenants" || event.key === "residences" ||
+      event.key === "biens" || event.key === "payments" || event.key === "invoices") {
+    window.location.reload();
+  }
+});
 updateNotebookPage(0);

@@ -154,6 +154,57 @@
     // Sauvegarde les archives au premier chargement.
     localStorage.setItem("archives", JSON.stringify(savedArchives));
   }
+  var currentYear = new Date().getFullYear();
+  var livePayments = JSON.parse(localStorage.getItem("payments") || "[]");
+  var liveDocuments = [];
+  var liveRent = 0;
+  var liveExpectedRent = 0;
+  var liveTenants = [];
+  for (var liveIndex = 0; liveIndex < livePayments.length; liveIndex += 1) {
+    var livePayment = livePayments[liveIndex];
+    var liveYearText = String(livePayment.month || livePayment.date || "").match(/\d{4}/);
+    if (!liveYearText || Number(liveYearText[0]) !== currentYear) continue;
+    var liveType = "Avis d’échéance";
+    if (Number(livePayment.amount || 0) > 0) liveType = "Quittance de loyer";
+    liveDocuments.push({
+      id: livePayment.id,
+      type: liveType,
+      date: livePayment.date,
+      tenant: livePayment.tenant,
+      property: livePayment.property,
+      amount: Number(livePayment.amount || 0),
+      status: livePayment.status
+    });
+    liveRent += Number(livePayment.amount || 0);
+    liveExpectedRent += Number(livePayment.expectedAmount || 0);
+    if (livePayment.tenant && liveTenants.indexOf(livePayment.tenant) === -1) {
+      liveTenants.push(livePayment.tenant);
+    }
+  }
+  var currentArchive = {
+    year: currentYear,
+    label: "Archives locatives",
+    totalRent: liveRent,
+    expectedRent: liveExpectedRent,
+    paidRent: liveRent,
+    tenants: liveTenants,
+    documents: liveDocuments,
+    note: "Les documents de l’année en cours reprennent les paiements actuellement enregistrés."
+  };
+  var currentArchiveFound = false;
+  for (var currentArchiveIndex = 0; currentArchiveIndex < savedArchives.length; currentArchiveIndex += 1) {
+    if (savedArchives[currentArchiveIndex].year === currentYear) {
+      savedArchives[currentArchiveIndex] = currentArchive;
+      currentArchiveFound = true;
+    }
+  }
+  if (!currentArchiveFound) savedArchives.push(currentArchive);
+  localStorage.setItem("archives", JSON.stringify(savedArchives));
+  window.addEventListener("storage", function (event) {
+    if (event.key === "payments" || event.key === "tenants" || event.key === "residences") {
+      window.location.reload();
+    }
+  });
   function getSavedArchive(year) {
     for (var archiveIndex = 0; archiveIndex < savedArchives.length; archiveIndex += 1) {
       if (savedArchives[archiveIndex].year === year) return savedArchives[archiveIndex];
@@ -192,7 +243,6 @@
     }
     return years;
   }
-  var currentYear = new Date().getFullYear();
   var archiveYears = buildArchiveYears(currentYear);
   var state = {
     activeIndex: archiveYears.length - 1,

@@ -73,6 +73,7 @@ var currentPage = 1;
 var rowsPerPage = 3; // Affiche trois cartes de paiement par page
 var paymentTenants = [];
 var paymentProperties = [];
+var editingPaymentId = null;
 window.addEventListener("storage", function (event) {
   if (event.key === "payments" || event.key === "tenants" ||
       event.key === "biens" || event.key === "residences") {
@@ -433,6 +434,12 @@ function renderPaymentCards() {
           '<button type="button" class="action-icon-btn" onclick="openReceiptPreview(\'' + row.id + '\')" aria-label="Aperçu de la quittance ' + escapeHTML(row.id) + '" title="Aperçu de la quittance">Voir</button>' +
           '<button type="button" class="action-icon-btn" id="dl-btn-' + escapeHTML(row.id) + '" onclick="downloadReceiptFile(\'' + row.id + '\', this)" aria-label="Télécharger le reçu ' + escapeHTML(row.id) + '" title="Télécharger le reçu">↓</button></div>';
       }
+      actionsMarkup = '<div class="actions-cell">' +
+        '<button type="button" class="action-icon-btn" data-edit-payment="' + escapeHTML(row.id) + '">Modifier</button>' +
+        '<button type="button" class="action-icon-btn" data-delete-payment="' + escapeHTML(row.id) + '">Supprimer</button>' +
+        (row.amount > 0
+          ? '<button type="button" class="action-icon-btn" onclick="openReceiptPreview(\'' + row.id + '\')">Voir reçu</button>'
+          : '') + '</div>';
       var referenceLabel = 'Échéance';
       var dateLabel = 'Échéance le';
       var dueClass = '';
@@ -700,6 +707,15 @@ function initModalsAndDropdowns() {
   document.getElementById('payment-modal').addEventListener('click', function (e) {
     if (e.target.id === 'payment-modal') closePaymentModal();
   });
+  document.getElementById('payments-grid').addEventListener('click', function (event) {
+    var editButton = event.target.closest("[data-edit-payment]");
+    if (editButton) {
+      openEditPayment(editButton.dataset.editPayment);
+      return;
+    }
+    var deleteButton = event.target.closest("[data-delete-payment]");
+    if (deleteButton) deletePayment(deleteButton.dataset.deletePayment);
+  });
 
   // Soumission du formulaire Nouveau Paiement
   document.getElementById('new-payment-form').addEventListener('submit', function (e) {
@@ -727,10 +743,21 @@ function initModalsAndDropdowns() {
     }
     var status = "Partiel";
     if (amount >= expectedAmount) status = "Payé";
+    if (amount === 0) status = "En retard";
+    var oldPayment = null;
+    var oldPaymentIndex = -1;
+    for (var oldIndex = 0; oldIndex < payments.length; oldIndex += 1) {
+      if (String(payments[oldIndex].id) === String(editingPaymentId)) {
+        oldPayment = payments[oldIndex];
+        oldPaymentIndex = oldIndex;
+        break;
+      }
+    }
     var nextId = getNextReceiptId();
+    if (oldPayment) nextId = oldPayment.id;
     var newReceipt = {
       id: nextId,
-      tenantId: selectedTenant.id,
+      tenantId: oldPayment && !oldPayment.tenantId ? "" : selectedTenant.id,
       tenant: selectedTenant.name,
       propertyId,
       property: propertyLabel,
@@ -740,10 +767,11 @@ function initModalsAndDropdowns() {
       dueAmount: Math.max(expectedAmount - amount, 0),
       status,
       dueDate: document.getElementById('field-due-date').value,
-      date: new Date().toLocaleDateString("fr-FR"),
-      method: 'Carte sans contact (TPE)'
+      date: oldPayment ? oldPayment.date : new Date().toLocaleDateString("fr-FR"),
+      method: oldPayment ? oldPayment.method : 'Carte sans contact (TPE)'
     };
-    payments.unshift(newReceipt);
+    if (oldPayment) payments[oldPaymentIndex] = newReceipt;
+    else payments.unshift(newReceipt);
     // Sauvegarde la nouvelle liste après un paiement.
     localStorage.setItem('payments', JSON.stringify(payments));
     var notifications = JSON.parse(localStorage.getItem("notifications") || "[]");
@@ -767,15 +795,20 @@ function initModalsAndDropdowns() {
 
     // Mise à jour animée du total KPI
     var oldTotal = totalCollected;
-    totalCollected += amount;
+    totalCollected = 0;
+    for (var totalIndex = 0; totalIndex < payments.length; totalIndex += 1) {
+      totalCollected += Number(payments[totalIndex].amount || 0);
+    }
     animateCounter('kpi-amount', oldTotal, totalCollected, 900);
     renderCollectedSummary();
     document.getElementById('new-payment-form').reset();
     paymentFormError.textContent = "";
     closePaymentModal();
+    editingPaymentId = null;
     currentPage = 1;
     renderPaymentCards();
-    showToast("Paiement " + nextId + " (" + formatMoney(amount) + ") enregistré !");
+    if (oldPayment) showToast("Paiement " + nextId + " modifié.");
+    else showToast("Paiement " + nextId + " (" + formatMoney(amount) + ") enregistré !");
   });
 
   // Fermeture Modale Quittance
@@ -789,6 +822,7 @@ function initModalsAndDropdowns() {
   });
 }
 function openPaymentModal() {
+  editingPaymentId = null;
   loadPaymentOptions();
   var paymentFormError = document.getElementById("payment-form-error");
   paymentFormError.textContent = "";
@@ -809,9 +843,105 @@ function openPaymentModal() {
   document.getElementById('next-receipt-number').textContent = "REÇU " + nextCode;
   document.getElementById("field-due-date").value = "";
   document.getElementById('payment-modal').classList.add('is-open');
+  document.getElementById("payment-modal-title").textContent = "Enregistrer un paiement";
+  document.getElementById("save-payment-button").textContent = "Valider l'encaissement";
   setTimeout(function () {
     return document.getElementById('field-tenant').focus();
   }, 120);
+}
+function openEditPayment(paymentId) {
+  var payment = null;
+  for (var i = 0; i < payments.length; i += 1) {
+    if (String(payments[i].id) === String(paymentId)) payment = payments[i];
+  }
+  if (!payment) return;
+  openPaymentModal();
+  editingPaymentId = payment.id;
+  var tenantSelect = document.getElementById("field-tenant");
+  var tenantId = String(payment.tenantId || "");
+  var tenantFound = false;
+  for (var tenantIndex = 0; tenantIndex < paymentTenants.length; tenantIndex += 1) {
+    if (paymentTenants[tenantIndex].id === tenantId ||
+        (!tenantId && paymentTenants[tenantIndex].name === payment.tenant)) {
+      tenantId = paymentTenants[tenantIndex].id;
+      tenantFound = true;
+      break;
+    }
+  }
+  if (!tenantFound) {
+    tenantId = String(payment.tenantId || "historique-" + payment.id);
+    paymentTenants.push({
+      id: tenantId,
+      name: payment.tenant,
+      residence: payment.property,
+      rent: payment.expectedAmount,
+      rentDueDay: payment.rentDueDay || 5
+    });
+    var tenantOption = document.createElement("option");
+    tenantOption.value = tenantId;
+    tenantOption.textContent = payment.tenant + " (historique)";
+    tenantSelect.appendChild(tenantOption);
+    addPaymentProperty(payment.propertyId, payment.property, payment.expectedAmount, payment.rentDueDay || 5);
+  }
+  tenantSelect.value = tenantId;
+  var selectedTenant = null;
+  for (var selectedIndex = 0; selectedIndex < paymentTenants.length; selectedIndex += 1) {
+    if (paymentTenants[selectedIndex].id === tenantId) selectedTenant = paymentTenants[selectedIndex];
+  }
+  showTenantPaymentProperty(selectedTenant);
+  var propertySelect = document.getElementById("field-property");
+  var existingPropertyOption = null;
+  for (var propertyIndex = 0; propertyIndex < propertySelect.options.length; propertyIndex += 1) {
+    if (propertySelect.options[propertyIndex].value === payment.property) {
+      existingPropertyOption = propertySelect.options[propertyIndex];
+    }
+  }
+  if (!existingPropertyOption) {
+    existingPropertyOption = document.createElement("option");
+    existingPropertyOption.value = payment.property;
+    existingPropertyOption.textContent = payment.property;
+    propertySelect.appendChild(existingPropertyOption);
+  }
+  propertySelect.disabled = false;
+  propertySelect.value = payment.property;
+  document.getElementById("field-amount").value = payment.amount;
+  document.getElementById("field-month").value = getPaymentMonthInput(payment.month);
+  if (payment.dueDate) document.getElementById("field-due-date").value = payment.dueDate;
+  else setDefaultPaymentDueDate();
+  document.getElementById("payment-modal-title").textContent = "Modifier le paiement";
+  document.getElementById("save-payment-button").textContent = "Enregistrer les modifications";
+  document.getElementById("next-receipt-number").textContent = "REÇU " + payment.id;
+}
+function getPaymentMonthInput(monthText) {
+  var names = ["jan", "fév", "fev", "mar", "avr", "mai", "jun", "jui", "aoû", "aou", "sep", "oct", "nov", "déc", "dec"];
+  var numbers = [1, 2, 2, 3, 4, 5, 6, 7, 8, 8, 9, 10, 11, 12, 12];
+  var normalized = String(monthText || "").toLocaleLowerCase("fr");
+  var yearMatch = normalized.match(/\d{4}/);
+  if (!yearMatch) return "";
+  for (var i = 0; i < names.length; i += 1) {
+    if (normalized.indexOf(names[i]) === 0) {
+      return yearMatch[0] + "-" + String(numbers[i]).padStart(2, "0");
+    }
+  }
+  return "";
+}
+function deletePayment(paymentId) {
+  var paymentIndex = -1;
+  for (var i = 0; i < payments.length; i += 1) {
+    if (String(payments[i].id) === String(paymentId)) paymentIndex = i;
+  }
+  if (paymentIndex < 0) return;
+  if (!window.confirm("Supprimer définitivement le paiement " + paymentId + " ?")) return;
+  payments.splice(paymentIndex, 1);
+  localStorage.setItem("payments", JSON.stringify(payments));
+  totalCollected = 0;
+  for (var totalIndex = 0; totalIndex < payments.length; totalIndex += 1) {
+    totalCollected += Number(payments[totalIndex].amount || 0);
+  }
+  animateCounter("kpi-amount", Number(document.getElementById("kpi-amount").textContent.replace(/[^\d]/g, "")), totalCollected, 700);
+  renderCollectedSummary();
+  renderPaymentCards();
+  showToast("Paiement supprimé.");
 }
 function closePaymentModal() {
   document.getElementById('payment-modal').classList.remove('is-open');

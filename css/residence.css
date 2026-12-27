@@ -723,7 +723,6 @@ a.bien-form__annuler {
     radial-gradient(ellipse at 100% 0, rgba(226, 198, 161, 0.28), transparent 38%),
     linear-gradient(145deg, #fffdf9, #f8efe3);
   box-shadow: 0 30px 90px rgba(14, 11, 8, 0.4), inset 0 1px 0 #fff;
-  scrollbar-color: #cdb394 transparent;
   scrollbar-width: thin;
 }
 
@@ -895,6 +894,12 @@ a.bien-form__annuler {
   display: grid;
   min-width: 0;
   gap: 14px;
+}
+
+.property-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .property-detail__stats {

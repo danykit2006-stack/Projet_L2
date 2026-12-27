@@ -4,6 +4,37 @@
   padding: 0;
 }
 
+ html,
+ body,
+ * {
+   scrollbar-color: #9c744b #f2e7d8;
+   scrollbar-width: thin;
+ }
+
+ *::-webkit-scrollbar {
+   width: 9px;
+   height: 9px;
+ }
+
+ *::-webkit-scrollbar-track {
+   border-radius: 999px;
+   background: #f2e7d8;
+ }
+
+ *::-webkit-scrollbar-thumb {
+   border: 2px solid #f2e7d8;
+   border-radius: 999px;
+   background: linear-gradient(180deg, #c8a77c, #86623f);
+ }
+
+ *::-webkit-scrollbar-thumb:hover {
+   background: linear-gradient(180deg, #a88154, #5c432c);
+ }
+
+ *::-webkit-scrollbar-corner {
+   background: transparent;
+ }
+
 html,
 body {
   min-height: 100%;
@@ -1417,8 +1448,6 @@ body {
     radial-gradient(ellipse at 100% 0, rgba(226, 198, 161, 0.28), transparent 38%),
     linear-gradient(145deg, #fffdf9, #f8efe3);
   box-shadow: 0 28px 80px rgba(46, 31, 18, 0.3), inset 0 1px 0 #fff;
-  scrollbar-color: #cdb394 transparent;
-  scrollbar-width: thin;
 }
 
 .dashboard-dialog__panel::before {

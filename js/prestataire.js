@@ -38,7 +38,15 @@ document.addEventListener("DOMContentLoaded", function () {
     var addForm = document.getElementById("formulaire-ajout");
     var addClose = document.getElementById("btn-fermer-modale");
     var addMode = "intervention";
+    var editingProviderIndex = -1;
+    var editingInterventionIndex = -1;
     var closeViewTimer;
+    window.addEventListener("storage", function (event) {
+        if (event.key === "prestataires" || event.key === "interventions" ||
+            event.key === "residences" || event.key === "biens") {
+            window.location.reload();
+        }
+    });
 
     // Affiche un montant avec un espace avant le dollar.
     function formatMoney(amount) {
@@ -64,6 +72,7 @@ document.addEventListener("DOMContentLoaded", function () {
             var cellIndex;
 
             for (cellIndex = 0; cellIndex < cells.length; cellIndex = cellIndex + 1) {
+                if (cells[cellIndex].dataset.actions === "true") continue;
                 if (cells[cellIndex].dataset.date) {
                     line.push(cells[cellIndex].dataset.date);
                 } else {
@@ -109,6 +118,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
                 row.append(cell);
             }
+            var actionsCell = document.createElement("td");
+            actionsCell.dataset.actions = "true";
+            var editButton = createElement("button", "prestataire-row-action", "Modifier");
+            editButton.type = "button";
+            editButton.dataset.editProvider = String(rowIndex);
+            var deleteButton = createElement("button", "prestataire-row-action", "Supprimer");
+            deleteButton.type = "button";
+            deleteButton.dataset.deleteProvider = String(rowIndex);
+            actionsCell.append(editButton, deleteButton);
+            row.append(actionsCell);
             body.append(row);
         }
         var counter = document.getElementById("compteur-prestataires");
@@ -183,9 +202,10 @@ document.addEventListener("DOMContentLoaded", function () {
                         }
                         this.textContent = nextStatus;
                         this.classList.toggle("is-paid", nextStatus === "Payé");
+                        interventions = readTable("corps-interventions");
                         localStorage.setItem(
                             "interventions",
-                            JSON.stringify(readTable("corps-interventions"))
+                            JSON.stringify(interventions)
                         );
                         // Lit puis met à jour la liste des notifications.
                         var notifications = JSON.parse(localStorage.getItem("notifications") || "[]");
@@ -214,9 +234,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
                 row.append(cell);
             }
+            var actionsCell = document.createElement("td");
+            actionsCell.dataset.actions = "true";
+            var editButton = createElement("button", "prestataire-row-action", "Modifier");
+            editButton.type = "button";
+            editButton.dataset.editIntervention = String(rowIndex);
+            var deleteButton = createElement("button", "prestataire-row-action", "Supprimer");
+            deleteButton.type = "button";
+            deleteButton.dataset.deleteIntervention = String(rowIndex);
+            actionsCell.append(editButton, deleteButton);
+            row.append(actionsCell);
             body.append(row);
         }
         updateInterventionSummary();
+        interventions = rows;
         localStorage.setItem("interventions", JSON.stringify(readTable("corps-interventions")));
     }
 
@@ -647,6 +678,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function closeAddForm() {
         addDialog.classList.remove("active");
+        editingProviderIndex = -1;
+        editingInterventionIndex = -1;
     }
 
     var quickButtons = document.querySelectorAll(".bouton-action-rapide");
@@ -702,20 +735,28 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (addMode === "prestataire") {
-            var prestataireRow = document.createElement("tr");
-            appendCell(prestataireRow, value1, true);
-            appendCell(prestataireRow, value2, false);
-            appendCell(prestataireRow, value3, false);
-            appendCell(prestataireRow, formatMoney(amount), true);
-            document.getElementById("corps-liste-prestataires").append(prestataireRow);
-
-            var prestataireRows = readTable("corps-liste-prestataires");
+            var oldProviderName = "";
+            if (editingProviderIndex >= 0 && prestataires[editingProviderIndex]) {
+                oldProviderName = prestataires[editingProviderIndex][0];
+                prestataires[editingProviderIndex] = [value1, value2, value3, formatMoney(amount)];
+            } else {
+                prestataires.push([value1, value2, value3, formatMoney(amount)]);
+            }
+            var prestataireRows = prestataires;
             localStorage.setItem("prestataires", JSON.stringify(prestataireRows));
             renderPrestataires(prestataireRows);
+            if (oldProviderName) {
+                for (var linkedIndex = 0; linkedIndex < interventions.length; linkedIndex += 1) {
+                    if (interventions[linkedIndex][2] === oldProviderName) {
+                        interventions[linkedIndex][2] = value1;
+                    }
+                }
+                renderInterventionsTable(interventions);
+            }
             var notifications = JSON.parse(localStorage.getItem("notifications") || "[]");
             notifications.unshift({
                 type: "success",
-                title: "Nouveau prestataire : " + value1,
+                title: oldProviderName ? "Prestataire modifié : " + value1 : "Nouveau prestataire : " + value1,
                 detail: "Spécialité : " + value2,
                 date: new Date().toISOString()
             });
@@ -725,37 +766,137 @@ document.addEventListener("DOMContentLoaded", function () {
             var statusValue = document.getElementById("select-intervention-status").value;
             var description = document.getElementById("intervention-detail").value.trim();
             var provider = document.getElementById("intervention-provider").value;
-            var interventionRow = document.createElement("tr");
-            appendCell(interventionRow, property, false);
-            appendCell(interventionRow, description, false);
-            appendCell(interventionRow, provider, false);
-            appendCell(interventionRow, value2, false);
-            appendCell(interventionRow, formatMoney(amount), true);
+            var interventionDate = document.getElementById("input-champ-2").value;
+            var paymentDate = document.getElementById("input-champ-4").value;
+            var paymentStatus = document.getElementById("input-champ-5").value;
 
-            var statusCell = document.createElement("td");
-            var status = createElement("span", "badge-statut en-cours", statusValue);
-            if (statusValue === "Terminée") {
-                status.className = "badge-statut terminee";
+            if (editingInterventionIndex >= 0) {
+                var oldIntervention = interventions[editingInterventionIndex];
+                if (!interventionDate) interventionDate = oldIntervention[3];
+                if (!paymentDate) paymentDate = oldIntervention[6];
+                if (!paymentStatus) paymentStatus = oldIntervention[7];
             }
-            statusCell.append(status);
-            interventionRow.append(statusCell);
-            appendCell(interventionRow, document.getElementById("input-champ-4").value, false);
-            appendCell(interventionRow, document.getElementById("input-champ-5").value, false);
-            document.getElementById("corps-interventions").append(interventionRow);
 
-            renderInterventionsTable(readTable("corps-interventions"));
+            var interventionRecord = [
+                property,
+                description,
+                provider,
+                interventionDate,
+                formatMoney(amount),
+                statusValue,
+                paymentDate,
+                paymentStatus
+            ];
+            if (editingInterventionIndex >= 0) interventions[editingInterventionIndex] = interventionRecord;
+            else interventions.push(interventionRecord);
+            renderInterventionsTable(interventions);
+            var interventionTitle = "Réparation enregistrée : ";
+            if (editingInterventionIndex >= 0) interventionTitle = "Réparation modifiée : ";
             var notifications = JSON.parse(localStorage.getItem("notifications") || "[]");
             notifications.unshift({
                 type: "reminder",
-                title: "Réparation enregistrée : " + description,
-                detail: property + " · " + provider + " · Intervention le " + value2 + " · Paiement prévu le " +
-                    document.getElementById("input-champ-4").value,
+                title: interventionTitle + description,
+                detail: property + " · " + provider + " · Intervention le " + interventionDate +
+                    " · Paiement prévu le " + paymentDate,
                 date: new Date().toISOString()
             });
             localStorage.setItem("notifications", JSON.stringify(notifications));
         }
 
         addForm.reset();
+        editingProviderIndex = -1;
+        editingInterventionIndex = -1;
         closeAddForm();
+    });
+
+    document.getElementById("corps-liste-prestataires").addEventListener("click", function (event) {
+        var editButton = event.target.closest("[data-edit-provider]");
+        if (editButton) {
+            editingProviderIndex = Number(editButton.dataset.editProvider);
+            var provider = prestataires[editingProviderIndex];
+            if (!provider) return;
+            openAddForm("prestataire");
+            document.getElementById("input-champ-1").value = provider[0];
+            document.getElementById("input-champ-2").value = provider[1];
+            document.getElementById("input-champ-3").value = provider[2];
+            document.getElementById("input-montant").value =
+                parseFloat(String(provider[3]).replace(/[^\d,.-]/g, "").replace(",", "."));
+            addTitle.textContent = "Modifier le prestataire";
+            return;
+        }
+        var deleteButton = event.target.closest("[data-delete-provider]");
+        if (deleteButton) {
+            var providerIndex = Number(deleteButton.dataset.deleteProvider);
+            if (!prestataires[providerIndex] ||
+                !window.confirm("Supprimer le prestataire " + prestataires[providerIndex][0] + " ?")) return;
+            prestataires.splice(providerIndex, 1);
+            localStorage.setItem("prestataires", JSON.stringify(prestataires));
+            renderPrestataires(prestataires);
+        }
+    });
+
+    document.getElementById("corps-interventions").addEventListener("click", function (event) {
+        var editButton = event.target.closest("[data-edit-intervention]");
+        if (editButton) {
+            editingInterventionIndex = Number(editButton.dataset.editIntervention);
+            var intervention = interventions[editingInterventionIndex];
+            if (!intervention) return;
+            openAddForm("intervention");
+            var propertySelect = document.getElementById("select-intervention-property");
+            propertySelect.value = intervention[0];
+            if (propertySelect.value === "" && intervention[0]) {
+                var oldProperty = document.createElement("option");
+                oldProperty.value = intervention[0];
+                oldProperty.textContent = intervention[0] + " (historique)";
+                propertySelect.appendChild(oldProperty);
+                propertySelect.value = intervention[0];
+            }
+            document.getElementById("intervention-detail").value = intervention[1];
+            var providerSelect = document.getElementById("intervention-provider");
+            providerSelect.value = intervention[2];
+            if (providerSelect.value === "" && intervention[2]) {
+                var oldProvider = document.createElement("option");
+                oldProvider.value = intervention[2];
+                oldProvider.textContent = intervention[2] + " (historique)";
+                providerSelect.appendChild(oldProvider);
+                providerSelect.value = intervention[2];
+            }
+            var interventionDateInput = document.getElementById("input-champ-2");
+            if (/^\d{4}-\d{2}-\d{2}$/.test(intervention[3] || "")) {
+                interventionDateInput.value = intervention[3];
+            } else {
+                interventionDateInput.value = "";
+                interventionDateInput.required = false;
+            }
+            document.getElementById("input-montant").value =
+                parseFloat(String(intervention[4]).replace(/[^\d,.-]/g, "").replace(",", "."));
+            document.getElementById("select-intervention-status").value = intervention[5];
+            var paymentDateInput = document.getElementById("input-champ-4");
+            if (/^\d{4}-\d{2}-\d{2}$/.test(intervention[6] || "")) {
+                paymentDateInput.value = intervention[6];
+            } else {
+                paymentDateInput.value = "";
+                paymentDateInput.required = false;
+            }
+            var paymentStatusInput = document.getElementById("input-champ-5");
+            paymentStatusInput.value = intervention[7];
+            if (paymentStatusInput.value === "" && intervention[7]) {
+                var oldPaymentStatus = document.createElement("option");
+                oldPaymentStatus.value = intervention[7];
+                oldPaymentStatus.textContent = intervention[7] + " (historique)";
+                paymentStatusInput.appendChild(oldPaymentStatus);
+                paymentStatusInput.value = intervention[7];
+            }
+            addTitle.textContent = "Modifier l’intervention";
+            return;
+        }
+        var deleteButton = event.target.closest("[data-delete-intervention]");
+        if (deleteButton) {
+            var interventionIndex = Number(deleteButton.dataset.deleteIntervention);
+            if (!interventions[interventionIndex] ||
+                !window.confirm("Supprimer définitivement cette intervention ?")) return;
+            interventions.splice(interventionIndex, 1);
+            renderInterventionsTable(interventions);
+        }
     });
 });

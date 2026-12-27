@@ -82,6 +82,7 @@ var defaultDestinations = [{
 }];
 // Lit les résidences enregistrées.
 var savedDestinations = localStorage.getItem("residences");
+var deletedResidenceIds = JSON.parse(localStorage.getItem("deleted_residences") || "[]");
 var storedDestinations = function () {
   if (savedDestinations) {
     return JSON.parse(savedDestinations);
@@ -108,7 +109,13 @@ var destinations = function () {
   }()) {
     return storedDestinations;
   } else {
-    return defaultDestinations;
+    var availableDefaults = [];
+    for (var defaultIndex = 0; defaultIndex < defaultDestinations.length; defaultIndex += 1) {
+      if (deletedResidenceIds.indexOf(String(defaultDestinations[defaultIndex].propertyId)) === -1) {
+        availableDefaults.push(defaultDestinations[defaultIndex]);
+      }
+    }
+    return availableDefaults;
   }
 }();
 // Retire les doublons et complète les anciennes fiches avec les valeurs de départ.
@@ -459,12 +466,15 @@ function creerDiapositiveBien(bien, index) {
     desc: bien.type + " de " + bien.capacity + " " + housingLabel + " à " + bien.quartier + ", " + bien.commune + ".",
     tip: "Adresse complète : " + bien.address,
     propertyId: propertyId,
+    residenceId: null,
+    apartment: "",
     type: bien.type,
     address: bien.address,
     chambres: chambres,
     pieces: pieces,
     capacity: bien.capacity,
     monthlyRent: bien.monthlyRent,
+    rentDueDay: bien.rentDueDay || 5,
     currency: bien.currency || "USD",
     image: imageBienDefaut.image,
     fallback: imageBienDefaut.fallback
@@ -501,7 +511,11 @@ if (biensEnregistres.length > 0) {
         var bien = _item60;
         var index = _index63;
         (function () {
-          return destinations.push(creerDiapositiveBien(bien, index));
+            var duplicate = false;
+            for (var destinationIndex = 0; destinationIndex < destinations.length; destinationIndex += 1) {
+              if (String(destinations[destinationIndex].propertyId) === String(bien.id)) duplicate = true;
+            }
+            if (!duplicate) destinations.push(creerDiapositiveBien(bien, index));
         })();
       })();
     }
@@ -548,6 +562,7 @@ var erreurAjoutBien = document.getElementById("erreurAjoutBien");
 var erreurDonneesResidenceElement = document.getElementById("erreurDonneesResidence");
 var enregistrerAjoutBienBtn = formAjoutBien.querySelector('button[type="submit"]');
 var fermetureAjoutBienTimer = null;
+var editingPropertyId = null;
 var associationLocataireModal = document.getElementById("associationLocataireModal");
 var fermerAssociationLocataireBtn = document.getElementById("fermerAssociationLocataire");
 var annulerAssociationLocataireBtn = document.getElementById("annulerAssociationLocataire");
@@ -577,13 +592,38 @@ function ouvrirModalAjoutBien() {
   }
   erreurAjoutBien.textContent = erreurChargementBiens;
   enregistrerAjoutBienBtn.disabled = Boolean(erreurChargementBiens);
+  if (!editingPropertyId) {
+    formAjoutBien.reset();
+    document.getElementById("titreAjoutBien").textContent = "Ajouter un bien";
+    formAjoutBien.querySelector('button[type="submit"]').textContent = "Enregistrer le bien";
+  }
   ajoutBienModal.classList.remove("is-closing");
   ajoutBienModal.classList.add("open");
   ajoutBienModal.setAttribute("aria-hidden", "false");
   formAjoutBien.elements.namedItem("nom").focus();
 }
+function ouvrirModalEditionBien(index) {
+  var bien = destinations[index];
+  if (!bien) return;
+  editingPropertyId = String(bien.propertyId);
+  ouvrirModalAjoutBien();
+  var regionParts = String(bien.region || "").split("·");
+  formAjoutBien.elements.namedItem("nom").value = bien.title;
+  formAjoutBien.elements.namedItem("type").value = bien.type || "Autre";
+  formAjoutBien.elements.namedItem("commune").value = (regionParts[0] || "").trim();
+  formAjoutBien.elements.namedItem("quartier").value = (regionParts[1] || regionParts[0] || "").trim();
+  formAjoutBien.elements.namedItem("capacite").value = bien.capacity || 1;
+  formAjoutBien.elements.namedItem("loyerMensuel").value = bien.monthlyRent || "";
+  formAjoutBien.elements.namedItem("rentDueDay").value = bien.rentDueDay || 5;
+  formAjoutBien.elements.namedItem("chambres").value = bien.chambres === null ? "" : (bien.chambres || "");
+  formAjoutBien.elements.namedItem("pieces").value = bien.pieces === null ? "" : (bien.pieces || "");
+  formAjoutBien.elements.namedItem("adresse").value = bien.address || "";
+  document.getElementById("titreAjoutBien").textContent = "Modifier le bien";
+  formAjoutBien.querySelector('button[type="submit"]').textContent = "Enregistrer les modifications";
+}
 function fermerModalAjoutBien() {
   if (!ajoutBienModal.classList.contains("open") || ajoutBienModal.classList.contains("is-closing")) return;
+  editingPropertyId = null;
   ajoutBienModal.classList.add("is-closing");
   ajoutBienModal.setAttribute("aria-hidden", "true");
   var dureeAnimation = function () {
@@ -1350,6 +1390,16 @@ function construireDetailsBien(bien) {
     signalsCard.appendChild(creerElement("p", "property-detail__no-signals", "Aucun signalement en cours."));
   }
   sidebar.append(addressCard, rentCard, signalsCard);
+  var actions = creerElement("div", "property-detail__actions");
+  var propertyIndex = destinations.indexOf(bien);
+  var editButton = creerElement("button", "residence-view-row__action", "Modifier ce bien");
+  editButton.type = "button";
+  editButton.dataset.editPropertyIndex = String(propertyIndex);
+  var deleteButton = creerElement("button", "residence-view-row__action", "Supprimer ce bien");
+  deleteButton.type = "button";
+  deleteButton.dataset.deletePropertyIndex = String(propertyIndex);
+  actions.append(editButton, deleteButton);
+  sidebar.appendChild(actions);
   body.append(main, sidebar);
   racine.append(hero, body);
   ouvrirVueResidence("FICHE DU BIEN", bien.title, racine);
@@ -1956,7 +2006,7 @@ voirResidenceALaUneBtn.addEventListener("click", function () {
     for (var _index50 = 0; _index50 < _source50.length; _index50++) {
       var _item47 = _source50[_index50];
       var _callbackResult46 = function () {
-        return bien.propertyId === "residence-101";
+        return _item47.propertyId === "residence-101";
       }();
       if (_callbackResult46) {
         _result46 = _item47;
@@ -1995,6 +2045,18 @@ residenceViewContent.addEventListener("click", function (event) {
     return;
   }
   if (event.target.closest("[data-close-residence-view]")) fermerVueResidence();
+  var editPropertyButton = event.target.closest("[data-edit-property-index]");
+  if (editPropertyButton) {
+    var editIndex = Number(editPropertyButton.dataset.editPropertyIndex);
+    residenceViewDialog.close();
+    residenceViewDialog.classList.remove("is-closing");
+    ouvrirModalEditionBien(editIndex);
+    return;
+  }
+  var deletePropertyButton = event.target.closest("[data-delete-property-index]");
+  if (deletePropertyButton) {
+    supprimerBien(Number(deletePropertyButton.dataset.deletePropertyIndex));
+  }
 });
 closeResidenceViewBtn.addEventListener("click", fermerVueResidence);
 residenceViewDialog.addEventListener("cancel", function (event) {
@@ -2016,7 +2078,10 @@ residenceViewDialog.addEventListener("close", function () {
   }
   residenceViewFocus = null;
 });
-ouvrirAjoutBienBtn.addEventListener("click", ouvrirModalAjoutBien);
+ouvrirAjoutBienBtn.addEventListener("click", function () {
+  editingPropertyId = null;
+  ouvrirModalAjoutBien();
+});
 fermerAjoutBienBtn.addEventListener("click", fermerModalAjoutBien);
 annulerAjoutBienBtn.addEventListener("click", fermerModalAjoutBien);
 ajoutBienModal.addEventListener("click", function (e) {
@@ -2066,11 +2131,214 @@ document.addEventListener("keydown", function (e) {
   }
   if (e.key === "Escape" && ajoutBienModal.classList.contains("open")) {
     fermerModalAjoutBien();
+    editingPropertyId = null;
   }
   if (e.key === "Escape" && associationLocataireModal.classList.contains("open")) {
     fermerModalAssociationLocataire();
   }
 });
+
+function updateResidenceReferences(oldBien, newBien) {
+  var linkedTenants = JSON.parse(localStorage.getItem("tenants") || "[]");
+  for (var tenantIndex = 0; tenantIndex < linkedTenants.length; tenantIndex += 1) {
+    var tenant = linkedTenants[tenantIndex];
+    if (String(tenant.residencePropertyId) !== String(oldBien.propertyId)) continue;
+    tenant.residencePropertyId = newBien.propertyId;
+    tenant.residenceOpen = newBien.title;
+    tenant.residenceClosed = newBien.title + " • " + Number(tenant.rent || newBien.monthlyRent) + " USD /mois";
+    tenant.residenceId = newBien.residenceId || null;
+    tenant.apartment = newBien.apartment || "";
+    if (Number.isFinite(newBien.monthlyRent) && newBien.monthlyRent > 0) {
+      tenant.rent = newBien.monthlyRent;
+      tenant.rentSummary = newBien.monthlyRent + " USD / Mensuelle — Éch. le " +
+        Number(tenant.rentDueDay || newBien.rentDueDay || 5);
+    }
+  }
+  localStorage.setItem("tenants", JSON.stringify(linkedTenants));
+  for (var availableIndex = 0; availableIndex < locatairesDisponibles.length; availableIndex += 1) {
+    for (var linkedIndex = 0; linkedIndex < linkedTenants.length; linkedIndex += 1) {
+      if (String(locatairesDisponibles[availableIndex].id) === String(linkedTenants[linkedIndex].id)) {
+        locatairesDisponibles[availableIndex].name = linkedTenants[linkedIndex].fullName ||
+          linkedTenants[linkedIndex].name;
+        locatairesDisponibles[availableIndex].rent = linkedTenants[linkedIndex].rent;
+        locatairesDisponibles[availableIndex].residenceId = linkedTenants[linkedIndex].residenceId;
+        locatairesDisponibles[availableIndex].apartment = linkedTenants[linkedIndex].apartment;
+      }
+    }
+  }
+  var oldBaseText = localStorage.getItem("immogest_v3_db");
+  if (oldBaseText) {
+    var oldBase = JSON.parse(oldBaseText);
+    if (oldBase && Array.isArray(oldBase.tenants)) {
+      for (var baseIndex = 0; baseIndex < oldBase.tenants.length; baseIndex += 1) {
+        for (var tenantIndex = 0; tenantIndex < linkedTenants.length; tenantIndex += 1) {
+          if (String(oldBase.tenants[baseIndex].id) === String(linkedTenants[tenantIndex].id)) {
+            oldBase.tenants[baseIndex].fullName = linkedTenants[tenantIndex].fullName;
+            oldBase.tenants[baseIndex].rent = linkedTenants[tenantIndex].rent;
+            oldBase.tenants[baseIndex].residenceId = linkedTenants[tenantIndex].residenceId;
+            oldBase.tenants[baseIndex].apartment = linkedTenants[tenantIndex].apartment;
+          }
+        }
+      }
+      localStorage.setItem("immogest_v3_db", JSON.stringify(oldBase));
+    }
+  }
+
+  var linkedPaymentText = localStorage.getItem("payments");
+  var linkedPayments = [];
+  if (linkedPaymentText) linkedPayments = JSON.parse(linkedPaymentText);
+  for (var paymentIndex = 0; paymentIndex < linkedPayments.length; paymentIndex += 1) {
+    var payment = linkedPayments[paymentIndex];
+    if (String(payment.propertyId) === String(oldBien.propertyId) || payment.property === oldBien.title) {
+      payment.propertyId = newBien.propertyId;
+      payment.property = newBien.title;
+      if (payment.status !== "Payé" && Number.isFinite(newBien.monthlyRent) && newBien.monthlyRent > 0) {
+        payment.expectedAmount = newBien.monthlyRent;
+        payment.dueAmount = Math.max(newBien.monthlyRent - Number(payment.amount || 0), 0);
+      }
+    }
+  }
+  if (linkedPaymentText) localStorage.setItem("payments", JSON.stringify(linkedPayments));
+
+  var linkedInvoiceText = localStorage.getItem("invoices");
+  var linkedInvoices = [];
+  if (linkedInvoiceText) linkedInvoices = JSON.parse(linkedInvoiceText);
+  for (var invoiceIndex = 0; invoiceIndex < linkedInvoices.length; invoiceIndex += 1) {
+    if (String(linkedInvoices[invoiceIndex].residenceId) === String(oldBien.propertyId) ||
+        linkedInvoices[invoiceIndex].residence === oldBien.title) {
+      linkedInvoices[invoiceIndex].residenceId = newBien.propertyId;
+      linkedInvoices[invoiceIndex].residence = newBien.title;
+    }
+  }
+  if (linkedInvoiceText) localStorage.setItem("invoices", JSON.stringify(linkedInvoices));
+
+  var linkedInterventionText = localStorage.getItem("interventions");
+  var linkedInterventions = [];
+  if (linkedInterventionText) linkedInterventions = JSON.parse(linkedInterventionText);
+  for (var interventionIndex = 0; interventionIndex < linkedInterventions.length; interventionIndex += 1) {
+    if (linkedInterventions[interventionIndex][0] === oldBien.title) {
+      linkedInterventions[interventionIndex][0] = newBien.title;
+    }
+  }
+  if (linkedInterventionText) localStorage.setItem("interventions", JSON.stringify(linkedInterventions));
+
+  var savedArchivesText = localStorage.getItem("archives");
+  var savedArchives = [];
+  if (savedArchivesText) savedArchives = JSON.parse(savedArchivesText);
+  for (var archiveIndex = 0; archiveIndex < savedArchives.length; archiveIndex += 1) {
+    var documents = savedArchives[archiveIndex].documents || [];
+    for (var documentIndex = 0; documentIndex < documents.length; documentIndex += 1) {
+      if (documents[documentIndex].property === oldBien.title) {
+        documents[documentIndex].property = newBien.title;
+      }
+    }
+  }
+  if (savedArchivesText) localStorage.setItem("archives", JSON.stringify(savedArchives));
+}
+
+function supprimerBien(index) {
+  var bien = destinations[index];
+  if (!bien) return;
+  var linkedTenants = JSON.parse(localStorage.getItem("tenants") || "[]");
+  for (var tenantIndex = 0; tenantIndex < linkedTenants.length; tenantIndex += 1) {
+    var tenant = linkedTenants[tenantIndex];
+    if (tenant.status === "inactive") continue;
+    var linked = String(tenant.residencePropertyId) === String(bien.propertyId);
+    if (bien.residenceId && tenant.residenceId === bien.residenceId) linked = true;
+    if (linked) {
+      window.alert("Ce bien est encore attribué à un locataire. Déplacez-le ou clôturez son contrat avant de le supprimer.");
+      return;
+    }
+  }
+  if (!window.confirm("Supprimer définitivement « " + bien.title + " » ? Les anciennes factures et les paiements garderont leur historique.")) return;
+
+  var deletedIds = [String(bien.propertyId)];
+  if (bien.residenceId && !bien.apartment) {
+    for (var childIndex = 0; childIndex < destinations.length; childIndex += 1) {
+      if (destinations[childIndex].residenceId === bien.residenceId) {
+        deletedIds.push(String(destinations[childIndex].propertyId));
+      }
+    }
+  }
+  var remainingDestinations = [];
+  for (var destinationIndex = 0; destinationIndex < destinations.length; destinationIndex += 1) {
+    if (deletedIds.indexOf(String(destinations[destinationIndex].propertyId)) === -1) {
+      remainingDestinations.push(destinations[destinationIndex]);
+    }
+  }
+  if (remainingDestinations.length === 0) {
+    window.alert("Il faut garder au moins un bien dans le carrousel.");
+    return;
+  }
+  destinations = remainingDestinations;
+  for (var deletedIdIndex = 0; deletedIdIndex < deletedIds.length; deletedIdIndex += 1) {
+    if (deletedResidenceIds.indexOf(deletedIds[deletedIdIndex]) === -1) {
+      deletedResidenceIds.push(deletedIds[deletedIdIndex]);
+    }
+  }
+  localStorage.setItem("deleted_residences", JSON.stringify(deletedResidenceIds));
+  var remainingGoods = [];
+  for (var goodsIndex = 0; goodsIndex < biensAjoutes.length; goodsIndex += 1) {
+    if (deletedIds.indexOf(String(biensAjoutes[goodsIndex].id)) === -1) {
+      remainingGoods.push(biensAjoutes[goodsIndex]);
+    }
+  }
+  biensAjoutes = remainingGoods;
+  var savedAssociations = JSON.parse(localStorage.getItem(cleAssociationsLocataires) || "{}");
+  for (var deletedIndex = 0; deletedIndex < deletedIds.length; deletedIndex += 1) {
+    delete savedAssociations[deletedIds[deletedIndex]];
+  }
+  localStorage.setItem(cleAssociationsLocataires, JSON.stringify(savedAssociations));
+  for (var storedTenantIndex = 0; storedTenantIndex < linkedTenants.length; storedTenantIndex += 1) {
+    if (deletedIds.indexOf(String(linkedTenants[storedTenantIndex].residencePropertyId)) !== -1 ||
+        (bien.residenceId && linkedTenants[storedTenantIndex].residenceId === bien.residenceId)) {
+      linkedTenants[storedTenantIndex].residencePropertyId = "";
+      linkedTenants[storedTenantIndex].residenceId = null;
+      linkedTenants[storedTenantIndex].apartment = "";
+    }
+  }
+  localStorage.setItem("tenants", JSON.stringify(linkedTenants));
+  var oldBaseText = localStorage.getItem("immogest_v3_db");
+  if (oldBaseText) {
+    var oldBase = JSON.parse(oldBaseText);
+    if (oldBase && Array.isArray(oldBase.tenants)) {
+      for (var baseTenantIndex = 0; baseTenantIndex < oldBase.tenants.length; baseTenantIndex += 1) {
+        var oldBaseTenant = oldBase.tenants[baseTenantIndex];
+        if (deletedIds.indexOf(String(oldBaseTenant.residencePropertyId)) !== -1 ||
+            (bien.residenceId && oldBaseTenant.residenceId === bien.residenceId)) {
+          oldBaseTenant.residencePropertyId = "";
+          oldBaseTenant.residenceId = null;
+          oldBaseTenant.apartment = "";
+        }
+      }
+      localStorage.setItem("immogest_v3_db", JSON.stringify(oldBase));
+    }
+  }
+  localStorage.setItem("residences", JSON.stringify(destinations));
+  localStorage.setItem(cleBiensAjoutes, JSON.stringify(biensAjoutes));
+  var linkedPaymentText = localStorage.getItem("payments");
+  var linkedPayments = [];
+  if (linkedPaymentText) linkedPayments = JSON.parse(linkedPaymentText);
+  for (var paymentIndex = 0; paymentIndex < linkedPayments.length; paymentIndex += 1) {
+    if (deletedIds.indexOf(String(linkedPayments[paymentIndex].propertyId)) !== -1) {
+      linkedPayments[paymentIndex].propertyId = "";
+    }
+  }
+  if (linkedPaymentText) localStorage.setItem("payments", JSON.stringify(linkedPayments));
+  var linkedInvoiceText = localStorage.getItem("invoices");
+  var linkedInvoices = [];
+  if (linkedInvoiceText) linkedInvoices = JSON.parse(linkedInvoiceText);
+  for (var invoiceIndex = 0; invoiceIndex < linkedInvoices.length; invoiceIndex += 1) {
+    if (deletedIds.indexOf(String(linkedInvoices[invoiceIndex].residenceId)) !== -1) {
+      linkedInvoices[invoiceIndex].residenceId = "";
+    }
+  }
+  if (linkedInvoiceText) localStorage.setItem("invoices", JSON.stringify(linkedInvoices));
+  currentIndex = 0;
+  residenceViewDialog.close();
+  residenceViewDialog.classList.remove("is-closing");
+  afficherAccueil();
+}
 
 // Vérifie puis sauvegarde le nouveau bien.
 formAjoutBien.addEventListener("submit", function (e) {
@@ -2089,7 +2357,7 @@ formAjoutBien.addEventListener("submit", function (e) {
     }();
   };
   var bien = {
-    id: "bien-ajoute-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+    id: editingPropertyId || "bien-ajoute-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
     name: String(donnees.get("nom") || "").trim(),
     type: String(donnees.get("type") || "").trim(),
     commune: String(donnees.get("commune") || "").trim(),
@@ -2110,8 +2378,10 @@ formAjoutBien.addEventListener("submit", function (e) {
     erreurAjoutBien.textContent = "La capacité doit être un nombre entier supérieur à zéro.";
     return;
   }
-  if (!Number.isFinite(bien.monthlyRent) || bien.monthlyRent <= 0) {
-    erreurAjoutBien.textContent = "Saisissez un loyer mensuel valide par logement.";
+  if (!Number.isFinite(bien.monthlyRent) || bien.monthlyRent < 0 ||
+      (bien.monthlyRent === 0 && (!editingPropertyId ||
+        (bien.type !== "Résidence" && bien.type !== "Immeuble")))) {
+    erreurAjoutBien.textContent = "Saisissez un loyer mensuel valide. Une résidence sans loyer direct peut rester à zéro.";
     return;
   }
   if (function () {
@@ -2133,29 +2403,95 @@ formAjoutBien.addEventListener("submit", function (e) {
     erreurAjoutBien.textContent = "Le nombre de chambres et de pièces doit être un entier positif ou nul.";
     return;
   }
+  var destinationIndex = -1;
+  var oldBien = null;
+  if (editingPropertyId) {
+    for (var destinationLookupIndex = 0; destinationLookupIndex < destinations.length; destinationLookupIndex += 1) {
+      if (String(destinations[destinationLookupIndex].propertyId) === String(editingPropertyId)) {
+        destinationIndex = destinationLookupIndex;
+        oldBien = destinations[destinationLookupIndex];
+      }
+    }
+    if (!oldBien) {
+      erreurAjoutBien.textContent = "Ce bien n’existe plus. Fermez puis rouvrez le formulaire.";
+      return;
+    }
+  }
+
   var biensMisAJour = [];
+  var isSavedCustomBien = false;
   for (var bienIndex = 0; bienIndex < biensAjoutes.length; bienIndex += 1) {
+    if (String(biensAjoutes[bienIndex].id) === String(bien.id)) {
+      isSavedCustomBien = true;
+      continue;
+    }
     biensMisAJour.push(biensAjoutes[bienIndex]);
   }
-  biensMisAJour.push(bien);
-  // Sauvegarde les biens après une modification.
+  var destination = null;
+  if (oldBien) {
+    destination = {
+      region: bien.commune + " · " + bien.quartier,
+      title: bien.name,
+      desc: bien.type + " de " + bien.capacity + " logement(s) à " + bien.quartier + ", " + bien.commune + ".",
+      tip: "Adresse complète : " + bien.address,
+      propertyId: oldBien.propertyId,
+      residenceId: oldBien.residenceId,
+      apartment: oldBien.apartment,
+      type: bien.type,
+      address: bien.address,
+      chambres: bien.chambres,
+      pieces: bien.pieces,
+      capacity: bien.capacity,
+      monthlyRent: bien.monthlyRent,
+      rentDueDay: bien.rentDueDay,
+      currency: bien.currency,
+      image: oldBien.image,
+      fallback: oldBien.fallback
+    };
+    destinations[destinationIndex] = destination;
+    if (isSavedCustomBien) biensMisAJour.push(bien);
+    updateResidenceReferences(oldBien, destination);
+    for (var siblingIndex = 0; siblingIndex < destinations.length; siblingIndex += 1) {
+      var sibling = destinations[siblingIndex];
+      if (siblingIndex === destinationIndex || !oldBien.residenceId ||
+          sibling.residenceId !== oldBien.residenceId || !sibling.apartment ||
+          sibling.title.indexOf(oldBien.title) !== 0) continue;
+      var oldSibling = {
+        propertyId: sibling.propertyId,
+        title: sibling.title,
+        residenceId: sibling.residenceId,
+        apartment: sibling.apartment
+      };
+      var suffix = sibling.title.substring(oldBien.title.length);
+      sibling.title = bien.name + suffix;
+      sibling.region = destination.region;
+      sibling.desc = sibling.desc.replace(oldBien.title, bien.name);
+      updateResidenceReferences(oldSibling, sibling);
+    }
+  } else {
+    biensMisAJour.push(bien);
+    destination = creerDiapositiveBien(bien, biensMisAJour.length - 1);
+    destinations.push(destination);
+    destinationIndex = destinations.length - 1;
+  }
+  // Enregistre les biens et les fiches affichées dans le carrousel.
   localStorage.setItem(cleBiensAjoutes, JSON.stringify(biensMisAJour));
-  // Lit les notifications, ajoute le nouveau bien puis sauvegarde la liste.
+  localStorage.setItem("residences", JSON.stringify(destinations));
   var notifications = JSON.parse(localStorage.getItem("notifications") || "[]");
   notifications.unshift({
     type: "success",
-    title: "Nouveau bien ajouté : " + bien.name,
+    title: oldBien ? "Bien modifié : " + bien.name : "Nouveau bien ajouté : " + bien.name,
     detail: "Loyer attendu chaque mois le " + bien.rentDueDay + " · " +
       bien.monthlyRent.toLocaleString("fr-FR") + " $ par logement",
     date: new Date().toISOString()
   });
   localStorage.setItem("notifications", JSON.stringify(notifications));
   biensAjoutes = biensMisAJour;
-  destinations.push(creerDiapositiveBien(bien, biensAjoutes.length - 1));
   mettreAJourStatistiquesBiens();
   formAjoutBien.reset();
+  editingPropertyId = null;
   fermerModalAjoutBien();
-  changerResidence(destinations.length - 1, true);
+  changerResidence(destinationIndex, true);
 });
 
 // Le bouton de recherche amène directement au champ de recherche.

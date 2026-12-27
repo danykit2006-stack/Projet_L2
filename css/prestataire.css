@@ -438,6 +438,36 @@ body {
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
+}
+
+.zone-centrale {
+    min-width: 0;
+}
+
+.carte-liste-prestataires {
+    align-self: flex-start;
+    width: 100%;
+    max-width: 720px;
+    padding: 18px 20px;
+}
+
+.carte-liste-prestataires .entete-carte {
+    justify-content: flex-start;
+    margin-bottom: 12px;
+}
+
+.carte-liste-prestataires .icone-section,
+.carte-interventions .titre-avec-icone > i {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+    border-radius: 12px;
+    color: var(--marron-moyen);
+    background: #efe5d8;
+    font-size: 1rem;
 }
 
 .entete-carte {
@@ -459,23 +489,72 @@ body {
 }
 
 /* Tableau Liste de prestataire */
+.tableau-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .tableau-donnees {
     width: 100%;
+    min-width: 660px;
+    table-layout: fixed;
     border-collapse: collapse;
     font-size: 0.8rem;
 }
+
+.tableau-donnees th:nth-child(1),
+.tableau-donnees td:nth-child(1) { width: 190px; }
+.tableau-donnees th:nth-child(2),
+.tableau-donnees td:nth-child(2) { width: 95px; }
+.tableau-donnees th:nth-child(3),
+.tableau-donnees td:nth-child(3) { width: 125px; }
+.tableau-donnees th:nth-child(4),
+.tableau-donnees td:nth-child(4) { width: 70px; }
+.tableau-donnees th:nth-child(5),
+.tableau-donnees td:nth-child(5) { width: 180px; }
 
 .tableau-donnees th {
     text-align: left;
     color: var(--texte-secondaire);
     font-weight: 600;
-    padding-bottom: 10px;
+    padding: 0 6px 9px;
     border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .tableau-donnees td {
-    padding: 9px 4px;
+    padding: 7px 6px;
     color: var(--texte-principal);
+    border-bottom: 1px solid rgba(111, 74, 46, 0.08);
+    vertical-align: middle;
+}
+
+.tableau-donnees td:first-child {
+    white-space: nowrap;
+}
+
+.tableau-donnees td:last-child {
+    white-space: nowrap;
+}
+
+.tableau-donnees td:first-child::before,
+.tableau-interventions td:first-child::before {
+    display: inline-grid;
+    width: 30px;
+    height: 30px;
+    margin-right: 8px;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--marron-moyen);
+    background: #efe5d8;
+    font-family: "Font Awesome 6 Free";
+    font-size: 0.82rem;
+    font-weight: 900;
+    vertical-align: middle;
+}
+
+.tableau-donnees td:first-child::before {
+    content: "\f2bd";
 }
 
 .tableau-donnees tbody tr {
@@ -488,6 +567,44 @@ body {
 
 .texte-gras {
     font-weight: 700;
+}
+
+.prestataire-row-action {
+    display: inline-flex;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    margin: 2px;
+    padding: 5px 8px;
+    border: 1px solid rgba(113, 83, 54, 0.18);
+    border-radius: 8px;
+    color: var(--marron-fonce);
+    background: rgba(255, 253, 250, 0.8);
+    font: inherit;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.prestataire-row-action[data-edit-provider]::before,
+.prestataire-row-action[data-edit-intervention]::before {
+    content: "\f044";
+}
+
+.prestataire-row-action[data-delete-provider]::before,
+.prestataire-row-action[data-delete-intervention]::before {
+    content: "\f2ed";
+}
+
+.prestataire-row-action::before {
+    margin-right: 5px;
+    font-family: "Font Awesome 6 Free";
+    font-size: 0.72rem;
+    font-weight: 900;
+}
+
+.prestataire-row-action:hover {
+    color: #fffaf2;
+    background: var(--marron-moyen);
 }
 
 /* Carte + Ajouter */
@@ -581,14 +698,46 @@ body {
 }
 
 /* Tableau Intervention */
+.carte-interventions {
+    min-width: 0;
+}
+
+.tableau-interventions-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    -webkit-overflow-scrolling: touch;
+}
+
 .tableau-interventions {
     width: 100%;
+    min-width: 980px;
+    table-layout: fixed;
     border-collapse: collapse;
     font-size: 0.82rem;
     text-align: center;
     border-radius: 12px;
     overflow: hidden;
 }
+
+.tableau-interventions th:nth-child(1),
+.tableau-interventions td:nth-child(1) { width: 15%; }
+.tableau-interventions th:nth-child(2),
+.tableau-interventions td:nth-child(2) { width: 16%; }
+.tableau-interventions th:nth-child(3),
+.tableau-interventions td:nth-child(3) { width: 14%; }
+.tableau-interventions th:nth-child(4),
+.tableau-interventions td:nth-child(4) { width: 9%; }
+.tableau-interventions th:nth-child(5),
+.tableau-interventions td:nth-child(5) { width: 7%; }
+.tableau-interventions th:nth-child(6),
+.tableau-interventions td:nth-child(6) { width: 10%; }
+.tableau-interventions th:nth-child(7),
+.tableau-interventions td:nth-child(7) { width: 8%; }
+.tableau-interventions th:nth-child(8),
+.tableau-interventions td:nth-child(8) { width: 7%; }
+.tableau-interventions th:nth-child(9),
+.tableau-interventions td:nth-child(9) { width: 14%; }
 
 .tableau-interventions thead {
     background: #9c7a54;
@@ -605,6 +754,25 @@ body {
     background: rgba(255, 255, 255, 0.55);
     border-bottom: 1px solid #eadfce;
     transition: background-color 0.2s ease;
+    vertical-align: middle;
+}
+
+.tableau-interventions td:first-child {
+    text-align: left;
+    white-space: nowrap;
+}
+
+.tableau-interventions td:nth-child(2),
+.tableau-interventions td:nth-child(3) {
+    text-align: left;
+}
+
+.tableau-interventions td:first-child::before {
+    content: "\f015";
+}
+
+.tableau-interventions td[data-actions] {
+    white-space: nowrap;
 }
 
 .tableau-interventions tbody tr:hover td {
@@ -661,8 +829,6 @@ body {
         radial-gradient(ellipse at 100% 0, rgba(226, 198, 161, 0.3), transparent 40%),
         linear-gradient(145deg, #fffdf9, #f8efe3);
     box-shadow: 0 30px 90px rgba(14, 11, 8, 0.4), inset 0 1px 0 #fff;
-    scrollbar-color: #cdb394 transparent;
-    scrollbar-width: thin;
 }
 
 .prestataire-view-dialog__panel::before {
