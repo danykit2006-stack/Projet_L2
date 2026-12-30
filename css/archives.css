@@ -162,6 +162,13 @@ body.archives-page {
   transform-style: preserve-3d;
 }
 
+.archive-carousel__empty {
+  margin: 0;
+  color: #79664f;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .archive-year-card {
   position: absolute;
   display: flex;

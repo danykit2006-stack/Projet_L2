@@ -1,86 +1,5 @@
 // Gère le carrousel des résidences, leurs logements et leurs occupants.
-// Chaque objet décrit un logement ou une résidence affichée dans le carrousel.
-// Valeurs de départ du carrousel. Elles sont enregistrées dans localStorage.
-var defaultDestinations = [{
-  region: "Limete · Kinshasa",
-  title: "RÉSIDENCE LES PALMIERS — A1",
-  desc: "Appartement A1 occupé dans la Résidence Les Palmiers.",
-  tip: "Loyer mensuel : 400 USD",
-  propertyId: "unit-101-a1",
-  residenceId: 101,
-  apartment: "Appt A1",
-  type: "Appartement",
-  monthlyRent: 400,
-  rentDueDay: 5,
-  address: "12e Rue résidentielle, N°45, Limete, Kinshasa",
-  chambres: 2,
-  pieces: 3,
-  capacity: 1,
-  image: "images/maison/Copilot_20260326_030548.png",
-  fallback: "images/maison/vecteezy_a-modern-house-with-white-walls-has-a-staircase-in-a_28217477.jpg"
-}, {
-  region: "Limete · Kinshasa",
-  title: "RÉSIDENCE LES PALMIERS — A2",
-  desc: "Appartement A2 occupé dans la Résidence Les Palmiers.",
-  tip: "Loyer mensuel : 350 USD",
-  propertyId: "unit-101-a2",
-  residenceId: 101,
-  apartment: "Appt A2",
-  type: "Appartement",
-  monthlyRent: 350,
-  rentDueDay: 10,
-  address: "12e Rue résidentielle, N°45, Limete, Kinshasa",
-  chambres: 1,
-  pieces: 2,
-  capacity: 1,
-  image: "images/maison/VillaAvecPiscine.webp",
-  fallback: "images/maison/maisonElegante.jpg"
-}, {
-  region: "Gombe · Kinshasa",
-  title: "IMMEUBLE ÉTOILE — 3B",
-  desc: "Appartement 3B occupé dans l'Immeuble Étoile.",
-  tip: "Loyer mensuel : 600 USD",
-  propertyId: "unit-102-3b",
-  residenceId: 102,
-  apartment: "Appt 3B",
-  type: "Appartement",
-  monthlyRent: 600,
-  rentDueDay: 1,
-  address: "Av. Colonel Ebeya, N°18, Gombe, Kinshasa",
-  chambres: 2,
-  pieces: 3,
-  capacity: 1,
-  image: "images/maison/maisonElegante.jpg",
-  fallback: "images/maison/maisonSpacieuse.jpg"
-}, {
-  region: "Limete · Kinshasa",
-  title: "RÉSIDENCE LES PALMIERS",
-  desc: "Résidence située à Limete, avec une capacité de 6 logements.",
-  tip: "Adresse : 12ème Rue Résidentiel, N°45",
-  propertyId: "residence-101",
-  residenceId: 101,
-  type: "Résidence",
-  address: "12ème Rue Résidentiel, N°45, Limete, Kinshasa",
-  chambres: null,
-  pieces: null,
-  capacity: 6,
-  image: "images/maison/Copilot_20260611_233426.png",
-  fallback: "images/maison/Gemini_Generated_Image_b80mi2b80mi2b80m.png"
-}, {
-  region: "Gombe · Kinshasa",
-  title: "IMMEUBLE ÉTOILE",
-  desc: "Immeuble résidentiel situé à Gombe, avec une capacité de 4 logements.",
-  tip: "Adresse : Av. Colonel Ebeya, N°18",
-  propertyId: "residence-102",
-  residenceId: 102,
-  type: "Immeuble",
-  address: "Av. Colonel Ebeya, N°18, Gombe, Kinshasa",
-  chambres: null,
-  pieces: null,
-  capacity: 4,
-  image: "images/maison/studioCosy.webp",
-  fallback: "images/maison/maisonSpacieuse.jpg"
-}];
+var defaultDestinations = [];
 // Lit les résidences enregistrées.
 var savedDestinations = localStorage.getItem("residences");
 var deletedResidenceIds = JSON.parse(localStorage.getItem("deleted_residences") || "[]");
@@ -142,40 +61,11 @@ for (var destinationIndex = 0; destinationIndex < destinations.length; destinati
   destinationsUniq.push(destination);
 }
 destinations = destinationsUniq;
-localStorage.setItem("residences", JSON.stringify(destinations));
+if (destinations.length > 0) localStorage.setItem("residences", JSON.stringify(destinations));
 var cleAssociationsLocataires = "immogest_residence_affectations_v1";
-// Locataires utilisés lorsque le navigateur n'a pas encore de données enregistrées.
-var locatairesParDefaut = [{
-  id: "1",
-  name: "Jonathan Mbala",
-  residenceId: 101,
-  apartment: "Appt A1",
-  rent: 400,
-  currency: "USD",
-  familyMembers: 2
-}, {
-  id: "2",
-  name: "Sarah Mbuyi",
-  residenceId: 101,
-  apartment: "Appt A2",
-  rent: 350,
-  currency: "USD",
-  familyMembers: 4
-}, {
-  id: "3",
-  name: "Hervé Lumumba",
-  residenceId: 102,
-  apartment: "Appt 3B",
-  rent: 600,
-  currency: "USD",
-  familyMembers: 3
-}];
+var locatairesParDefaut = [];
 var locatairesDisponibles = locatairesParDefaut;
-var signalements = [{
-  tenantId: "2",
-  description: "Remplacement serrure porte principale",
-  status: "En cours"
-}];
+var signalements = [];
 // Ces données sont remplacées par celles du stockage local si elles existent.
 var associationsLocataires = {};
 var erreurAssociation = "";
@@ -444,9 +334,48 @@ if (associationsEnregistrees) {
 
 // Charge les biens ajoutés et les prépare pour le carrousel.
 var cleBiensAjoutes = "biens";
-var imageBienDefaut = destinations[0];
+var imagesMaison = [
+  "images/maison/VillaAvecPiscine.webp",
+  "images/maison/maisonSpacieuse.jpg",
+  "images/maison/PenthouseLuxe.avif",
+  "images/maison/villa-house-model-key-drawing-retro-desktop-real-estate-sale-concept.jpg",
+  "images/maison/fragment-of-the-building-s-facade-with-windows-and-balconies-modern-apartment-buildings-on-a-sunny-day-facade-of-a-modern-residential-building-black-and-white-photo.jpeg",
+  "images/maison/vecteezy_hand-held-key-chain-image-the-back-has-a-sample-house_18789876.jpg",
+  "images/maison/vecteezy_a-modern-house-with-white-walls-has-a-staircase-in-a_28217477.jpg",
+  "images/maison/Copilot_20260326_030548.png",
+  "images/maison/Gemini_Generated_Image_b80mi2b80mi2b80m.png",
+  "images/maison/Copilot_20260611_233426.png",
+  "images/maison/studioCosy.webp",
+  "images/maison/maisonElegante.jpg",
+  "images/maison/chaletCosy.avif"
+];
+var imagesMaisonUtilisees = [];
+var imageBienDefaut = destinations[0] || {
+  image: "images/maison/maisonElegante.jpg",
+  fallback: "images/maison/maisonSpacieuse.jpg"
+};
 var biensAjoutes = [];
 var erreurChargementBiens = "";
+
+function normaliserCheminImage(image) {
+  return String(image || "").replace(/^\.\//, "");
+}
+function reserverImageMaison(image) {
+  var imageNormalisee = normaliserCheminImage(image);
+  if (imagesMaison.indexOf(imageNormalisee) !== -1 &&
+      imagesMaisonUtilisees.indexOf(imageNormalisee) === -1) {
+    imagesMaisonUtilisees.push(imageNormalisee);
+  }
+}
+function choisirImageMaison() {
+  for (var imageIndex = 0; imageIndex < imagesMaison.length; imageIndex += 1) {
+    if (imagesMaisonUtilisees.indexOf(imagesMaison[imageIndex]) === -1) {
+      imagesMaisonUtilisees.push(imagesMaison[imageIndex]);
+      return imagesMaison[imageIndex];
+    }
+  }
+  return "";
+}
 
 // Vérifie qu'un bien sauvegardé contient les informations nécessaires.
 function estBienEnregistre(bien) {
@@ -479,8 +408,8 @@ function creerDiapositiveBien(bien, index) {
     monthlyRent: bien.monthlyRent,
     rentDueDay: bien.rentDueDay || 5,
     currency: bien.currency || "USD",
-    image: imageBienDefaut.image,
-    fallback: imageBienDefaut.fallback
+    image: bien.image || imageBienDefaut.image,
+    fallback: bien.fallback || imageBienDefaut.fallback
   };
 }
 // Lit les biens ajoutés depuis le tableau de bord.
@@ -504,25 +433,62 @@ if (biensEnregistres.length > 0) {
       erreurChargementBiens = "Un bien enregistré avec des données invalides a été ignoré.";
     }
   }
-  (function () {
-    var _source63 = biensAjoutes;
-    for (var _index63 = 0; _index63 < _source63.length; _index63++) {
-      var _item60 = _source63[_index63];
-      var _index63 = _index63;
-      var _source63 = _source63;
-      (function () {
-        var bien = _item60;
-        var index = _index63;
-        (function () {
-            var duplicate = false;
-            for (var destinationIndex = 0; destinationIndex < destinations.length; destinationIndex += 1) {
-              if (String(destinations[destinationIndex].propertyId) === String(bien.id)) duplicate = true;
-            }
-            if (!duplicate) destinations.push(creerDiapositiveBien(bien, index));
-        })();
-      })();
+  for (var destinationIndex = 0; destinationIndex < destinations.length; destinationIndex += 1) {
+    var isAddedProperty = false;
+    for (var addedIndex = 0; addedIndex < biensAjoutes.length; addedIndex += 1) {
+      var addedId = typeof biensAjoutes[addedIndex].id === "string" ?
+        biensAjoutes[addedIndex].id : "bien-ajoute-" + addedIndex;
+      if (String(destinations[destinationIndex].propertyId) === String(addedId)) isAddedProperty = true;
     }
-  })();
+    if (!isAddedProperty) reserverImageMaison(destinations[destinationIndex].image);
+  }
+  var biensImagesModifies = false;
+  var destinationsImagesModifiees = false;
+  for (var addedIndex = 0; addedIndex < biensAjoutes.length; addedIndex += 1) {
+    var bienEnregistre = biensAjoutes[addedIndex];
+    var imageEnregistree = normaliserCheminImage(bienEnregistre.image);
+    if (imagesMaison.indexOf(imageEnregistree) !== -1 &&
+        imagesMaisonUtilisees.indexOf(imageEnregistree) === -1) {
+      if (bienEnregistre.image !== imageEnregistree) biensImagesModifies = true;
+      bienEnregistre.image = imageEnregistree;
+      reserverImageMaison(imageEnregistree);
+    } else {
+      var nouvelleImage = choisirImageMaison();
+      if (nouvelleImage) bienEnregistre.image = nouvelleImage;
+      if (nouvelleImage !== imageEnregistree) biensImagesModifies = true;
+    }
+    if (!bienEnregistre.fallback || normaliserCheminImage(bienEnregistre.fallback) === bienEnregistre.image) {
+      bienEnregistre.fallback = imageBienDefaut.fallback || imagesMaison[1];
+      if (!bienEnregistre.fallback || normaliserCheminImage(bienEnregistre.fallback) === bienEnregistre.image) {
+        bienEnregistre.fallback = imagesMaison[0];
+        if (bienEnregistre.fallback === bienEnregistre.image) bienEnregistre.fallback = imagesMaison[1];
+      }
+      biensImagesModifies = true;
+    }
+    var destinationExistante = false;
+    var bienPropertyId = typeof bienEnregistre.id === "string" ?
+      bienEnregistre.id : "bien-ajoute-" + addedIndex;
+    for (var destinationIndex = 0; destinationIndex < destinations.length; destinationIndex += 1) {
+      if (String(destinations[destinationIndex].propertyId) !== String(bienPropertyId)) continue;
+      destinationExistante = true;
+      if (destinations[destinationIndex].image !== bienEnregistre.image ||
+          destinations[destinationIndex].fallback !== bienEnregistre.fallback) {
+        destinations[destinationIndex].image = bienEnregistre.image;
+        destinations[destinationIndex].fallback = bienEnregistre.fallback;
+        destinationsImagesModifiees = true;
+      }
+    }
+    if (!destinationExistante) {
+      destinations.push(creerDiapositiveBien(bienEnregistre, addedIndex));
+      destinationsImagesModifiees = true;
+    }
+  }
+  if (biensImagesModifies) localStorage.setItem(cleBiensAjoutes, JSON.stringify(biensAjoutes));
+  if (destinationsImagesModifiees) localStorage.setItem("residences", JSON.stringify(destinations));
+} else {
+  for (var destinationIndex = 0; destinationIndex < destinations.length; destinationIndex += 1) {
+    reserverImageMaison(destinations[destinationIndex].image);
+  }
 }
 
 // État actuel du carrousel.
@@ -805,25 +771,22 @@ function mettreAJourOccupantsRecents() {
       locatairesActuels.push(_locataire);
     }
   }
-  var residenceALaUne = function () {
-    var _source8 = destinations,
-      _result6 = undefined;
-    for (var _index8 = 0; _index8 < _source8.length; _index8++) {
-      var _item6 = _source8[_index8];
-      var bien = _item6;
-      var _callbackResult6 = function () {
-        return bien.propertyId === "residence-101";
-      }();
-      if (_callbackResult6) {
-        _result6 = _item6;
-        break;
-      }
-    }
-    return _result6;
-  }();
+  var residenceALaUne = destinations[0] || null;
+  var boutonResidenceALaUne = document.getElementById("voirResidenceALaUne");
+  boutonResidenceALaUne.disabled = !residenceALaUne;
   if (residenceALaUne) {
-    var nombreOccupes = Math.min(obtenirLocatairesDuBien(residenceALaUne).length, residenceALaUne.capacity);
-    document.getElementById("residenceALaUneOccupation").textContent = "⌂ " + nombreOccupes + " / " + residenceALaUne.capacity + " logements occupés";
+    var nombreOccupes = Math.min(obtenirLocatairesDuBien(residenceALaUne).length, Number(residenceALaUne.capacity || 0));
+    var titreResidenceALaUne = document.querySelector(".residence-a-la-une__titre");
+    var lieuResidenceALaUne = document.querySelector(".residence-a-la-une__lieu");
+    var capaciteResidenceALaUne = document.getElementById("residenceALaUneCapacite");
+    var typeResidenceALaUne = document.getElementById("residenceALaUneType");
+    titreResidenceALaUne.textContent = residenceALaUne.title;
+    lieuResidenceALaUne.textContent = residenceALaUne.region || "Résidence enregistrée";
+    typeResidenceALaUne.textContent = residenceALaUne.type || "Bien immobilier";
+    capaciteResidenceALaUne.textContent = Number(residenceALaUne.capacity || 0) + " logement";
+    if (Number(residenceALaUne.capacity || 0) !== 1) capaciteResidenceALaUne.textContent += "s";
+    document.getElementById("residenceALaUneOccupation").textContent =
+      "⌂ " + nombreOccupes + " / " + Number(residenceALaUne.capacity || 0) + " logements occupés";
   }
   var listeOccupants = document.getElementById("occupantsRecents");
   listeOccupants.replaceChildren();
@@ -1027,20 +990,26 @@ function mettreAJourStatistiquesBiens(bienSelectionne, idsLocataires) {
   }
   if (!bienSelectionne) biensOccupes = portfolio.occupied;
   var biensDisponibles = Math.max(0, totalBiens - biensOccupes);
+  var pourcentageOccupes = 0;
+  var pourcentageDisponibles = 0;
+  if (totalBiens > 0) {
+    pourcentageOccupes = Math.round(biensOccupes / totalBiens * 100);
+    pourcentageDisponibles = Math.round(biensDisponibles / totalBiens * 100);
+  }
   var statistiques = [{
     type: "occupe",
     nombre: biensOccupes,
-    pourcentage: Math.round(biensOccupes / totalBiens * 100),
+    pourcentage: pourcentageOccupes,
     libelle: "occupés"
   }, {
     type: "disponible",
     nombre: biensDisponibles,
-    pourcentage: Math.round(biensDisponibles / totalBiens * 100),
+    pourcentage: pourcentageDisponibles,
     libelle: "disponibles"
   }, {
     type: "total",
     nombre: totalBiens,
-    pourcentage: 100,
+    pourcentage: totalBiens > 0 ? 100 : 0,
     libelle: "au total"
   }];
   (function () {
@@ -1817,6 +1786,7 @@ function afficherAccueil() {
   titleText.textContent = "Gestion de résidence";
   descText.textContent = "Gérez votre parc immobilier et sélectionnez un bien pour consulter ses détails.";
   slideCounter.textContent = "";
+  voirResidenceALaUneBtn.disabled = destinations.length === 0;
   mettreAJourAccueilStatistiques();
   afficherCartes(currentIndex, false);
 }
@@ -1843,6 +1813,18 @@ function afficherCartes(baseIndex, animateFlip) {
     })();
   }
   cardsTrack.innerHTML = "";
+  if (destinations.length === 0) {
+    cardsTrack.appendChild(creerElement("p", "cards-empty-state", "Aucune résidence enregistrée. Ajoutez un bien pour commencer."));
+    nextBtn.disabled = true;
+    prevBtn.disabled = true;
+    bookmarkBtn.disabled = true;
+    discoverBtn.disabled = true;
+    return;
+  }
+  nextBtn.disabled = false;
+  prevBtn.disabled = false;
+  bookmarkBtn.disabled = false;
+  discoverBtn.disabled = false;
   var firstOffset = function () {
     if (isLanding) {
       return 0;
@@ -1852,9 +1834,9 @@ function afficherCartes(baseIndex, animateFlip) {
   }();
   var cardCount = function () {
     if (isLanding) {
-      return 3;
+      return Math.min(destinations.length, 3);
     } else {
-      return 4;
+      return Math.min(destinations.length, 4);
     }
   }();
   var _loop = function () {
@@ -1977,6 +1959,7 @@ function afficherCartes(baseIndex, animateFlip) {
 // Sélectionne une résidence et anime le passage vers sa photo.
 function changerResidence(newIndex, instant) {
   if (instant === undefined) instant = false;
+  if (destinations.length === 0) return;
   var targetIndex = (newIndex + destinations.length) % destinations.length;
   if (targetIndex === currentIndex && !instant && !isLanding) return;
   if (isAnimating) return;
@@ -2069,24 +2052,10 @@ bookmarkBtn.addEventListener("click", function () {
   bookmarkBtn.classList.toggle("saved", savedIndexes.indexOf(currentIndex) !== -1);
 });
 discoverBtn.addEventListener("click", function () {
-  construireDetailsBien(destinations[currentIndex]);
+  if (destinations[currentIndex]) construireDetailsBien(destinations[currentIndex]);
 });
 voirResidenceALaUneBtn.addEventListener("click", function () {
-  var residenceALaUne = function () {
-    var _source50 = destinations,
-      _result46 = undefined;
-    for (var _index50 = 0; _index50 < _source50.length; _index50++) {
-      var _item47 = _source50[_index50];
-      var _callbackResult46 = function () {
-        return _item47.propertyId === "residence-101";
-      }();
-      if (_callbackResult46) {
-        _result46 = _item47;
-        break;
-      }
-    }
-    return _result46;
-  }();
+  var residenceALaUne = destinations[0];
   if (residenceALaUne) construireDetailsBien(residenceALaUne);
 });
 (function () {
@@ -2494,6 +2463,21 @@ formAjoutBien.addEventListener("submit", function (e) {
     if (!oldBien) {
       erreurAjoutBien.textContent = "Ce bien n’existe plus. Fermez puis rouvrez le formulaire.";
       return;
+    }
+  }
+  if (oldBien) {
+    bien.image = oldBien.image;
+    bien.fallback = oldBien.fallback;
+  } else {
+    bien.image = choisirImageMaison();
+    if (!bien.image) {
+      erreurAjoutBien.textContent = "Toutes les images du dossier maison sont déjà utilisées.";
+      return;
+    }
+    bien.fallback = imageBienDefaut.fallback || imagesMaison[1];
+    if (normaliserCheminImage(bien.fallback) === bien.image) {
+      bien.fallback = imagesMaison[0];
+      if (bien.fallback === bien.image) bien.fallback = imagesMaison[1];
     }
   }
 

@@ -1,43 +1,7 @@
 // Gère l'affichage, la création et la consultation des paiements de loyer.
 // 1. Récupère le texte enregistré dans localStorage.
 var savedPayments = localStorage.getItem('payments');
-var defaultPayments = [{
-  id: 'REC-2026-001',
-  tenant: 'Jonathan Mbala',
-  property: 'Les Palmiers — Appt A1',
-  month: 'Déc. 2026',
-  amount: 400,
-  expectedAmount: 400,
-  dueAmount: 0,
-  rentDueDay: 5,
-  status: 'Payé',
-  date: '03 Déc. 2026',
-  method: 'Virement bancaire'
-}, {
-  id: 'REC-2026-002',
-  tenant: 'Sarah Mbuyi',
-  property: 'Les Palmiers — Appt A2',
-  month: 'Déc. 2026',
-  amount: 200,
-  expectedAmount: 350,
-  dueAmount: 150,
-  rentDueDay: 10,
-  status: 'Partiel',
-  date: '05 Déc. 2026',
-  method: 'Mobile Money'
-}, {
-  id: 'DUE-2026-003',
-  tenant: 'Hervé Lumumba',
-  property: 'Immeuble Étoile — Appt 3B',
-  month: 'Déc. 2026',
-  amount: 0,
-  expectedAmount: 600,
-  dueAmount: 600,
-  rentDueDay: 1,
-  status: 'En retard',
-  date: '01 Déc. 2026',
-  method: ''
-}];
+var defaultPayments = [];
 // JSON.parse transforme le texte enregistré en liste utilisable.
 var payments = defaultPayments;
 if (savedPayments) payments = JSON.parse(savedPayments);
@@ -46,20 +10,6 @@ if (savedPayments) payments = JSON.parse(savedPayments);
 if (!savedPayments) {
   localStorage.setItem('payments', JSON.stringify(payments));
 }
-var paymentDataChanged = false;
-for (var paymentMigrationIndex = 0; paymentMigrationIndex < payments.length; paymentMigrationIndex += 1) {
-  if (payments[paymentMigrationIndex].id === "DUE-2026-003" &&
-      payments[paymentMigrationIndex].property === "Appt 3B") {
-    payments[paymentMigrationIndex].property = "Immeuble Étoile — Appt 3B";
-    paymentDataChanged = true;
-  }
-  if (payments[paymentMigrationIndex].id === "DUE-2026-003" &&
-      payments[paymentMigrationIndex].date === "10 Déc. 2026") {
-    payments[paymentMigrationIndex].date = "01 Déc. 2026";
-    paymentDataChanged = true;
-  }
-}
-if (paymentDataChanged) localStorage.setItem('payments', JSON.stringify(payments));
 var totalCollected = 0;
 for (var paymentIndex = 0; paymentIndex < payments.length; paymentIndex += 1) {
   totalCollected += payments[paymentIndex].amount || 0;

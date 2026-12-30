@@ -1,82 +1,5 @@
 // Gère les dossiers des locataires, leurs logements et le carnet des loyers.
-// Données des locataires issues des deux maquettes
-// Valeurs de départ. Elles sont enregistrées dans localStorage dès la première ouverture.
-var defaultTenants = [{
-  id: "1",
-  matricule: "LOC-2026-001",
-  status: "active",
-  initials: "MJ",
-  contractNumber: "CTR-001",
-  shortName: "MBALA",
-  fullName: "Jonathan Mbala",
-  residenceClosed: "Les Palmiers — A1 • 400 USD /mois",
-  residenceOpen: "Les Palmiers — Appt A1",
-  residencePropertyId: "unit-101-a1",
-  residenceId: 101,
-  apartment: "Appt A1",
-  rent: 400,
-  rentDueDay: 5,
-  currency: "USD",
-  rentSummary: "400 USD / Mensuelle — Bail 1 an — Éch. le 5",
-  phone: "+243 812 345 678",
-  emergency: "Urgence : Hélène Kabeya",
-  cautionClosed: 800,
-  cautionOpen: "800 USD",
-  depositCurrency: "USD",
-  idDoc: "Carte électeur • 30981245789",
-  idDocSheet: "Carte électeur N° 30981245789",
-  incident: "MBALA - Fuite salle de bain • Statut : En cours"
-}, {
-  id: "2",
-  matricule: "LOC-2026-002",
-  status: "active",
-  initials: "MS",
-  contractNumber: "CTR-002",
-  shortName: "MBUYI",
-  fullName: "Sarah Mbuyi",
-  residenceClosed: "Les Palmiers — A2 • 350 USD /mois",
-  residenceOpen: "Les Palmiers — Appt A2",
-  residencePropertyId: "unit-101-a2",
-  residenceId: 101,
-  apartment: "Appt A2",
-  rent: 350,
-  rentDueDay: 10,
-  currency: "USD",
-  rentSummary: "350 USD / Mensuelle — Bail 1 an — Éch. le 10",
-  phone: "+243 998 765 432",
-  emergency: "Urgence : Patrick Mbuyi",
-  cautionClosed: 700,
-  cautionOpen: "700 USD",
-  depositCurrency: "USD",
-  idDoc: "Passeport • OP0982341",
-  idDocSheet: "Passeport N° OP0982341",
-  incident: "MBUYI - Prise électrique • Statut : Ouvert"
-}, {
-  id: "3",
-  matricule: "LOC-2026-003",
-  status: "active",
-  initials: "LH",
-  contractNumber: "CTR-003",
-  shortName: "LUMUMBA",
-  fullName: "Hervé Lumumba",
-  residenceClosed: "Immeuble Étoile • 3B • 600 USD /mois",
-  residenceOpen: "Immeuble Étoile — Appt 3B",
-  residencePropertyId: "unit-102-3b",
-  residenceId: 102,
-  apartment: "Appt 3B",
-  rent: 600,
-  rentDueDay: 1,
-  currency: "USD",
-  rentSummary: "600 USD / Mensuelle — Bail 2 ans — Éch. le 1",
-  phone: "+243 824 111 222",
-  emergency: "Urgence : Chantal Lumumba",
-  cautionClosed: 1200,
-  cautionOpen: "1200 USD",
-  depositCurrency: "USD",
-  idDoc: "Carte électeur • A0129834712",
-  idDocSheet: "Carte électeur N° A0129834712",
-  incident: "LUMUMBA — Immeuble Étoile • Carte électeur • A0129834712"
-}];
+var defaultTenants = [];
 var tenantStorageKey = "tenants";
 // Lit les anciennes données ajoutées par l'ancien formulaire.
 var oldSavedTenants = JSON.parse(localStorage.getItem("locataire_page_tenants") || "[]");
@@ -1068,6 +991,24 @@ function loadNotebook(index) {
 // Affiche les informations du locataire sélectionné dans le carnet.
 function updateNotebookPage(index) {
   saveActiveNotebook();
+  if (tenants.length === 0) {
+    activeTenantIndex = -1;
+    document.getElementById("sheetName").textContent = "Aucun locataire enregistré";
+    document.getElementById("sheetContact").textContent = "Ajoutez un locataire pour afficher son dossier.";
+    document.getElementById("sheetResidence").textContent = "—";
+    document.getElementById("sheetRent").textContent = "—";
+    document.getElementById("sheetCaution").textContent = "—";
+    document.getElementById("sheetId").textContent = "—";
+    var emptyRows = utilityTableBody.querySelectorAll("input");
+    for (var emptyRowIndex = 0; emptyRowIndex < emptyRows.length; emptyRowIndex += 1) {
+      emptyRows[emptyRowIndex].value = "";
+    }
+    terminateContractBtn.disabled = true;
+    terminateContractBtn.textContent = "Aucun locataire";
+    renderRightSidebar();
+    return;
+  }
+  if (index < 0 || index >= tenants.length) index = 0;
   activeTenantIndex = index;
   var t = tenants[index];
   loadNotebook(index);
@@ -1083,6 +1024,12 @@ function updateNotebookPage(index) {
 // Affiche les actions disponibles selon l'état du contrat.
 function syncTerminationButton() {
   var tenant = tenants[activeTenantIndex];
+  if (!tenant) {
+    terminateContractBtn.disabled = true;
+    terminateContractBtn.textContent = "Aucun locataire";
+    terminateContractBtn.setAttribute("aria-label", "Aucun locataire enregistré");
+    return;
+  }
   var active = isTenantActive(tenant);
   terminateContractBtn.disabled = !active;
   terminateContractBtn.textContent = function () {
@@ -1161,17 +1108,15 @@ function renderRightSidebar() {
         var t = _item18;
         var _callbackResult18 = function () {
           return "\n                <div class=\"tenant-row\" onclick=\"selectAndOpenTenant(".concat(idx, ")\">\n                  <div class=\"tenant-left\">\n                    <div class=\"avatar-circle\">").concat(escapeHTML(t.initials), "</div>\n                    <div class=\"tenant-meta\">\n                      <div class=\"tenant-name\">").concat(escapeHTML(function () {
-            if (idx === 2) {
-              return t.shortName;
-            } else {
-              return t.incident;
-            }
+            return t.incident || t.shortName || t.fullName;
           }()), "</div>\n                      <div class=\"tenant-sub\">").concat(escapeHTML(function () {
-            if (idx === 2) {
-              return "Immeuble Étoile • Carte électeur • A0129834712";
-            } else {
-              return t.phone + " • " + t.idDoc;
+            var details = "";
+            if (t.phone) details = t.phone;
+            if (t.idDoc) {
+              if (details) details += " • ";
+              details += t.idDoc;
             }
+            return t.residenceClosed || details;
           }()), "</div>\n                    </div>\n                  </div>\n                </div>\n              ");
         }();
         _result18.push(_callbackResult18);
@@ -1459,6 +1404,7 @@ addTenantForm.addEventListener("submit", saveNewTenant);
 utilityTableBody.addEventListener("change", saveActiveNotebook);
 notebookYear.addEventListener("change", function () {
   saveActiveNotebook();
+  if (!notebookRecords[activeTenantIndex]) return;
   notebookRecords[activeTenantIndex].year = notebookYear.value;
   activeNotebookYear = notebookYear.value;
   loadNotebook(activeTenantIndex);

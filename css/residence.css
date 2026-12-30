@@ -239,6 +239,16 @@ body {
   min-width: 0;
 }
 
+.cards-empty-state {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 28px 20px;
+  border: 1px dashed rgba(92, 67, 44, 0.3);
+  border-radius: 14px;
+  color: #8b765f;
+  text-align: center;
+}
+
 .dest-card {
   position: relative;
   isolation: isolate;

@@ -125,15 +125,15 @@
         </video>
         <div class="residence-a-la-une__contenu">
           <span class="residence-a-la-une__badge">★ Résidence à la une</span>
-          <h2 class="residence-a-la-une__titre">Résidence Les Palmiers</h2>
-          <p class="residence-a-la-une__lieu">⌖ Limete, Kinshasa</p>
+          <h2 class="residence-a-la-une__titre">Aucune résidence enregistrée</h2>
+          <p class="residence-a-la-une__lieu">Ajoutez une résidence pour afficher ses détails.</p>
           <div class="residence-a-la-une__infos">
-            <span>▤ Appartements</span>
-            <span>▦ 6 logements</span>
-            <span id="residenceALaUneOccupation">⌂ 2 / 6 logements occupés</span>
+            <span id="residenceALaUneType">—</span>
+            <span id="residenceALaUneCapacite">0 logement</span>
+            <span id="residenceALaUneOccupation">⌂ 0 / 0 logements occupés</span>
           </div>
-          <button type="button" class="residence-a-la-une__details" id="voirResidenceALaUne">
-            Voir les détails <span aria-hidden="true">→</span>
+          <button type="button" class="residence-a-la-une__details" id="voirResidenceALaUne" disabled>
+            Voir la résidence <span aria-hidden="true">→</span>
           </button>
         </div>
       </article>
@@ -152,51 +152,51 @@
             <p class="resume-biens__surtitre" id="resumeBiensSurtitre">VOTRE PARC IMMOBILIER</p>
             <h2 class="resume-biens__titre" id="resumeBiensTitre">Occupation des logements</h2>
           </div>
-          <span class="resume-biens__total" id="resumeBiensTotal">10 logements</span>
+          <span class="resume-biens__total" id="resumeBiensTotal">0 logement</span>
         </div>
         <p class="bien-form__erreur" id="erreurDonneesResidence" role="alert" hidden></p>
 
         <div class="resume-biens__corps" id="resumeBiensCorps">
         <div class="resume-biens__liste">
           <article class="resume-biens__stat" data-bien-stat="occupe">
-            <div class="resume-biens__anneau" role="img" aria-label="3 logements occupés sur 10">
+            <div class="resume-biens__anneau" role="img" aria-label="0 logement occupé sur 0">
               <svg viewBox="0 0 48 48" aria-hidden="true">
                 <circle class="resume-biens__piste" cx="24" cy="24" r="18" pathLength="100"></circle>
                 <circle class="resume-biens__progression resume-biens__progression--occupe" cx="24" cy="24" r="18" pathLength="100"></circle>
               </svg>
-              <span class="resume-biens__chiffre">3</span>
+              <span class="resume-biens__chiffre">0</span>
             </div>
             <div>
               <span class="resume-biens__libelle">Logements occupés</span>
-              <span class="resume-biens__detail">30 % du parc</span>
+              <span class="resume-biens__detail">0 % du parc</span>
             </div>
           </article>
 
           <article class="resume-biens__stat" data-bien-stat="disponible">
-            <div class="resume-biens__anneau" role="img" aria-label="7 logements disponibles sur 10">
+            <div class="resume-biens__anneau" role="img" aria-label="0 logement disponible sur 0">
               <svg viewBox="0 0 48 48" aria-hidden="true">
                 <circle class="resume-biens__piste" cx="24" cy="24" r="18" pathLength="100"></circle>
                 <circle class="resume-biens__progression resume-biens__progression--disponible" cx="24" cy="24" r="18" pathLength="100"></circle>
               </svg>
-              <span class="resume-biens__chiffre">7</span>
+              <span class="resume-biens__chiffre">0</span>
             </div>
             <div>
               <span class="resume-biens__libelle">Logements disponibles</span>
-              <span class="resume-biens__detail">70 % du parc</span>
+              <span class="resume-biens__detail">0 % du parc</span>
             </div>
           </article>
 
           <article class="resume-biens__stat" data-bien-stat="total">
-            <div class="resume-biens__anneau" role="img" aria-label="10 logements au total">
+            <div class="resume-biens__anneau" role="img" aria-label="0 logement au total sur 0">
               <svg viewBox="0 0 48 48" aria-hidden="true">
                 <circle class="resume-biens__piste" cx="24" cy="24" r="18" pathLength="100"></circle>
                 <circle class="resume-biens__progression resume-biens__progression--total" cx="24" cy="24" r="18" pathLength="100"></circle>
               </svg>
-              <span class="resume-biens__chiffre">10</span>
+              <span class="resume-biens__chiffre">0</span>
             </div>
             <div>
               <span class="resume-biens__libelle">Total logements</span>
-              <span class="resume-biens__detail">Capacité du parc</span>
+              <span class="resume-biens__detail">Parc immobilier</span>
             </div>
           </article>
         </div>
@@ -248,7 +248,7 @@
           <button type="button" id="searchGo">Rechercher</button>
         </div>
 
-        <div class="slide-counter" id="slideCounter">01</div>
+        <div class="slide-counter" id="slideCounter"></div>
       </div>
     </section>
     <section class="panneaux-inferieurs" aria-label="Activité et occupation">
@@ -263,21 +263,7 @@
           </button>
         </div>
         <div class="activites-recentes">
-          <article class="activite-recente">
-            <span class="activite-recente__icone" aria-hidden="true">▤</span>
-            <span class="activite-recente__texte">Contrat CTR-001 enregistré · Jonathan Mbala</span>
-            <span class="activite-recente__date">Résidences</span>
-          </article>
-          <article class="activite-recente">
-            <span class="activite-recente__icone" aria-hidden="true">⚒</span>
-            <span class="activite-recente__texte">Signalement · Remplacement serrure principale</span>
-            <span class="activite-recente__date">En cours</span>
-          </article>
-          <article class="activite-recente">
-            <span class="activite-recente__icone" aria-hidden="true">$</span>
-            <span class="activite-recente__texte">Loyer mensuel associé · 350 USD (Appt A2)</span>
-            <span class="activite-recente__date">Les Palmiers</span>
-          </article>
+          <p class="activite-recente__vide">Aucune activité enregistrée.</p>
         </div>
       </section>
 

@@ -1,164 +1,9 @@
 // Prépare les archives locatives, leur consultation et l'impression des documents.
 (function () {
-  var months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
-  // Crée les documents d'exemple utilisés pour les années déjà clôturées.
-  function makeHistoricalYear(year, includeOpeningFile, includeClosingFile) {
-    var records = [];
-    if (includeOpeningFile) {
-      records.push({
-        id: "BAIL-" + year + "-001",
-        type: "Contrat de bail",
-        date: year + "-01-05",
-        tenant: "Didier Ilunga",
-        property: "Résidence Les Palmiers — Appt A1",
-        amount: null,
-        status: "Document de démonstration"
-      }, {
-        id: "EDL-" + year + "-001",
-        type: "État des lieux d’entrée",
-        date: year + "-01-05",
-        tenant: "Didier Ilunga",
-        property: "Résidence Les Palmiers — Appt A1",
-        amount: null,
-        status: "Document de démonstration"
-      });
-    }
-    for (var index = 0; index < months.length; index += 1) {
-      var month = months[index];
-      records.push({
-        id: "REC-" + year + "-" + String(index + 1).padStart(3, "0"),
-        type: "Quittance de loyer · " + month,
-        date: year + "-" + String(index + 1).padStart(2, "0") + "-05",
-        tenant: "Didier Ilunga",
-        property: "Résidence Les Palmiers — Appt A1",
-        amount: 400,
-        status: "Loyer d’exemple"
-      });
-    }
-    if (includeClosingFile) {
-      records.push({
-        id: "EDL-" + year + "-SORTIE",
-        type: "État des lieux de sortie",
-        date: year + "-12-31",
-        tenant: "Didier Ilunga",
-        property: "Résidence Les Palmiers — Appt A1",
-        amount: null,
-        status: "Clôture du bail · exemple"
-      }, {
-        id: "CAUTION-" + year + "-001",
-        type: "Décompte de caution",
-        date: year + "-12-31",
-        tenant: "Didier Ilunga",
-        property: "Résidence Les Palmiers — Appt A1",
-        amount: 720,
-        status: "800 $ versés · 80 $ retenus"
-      });
-    }
-    return {
-      year: year,
-      label: "Archives locatives",
-      totalRent: totalRent(records),
-      expectedRent: 4800,
-      paidRent: 4800,
-      tenants: ["Didier Ilunga"],
-      documents: records,
-      note: "Données d’exemple à remplacer par vos quittances et justificatifs réels."
-    };
-  }
-  // Additionne uniquement les quittances de l'année.
-  function totalRent(records) {
-    var total = 0;
-    for (var i = 0; i < records.length; i += 1) {
-      if (records[i].type.indexOf("Quittance") === 0) total += records[i].amount || 0;
-    }
-    return total;
-  }
-  var firstArchiveYear = 2024;
   var archiveCoverImages = ["./images/archive/The Importance of Maintaining Accurate Records.jpg", "./images/archive/Organizing Documents Efficiently.jpg", "./images/archive/téléchargement (2).jpg", "./images/archive/téléchargement (1).jpg"];
-  // Les archives 2026 utilisent les paiements enregistrés dans la page Paiements.
-  // Lit les paiements enregistrés dans la page Paiements.
-  var savedPayments = localStorage.getItem("payments");
-  var defaultPayments = [{
-    id: "REC-2026-001",
-    tenant: "Jonathan Mbala",
-    property: "Les Palmiers — Appt A1",
-    amount: 400,
-    expectedAmount: 400,
-    dueAmount: 0,
-    status: "Payé",
-    date: "03 Déc. 2026"
-  }, {
-    id: "REC-2026-002",
-    tenant: "Sarah Mbuyi",
-    property: "Les Palmiers — Appt A2",
-    amount: 200,
-    expectedAmount: 350,
-    dueAmount: 150,
-    status: "Partiel",
-    date: "05 Déc. 2026"
-  }, {
-    id: "DUE-2026-003",
-    tenant: "Hervé Lumumba",
-    property: "Appt 3B",
-    amount: 0,
-    expectedAmount: 600,
-    dueAmount: 600,
-    status: "En retard",
-    date: "10 Déc. 2026"
-  }];
-  var currentPayments = defaultPayments;
-  if (savedPayments) currentPayments = JSON.parse(savedPayments);
-  var currentRent = 0;
-  var expectedRent = 0;
-  var currentTenants = [];
-  var currentDocuments = [];
-  // Transforme les paiements en documents à présenter dans l'archive de l'année.
-  for (var paymentIndex = 0; paymentIndex < currentPayments.length; paymentIndex += 1) {
-    var payment = currentPayments[paymentIndex];
-    currentRent += payment.amount || 0;
-    expectedRent += payment.expectedAmount || 0;
-    currentTenants.push(payment.tenant);
-    var type = "Avis d’échéance";
-    if (payment.amount > 0) type = "Quittance de loyer";
-    currentDocuments.push({
-      id: payment.id,
-      type: type,
-      date: payment.date,
-      tenant: payment.tenant,
-      property: payment.property,
-      amount: payment.amount,
-      status: payment.status
-    });
-  }
-  var defaultArchives = [
-    makeHistoricalYear(2024, true, false),
-    makeHistoricalYear(2025, false, true),
-    {
-      year: 2026,
-      totalRent: currentRent,
-      expectedRent: expectedRent,
-      paidRent: currentRent,
-      tenants: currentTenants,
-      documents: currentDocuments,
-      note: "Les données de décembre 2026 reprennent les exemples du tableau de bord des paiements."
-    }
-  ];
-
-  // Toutes les archives sont enregistrées dans localStorage.
-  // Lit les archives enregistrées.
   var savedArchivesText = localStorage.getItem("archives");
-  var savedArchives = function () {
-    if (savedArchivesText) {
-      return JSON.parse(savedArchivesText);
-    } else {
-      return defaultArchives;
-    }
-  }();
-  if (!savedArchivesText) {
-    // Sauvegarde les archives au premier chargement.
-    localStorage.setItem("archives", JSON.stringify(savedArchives));
-  }
-  // Remplace les exemples de l'année actuelle par les données des paiements.
+  var savedArchives = [];
+  if (savedArchivesText) savedArchives = JSON.parse(savedArchivesText);
   var currentYear = new Date().getFullYear();
   var livePayments = JSON.parse(localStorage.getItem("payments") || "[]");
   var liveDocuments = [];
@@ -198,47 +43,32 @@
   };
   var currentArchiveFound = false;
   for (var currentArchiveIndex = 0; currentArchiveIndex < savedArchives.length; currentArchiveIndex += 1) {
-    if (savedArchives[currentArchiveIndex].year === currentYear) {
-      savedArchives[currentArchiveIndex] = currentArchive;
+    if (Number(savedArchives[currentArchiveIndex].year) === currentYear) {
       currentArchiveFound = true;
+      if (liveDocuments.length > 0) savedArchives[currentArchiveIndex] = currentArchive;
     }
   }
-  if (!currentArchiveFound) savedArchives.push(currentArchive);
-  localStorage.setItem("archives", JSON.stringify(savedArchives));
+  if (!currentArchiveFound && liveDocuments.length > 0) savedArchives.push(currentArchive);
+  if (liveDocuments.length > 0 || (!savedArchivesText && savedArchives.length > 0)) {
+    localStorage.setItem("archives", JSON.stringify(savedArchives));
+  }
   window.addEventListener("storage", function (event) {
     if (event.key === "payments" || event.key === "tenants" || event.key === "residences") {
       window.location.reload();
     }
   });
-  // Cherche les données enregistrées pour une année donnée.
-  function getSavedArchive(year) {
-    for (var archiveIndex = 0; archiveIndex < savedArchives.length; archiveIndex += 1) {
-      if (savedArchives[archiveIndex].year === year) return savedArchives[archiveIndex];
-    }
-    return null;
-  }
-  // Fournit une archive vide quand une année n'a pas encore de documents.
-  function createEmptyYear(year) {
-    return {
-      year,
-      totalRent: 0,
-      expectedRent: 0,
-      paidRent: 0,
-      tenants: [],
-      documents: [],
-      note: "L’année " + year + " a été créée automatiquement. Aucun document n’est encore enregistré."
-    };
-  }
-  // Construit la liste continue des années à afficher dans le carrousel.
+  // Affiche uniquement les années présentes dans les archives enregistrées.
   function buildArchiveYears(year) {
     var years = [];
-    for (var archiveYear = firstArchiveYear; archiveYear <= year; archiveYear += 1) {
-      var sourceArchive = getSavedArchive(archiveYear);
-      if (!sourceArchive) sourceArchive = createEmptyYear(archiveYear);
+    for (var archiveIndex = 0; archiveIndex < savedArchives.length; archiveIndex += 1) {
+      var sourceArchive = savedArchives[archiveIndex];
+      if (!sourceArchive || !Number.isSafeInteger(Number(sourceArchive.year)) ||
+          Number(sourceArchive.year) > year) continue;
+      var archiveYear = Number(sourceArchive.year);
       var label = "Archives locatives";
       if (archiveYear === year) label = "Année en cours";
       years.push({
-        year: sourceArchive.year,
+        year: archiveYear,
         totalRent: sourceArchive.totalRent,
         expectedRent: sourceArchive.expectedRent,
         paidRent: sourceArchive.paidRent,
@@ -248,6 +78,15 @@
         label: label,
         isCurrent: archiveYear === year
       });
+    }
+    for (var left = 0; left < years.length - 1; left += 1) {
+      for (var right = left + 1; right < years.length; right += 1) {
+        if (years[right].year < years[left].year) {
+          var temporaryYear = years[left];
+          years[left] = years[right];
+          years[right] = temporaryYear;
+        }
+      }
     }
     return years;
   }
@@ -326,7 +165,7 @@
     cover.className = "archive-year-card__cover";
     var coverImage = document.createElement("img");
     coverImage.className = "archive-year-card__image";
-    coverImage.src = archiveCoverImages[(archive.year - firstArchiveYear) % archiveCoverImages.length];
+    coverImage.src = archiveCoverImages[archive.year % archiveCoverImages.length];
     coverImage.alt = "";
     coverImage.setAttribute("aria-hidden", "true");
     var year = document.createElement("span");
@@ -390,6 +229,12 @@
   // Reconstruit les cartes affichées dans le carrousel.
   function renderCards() {
     var fragment = document.createDocumentFragment();
+    if (archiveYears.length === 0) {
+      var emptyMessage = document.createElement("p");
+      emptyMessage.className = "archive-carousel__empty";
+      emptyMessage.textContent = "Aucune archive enregistrée pour le moment.";
+      fragment.appendChild(emptyMessage);
+    }
     (function () {
       var _source0 = archiveYears;
       for (var _index0 = 0; _index0 < _source0.length; _index0++) {
@@ -410,6 +255,23 @@
   // Aligne les cartes et les indicateurs sur l'année active.
   function syncCarousel() {
     var current = archiveYears[state.activeIndex];
+    if (!current) {
+      elements.activeYear.textContent = "—";
+      elements.activeLabel.textContent = "Aucune archive";
+      elements.position.textContent = "00 / 00";
+      elements.progress.style.width = "0%";
+      elements.sidePrev.disabled = true;
+      elements.sideNext.disabled = true;
+      elements.dockPrev.disabled = true;
+      elements.dockNext.disabled = true;
+      elements.autoplay.disabled = true;
+      return;
+    }
+    elements.sidePrev.disabled = false;
+    elements.sideNext.disabled = false;
+    elements.dockPrev.disabled = false;
+    elements.dockNext.disabled = false;
+    elements.autoplay.disabled = false;
     (function () {
       var _source1 = elements.track.querySelectorAll(".archive-year-card");
       for (var _index1 = 0; _index1 < _source1.length; _index1++) {
@@ -445,6 +307,7 @@
   }
   // Change d'année et met à jour le carrousel.
   function goToYear(index) {
+    if (archiveYears.length === 0) return;
     state.activeIndex = (index + archiveYears.length) % archiveYears.length;
     state.autoplayProgress = 0;
     if (state.isAutoplay) {
