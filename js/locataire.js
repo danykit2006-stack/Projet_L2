@@ -145,6 +145,7 @@ for (i = 0; i < tenants.length; i += 1) {
 }
 localStorage.setItem(tenantStorageKey, JSON.stringify(tenants));
 var isNotebookOpen = false;
+var notebookClosingTimer = null;
 var activeTenantIndex = 0;
 var activeNotebookYear = "";
 var tenantSearchQuery = "";
@@ -991,8 +992,15 @@ function syncNotebookPayments() {
     receipt.dueAmount = Math.max(rent - amount, 0);
     receipt.status = amount >= rent ? "Payé" : "Partiel";
     receipt.dueDate = monthValue + "-" + String(dueDay).padStart(2, "0");
-    receipt.paidDate = receipt.paidDate || today;
-    receipt.date = receipt.date || now.toLocaleDateString("fr-FR");
+    var paidDate = inputs[0].value;
+    if (paidDate && !/^\d{4}-\d{2}-\d{2}$/.test(paidDate)) {
+      window.alert("Saisissez une date de paiement valide.");
+      return false;
+    }
+    if (!paidDate) paidDate = receipt.paidDate || today;
+    receipt.paidDate = paidDate;
+    receipt.date = paidDate.substring(8, 10) + "/" +
+      paidDate.substring(5, 7) + "/" + paidDate.substring(0, 4);
     receipt.method = receipt.method || "Carnet de loyer";
     receipt.notebookKey = notebookKey;
     record.entries[rowIndex].fromPayments = true;
@@ -1377,6 +1385,9 @@ function closeTenantDetailDialog() {
 // Fonctions d'ouverture et de fermeture du carnet
 function openNotebook() {
   if (isNotebookOpen) return;
+  window.clearTimeout(notebookClosingTimer);
+  notebookClosingTimer = null;
+  notebookWrapper.classList.remove("notebook-entering");
   isNotebookOpen = true;
   notebookWrapper.classList.remove("is-closing");
   notebookWrapper.classList.add("is-open");
@@ -1393,6 +1404,13 @@ function closeNotebook(e) {
   notebookWrapper.classList.add("is-closing");
   document.body.classList.remove("carnet-ouvert");
   renderRightSidebar();
+  window.clearTimeout(notebookClosingTimer);
+  var closingDuration = 1000;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) closingDuration = 20;
+  notebookClosingTimer = window.setTimeout(function () {
+    notebookWrapper.classList.remove("is-closing");
+    notebookClosingTimer = null;
+  }, closingDuration);
 }
 function selectAndOpenTenant(idx) {
   updateNotebookPage(idx);
@@ -1400,6 +1418,11 @@ function selectAndOpenTenant(idx) {
 }
 
 // Écouteurs d'événements
+notebookWrapper.addEventListener("animationend", function (event) {
+  if (event.target === notebookWrapper && event.animationName === "locataire-book-enter") {
+    notebookWrapper.classList.remove("notebook-entering");
+  }
+});
 notebookWrapper.addEventListener("click", function () {
   if (!isNotebookOpen) openNotebook();
 });

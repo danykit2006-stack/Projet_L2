@@ -903,6 +903,48 @@ function obtenirAssociationsApresDeplacement(bien, locataireId) {
   return associationsMisesAJour;
 }
 
+// Met à jour le logement dans le dossier du locataire après son déplacement.
+function mettreAJourAffectationLocataire(locataireId, bien) {
+  var linkedTenantsText = localStorage.getItem("tenants");
+  var linkedTenants = [];
+  if (linkedTenantsText) linkedTenants = JSON.parse(linkedTenantsText);
+  for (var tenantIndex = 0; tenantIndex < linkedTenants.length; tenantIndex += 1) {
+    var tenant = linkedTenants[tenantIndex];
+    if (String(tenant.id) !== String(locataireId)) continue;
+    tenant.residencePropertyId = bien.propertyId;
+    tenant.residenceOpen = bien.title;
+    tenant.residenceClosed = bien.title + " • " +
+      Number(tenant.rent || bien.monthlyRent || 0) + " USD /mois";
+    tenant.residenceId = bien.residenceId || null;
+    tenant.apartment = bien.apartment || "";
+  }
+  if (linkedTenantsText) localStorage.setItem("tenants", JSON.stringify(linkedTenants));
+
+  for (var availableIndex = 0; availableIndex < locatairesDisponibles.length; availableIndex += 1) {
+    if (String(locatairesDisponibles[availableIndex].id) !== String(locataireId)) continue;
+    locatairesDisponibles[availableIndex].residenceId = bien.residenceId || null;
+    locatairesDisponibles[availableIndex].apartment = bien.apartment || "";
+  }
+
+  var oldBaseText = localStorage.getItem("immogest_v3_db");
+  if (oldBaseText) {
+    var oldBase = JSON.parse(oldBaseText);
+    if (oldBase && Array.isArray(oldBase.tenants)) {
+      for (var baseIndex = 0; baseIndex < oldBase.tenants.length; baseIndex += 1) {
+        var baseTenant = oldBase.tenants[baseIndex];
+        if (String(baseTenant.id) !== String(locataireId)) continue;
+        baseTenant.residencePropertyId = bien.propertyId;
+        baseTenant.residenceOpen = bien.title;
+        baseTenant.residenceClosed = bien.title + " • " +
+          Number(baseTenant.rent || bien.monthlyRent || 0) + " USD /mois";
+        baseTenant.residenceId = bien.residenceId || null;
+        baseTenant.apartment = bien.apartment || "";
+      }
+      localStorage.setItem("immogest_v3_db", JSON.stringify(oldBase));
+    }
+  }
+}
+
 // Calcule le nombre de logements sans recompter les appartements et leur immeuble.
 function getPortfolioUnitTotals() {
   var groups = [];
@@ -2150,6 +2192,7 @@ formAssociationLocataire.addEventListener("submit", function (e) {
   }
   nouveauxOccupants.push(locataireId);
   associationsMisesAJour[bienPourAssociation.propertyId] = nouveauxOccupants;
+  mettreAJourAffectationLocataire(locataireId, bienPourAssociation);
   localStorage.setItem(cleAssociationsLocataires, JSON.stringify(associationsMisesAJour));
   associationsLocataires = associationsMisesAJour;
   mettreAJourOccupantsRecents();
@@ -2175,20 +2218,24 @@ document.addEventListener("keydown", function (e) {
 
 // Actualise les références au bien modifié dans les autres listes enregistrées.
 function updateResidenceReferences(oldBien, newBien) {
+  var rentChanged = Number.isFinite(oldBien.monthlyRent) &&
+    Number.isFinite(newBien.monthlyRent) &&
+    oldBien.monthlyRent !== newBien.monthlyRent;
   var linkedTenants = JSON.parse(localStorage.getItem("tenants") || "[]");
   for (var tenantIndex = 0; tenantIndex < linkedTenants.length; tenantIndex += 1) {
     var tenant = linkedTenants[tenantIndex];
     if (String(tenant.residencePropertyId) !== String(oldBien.propertyId)) continue;
     tenant.residencePropertyId = newBien.propertyId;
     tenant.residenceOpen = newBien.title;
-    tenant.residenceClosed = newBien.title + " • " + Number(tenant.rent || newBien.monthlyRent) + " USD /mois";
     tenant.residenceId = newBien.residenceId || null;
     tenant.apartment = newBien.apartment || "";
-    if (Number.isFinite(newBien.monthlyRent) && newBien.monthlyRent > 0) {
+    if (rentChanged && newBien.monthlyRent > 0) {
       tenant.rent = newBien.monthlyRent;
       tenant.rentSummary = newBien.monthlyRent + " USD / Mensuelle — Éch. le " +
         Number(tenant.rentDueDay || newBien.rentDueDay || 5);
     }
+    tenant.residenceClosed = newBien.title + " • " +
+      Number(tenant.rent || newBien.monthlyRent || 0) + " USD /mois";
   }
   localStorage.setItem("tenants", JSON.stringify(linkedTenants));
   for (var availableIndex = 0; availableIndex < locatairesDisponibles.length; availableIndex += 1) {
@@ -2228,7 +2275,7 @@ function updateResidenceReferences(oldBien, newBien) {
     if (String(payment.propertyId) === String(oldBien.propertyId) || payment.property === oldBien.title) {
       payment.propertyId = newBien.propertyId;
       payment.property = newBien.title;
-      if (payment.status !== "Payé" && Number.isFinite(newBien.monthlyRent) && newBien.monthlyRent > 0) {
+      if (rentChanged && payment.status !== "Payé" && newBien.monthlyRent > 0) {
         payment.expectedAmount = newBien.monthlyRent;
         payment.dueAmount = Math.max(newBien.monthlyRent - Number(payment.amount || 0), 0);
       }
@@ -2276,19 +2323,14 @@ function updateResidenceReferences(oldBien, newBien) {
 function supprimerBien(index) {
   var bien = destinations[index];
   if (!bien) return;
-  var linkedTenants = JSON.parse(localStorage.getItem("tenants") || "[]");
-  for (var tenantIndex = 0; tenantIndex < linkedTenants.length; tenantIndex += 1) {
-    var tenant = linkedTenants[tenantIndex];
-    if (tenant.status === "inactive") continue;
-    var linked = String(tenant.residencePropertyId) === String(bien.propertyId);
-    if (bien.residenceId && tenant.residenceId === bien.residenceId) linked = true;
-    if (linked) {
-      window.alert("Ce bien est encore attribué à un locataire. Déplacez-le ou clôturez son contrat avant de le supprimer.");
-      return;
-    }
+  var occupants = obtenirLocatairesDuBien(bien);
+  if (occupants.length) {
+    window.alert("Ce bien est encore attribué à un locataire. Déplacez-le ou clôturez son contrat avant de le supprimer.");
+    return;
   }
   if (!window.confirm("Supprimer définitivement « " + bien.title + " » ? Les anciennes factures et les paiements garderont leur historique.")) return;
 
+  var linkedTenants = JSON.parse(localStorage.getItem("tenants") || "[]");
   var deletedIds = [String(bien.propertyId)];
   if (bien.residenceId && !bien.apartment) {
     for (var childIndex = 0; childIndex < destinations.length; childIndex += 1) {
@@ -2469,7 +2511,8 @@ formAjoutBien.addEventListener("submit", function (e) {
     destination = {
       region: bien.commune + " · " + bien.quartier,
       title: bien.name,
-      desc: bien.type + " de " + bien.capacity + " logement(s) à " + bien.quartier + ", " + bien.commune + ".",
+      desc: bien.type + " de " + bien.capacity + " logement" +
+        (bien.capacity === 1 ? "" : "s") + " à " + bien.quartier + ", " + bien.commune + ".",
       tip: "Adresse complète : " + bien.address,
       propertyId: oldBien.propertyId,
       residenceId: oldBien.residenceId,

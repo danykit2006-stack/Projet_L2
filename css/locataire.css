@@ -325,7 +325,7 @@
     }
 
     .notebook-wrapper.is-closing {
-      animation: notebook-close 0.85s cubic-bezier(0.42, 0, 0.58, 1) both;
+      animation: notebook-close 0.95s cubic-bezier(0.42, 0, 0.58, 1) both;
       cursor: default;
     }
 
@@ -346,7 +346,7 @@
     }
 
     .notebook-wrapper.is-closing .leather-case {
-      animation: case-close 0.85s ease both;
+      animation: case-close 0.95s ease both;
     }
 
     /* Tranche épaisse des pages (effet livre fermé) */
@@ -392,6 +392,7 @@
 
     .notebook-wrapper.is-open .open-spread {
       pointer-events: auto;
+      z-index: 11;
       animation: pages-open 0.65s ease 0.2s both;
     }
 
@@ -1399,7 +1400,7 @@
       animation: locataire-enter-left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.22s both;
     }
 
-    .notebook-wrapper {
+    .notebook-wrapper.notebook-entering:not(.is-open):not(.is-closing) {
       animation: locataire-book-enter 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.38s both;
     }
 

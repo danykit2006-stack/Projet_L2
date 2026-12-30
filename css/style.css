@@ -1096,19 +1096,19 @@ body {
   background-color: #f4e6d0;
   border-radius: 12px;
   padding: 10px 12px;
-  flex: 1;
+  flex: 0 0 auto;
   min-height: 54px;
 }
 
 .carte-notification {
   display: flex;
-  flex: 1;
+  flex: 0 0 auto;
   flex-direction: column;
 }
 
 .liste-notifications {
   display: flex;
-  flex: 1;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: 8px;
 }
@@ -1127,6 +1127,8 @@ body {
 
 .contenu-notification {
   display: flex;
+  min-width: 0;
+  flex: 1;
   flex-direction: column;
   gap: 3px;
 }

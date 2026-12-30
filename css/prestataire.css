@@ -759,7 +759,7 @@ body {
 
 .tableau-interventions td:first-child {
     text-align: left;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .tableau-interventions td:nth-child(2),
@@ -769,10 +769,6 @@ body {
 
 .tableau-interventions td:first-child::before {
     content: "\f015";
-}
-
-.tableau-interventions td[data-actions] {
-    white-space: nowrap;
 }
 
 .tableau-interventions tbody tr:hover td {

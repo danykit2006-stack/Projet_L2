@@ -374,6 +374,11 @@
         }
       })();
       var passwordForm = document.getElementById('passwordForm');
+      passwordForm.elements.currentPassword.required = passwordConfigured;
+      passwordForm.elements.currentPassword.disabled = !passwordConfigured;
+      if (!passwordConfigured) {
+        passwordForm.elements.currentPassword.placeholder = 'Aucun mot de passe configuré';
+      }
       passwordForm.addEventListener('submit', function (event) {
         event.preventDefault();
         var error = document.getElementById('passwordError');
