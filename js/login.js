@@ -1,3 +1,4 @@
+// Gère la connexion, les formulaires et le diaporama de la page.
 document.addEventListener("DOMContentLoaded", function () {
   var loginForm = document.getElementById("formulaireConnexion");
   var usernameInput = document.getElementById("champUsername");
@@ -9,6 +10,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var initialLoginMessage = loginMessage.textContent;
   var redirectTimer;
 
+  // Retire le message d'erreur dès que l'utilisateur corrige sa saisie.
   function clearLoginError(event) {
     event.target.classList.remove("erreur");
     loginMessage.textContent = initialLoginMessage;
@@ -18,6 +20,21 @@ document.addEventListener("DOMContentLoaded", function () {
   usernameInput.addEventListener("input", clearLoginError);
   passwordInput.addEventListener("input", clearLoginError);
 
+  // Affiche ou masque le mot de passe du champ associé au bouton.
+  var visibilityButtons = document.querySelectorAll(".bouton-visibilite");
+  for (var visibilityIndex = 0; visibilityIndex < visibilityButtons.length; visibilityIndex += 1) {
+    visibilityButtons[visibilityIndex].addEventListener("click", function () {
+      var field = this.closest(".champ-mot-de-passe").querySelector("input");
+      var isVisible = field.type === "password";
+      field.type = isVisible ? "text" : "password";
+      this.setAttribute("aria-pressed", String(isVisible));
+      this.setAttribute("aria-label", isVisible ? "Masquer le mot de passe" : "Afficher le mot de passe");
+      this.querySelector("i").classList.toggle("fa-eye", !isVisible);
+      this.querySelector("i").classList.toggle("fa-eye-slash", isVisible);
+    });
+  }
+
+  // Vérifie les identifiants puis affiche l'écran de bienvenue.
   loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -39,6 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
     loginMessage.classList.add("erreur");
   });
 
+  // Réinitialise l'écran de bienvenue si la page revient dans l'historique.
   window.addEventListener("pageshow", function () {
     window.clearTimeout(redirectTimer);
     welcomeScreen.classList.remove("visible");
@@ -46,6 +64,7 @@ document.addEventListener("DOMContentLoaded", function () {
     loginForm.removeAttribute("aria-busy");
   });
 
+  // Bascule entre le formulaire de connexion et celui d'inscription.
   var signupButton = document.getElementById("btnInscription");
   var loginButton = document.getElementById("btnConnexion");
 
@@ -66,6 +85,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var activeSlide = 0;
   var slideTimer;
 
+  // Met à jour la diapositive active et son indicateur.
   function showSlide(index) {
     for (var i = 0; i < slides.length; i += 1) {
       slides[i].classList.toggle("visible", i === index);
@@ -76,6 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
     activeSlide = index;
   }
 
+  // Lance le changement automatique des images.
   function startSlideshow() {
     if (slides.length < 2) return;
     slideTimer = window.setInterval(function () {
@@ -94,6 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   startSlideshow();
 
+  // Signale que l'inscription nécessite encore un service dédié.
   var signupForm = document.querySelector(".boite-formulaire.inscription form");
   signupForm.addEventListener("submit", function (event) {
     event.preventDefault();

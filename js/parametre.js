@@ -1,3 +1,4 @@
+// Gère le profil local, les préférences et le panneau des paramètres.
 (function () {
   'use strict';
 
@@ -54,6 +55,7 @@
       }
     }
   };
+  // Contenu des vues affichées dans le panneau de détails.
   var sectionDetails = {
     notifications: {
       eyebrow: 'VOTRE ACTIVITÉ',
@@ -91,6 +93,7 @@
       toastEl.classList.remove('show');
     }, 2800);
   }
+  // Enregistre ou relit une préférence dans le navigateur.
   function saveLocalSetting(key, value) {
     window.localStorage.setItem(key, value);
     return true;
@@ -100,6 +103,7 @@
     if (value === null) return fallback;
     return value;
   }
+  // Valeurs utilisées si aucun profil n'a encore été enregistré.
   var profile = {
     name: 'Gestionnaire',
     email: '',
@@ -137,6 +141,7 @@
   }
 
   // Afficher un onglet détaillé dans la partie droite
+  // Affiche une section du panneau et prépare ses onglets.
   function openDetailView(detail) {
     detailEyebrow.textContent = detail.eyebrow;
     detailTitle.textContent = detail.title;
@@ -150,6 +155,7 @@
     bindDetailTabs();
     detailBackBtn.focus();
   }
+  // Relie chaque onglet au panneau de contenu correspondant.
   function bindDetailTabs() {
     var tabs = detailBody.querySelectorAll('[data-detail-tab]');
     var panels = detailBody.querySelectorAll('[data-detail-panel]');
@@ -205,6 +211,7 @@
     })();
     activateTab(tabs[0].dataset.detailTab);
   }
+  // Revient à la navigation et remet le focus sur le lien actif.
   function returnToNavigation() {
     drawerDetail.hidden = true;
     navDrawer.classList.remove('detail-active');
@@ -236,6 +243,7 @@
     langToggleBtn.setAttribute('aria-expanded', 'false');
     motionToggleBtn.setAttribute('aria-expanded', 'false');
   }
+  // Affiche le formulaire de profil et enregistre ses champs.
   function openProfileDetail() {
     openDetailView({
       eyebrow: 'PROFIL GESTIONNAIRE',
@@ -277,6 +285,7 @@
     });
   }
   profileEditBtn.addEventListener('click', openProfileDetail);
+  // Calcule une empreinte du mot de passe avec un sel aléatoire.
   function hashPassword(password, salt) {
     if (!window.crypto || !window.crypto.subtle) {
       return Promise.reject(new Error('Le chiffrement local n’est pas disponible dans ce navigateur.'));
@@ -290,6 +299,7 @@
       return hash;
     });
   }
+  // Génère le sel utilisé pour l'empreinte du mot de passe.
   function createPasswordSalt() {
     var bytes = new Uint8Array(16);
     window.crypto.getRandomValues(bytes);
@@ -297,6 +307,7 @@
     for (var i = 0; i < bytes.length; i += 1) salt += bytes[i].toString(16).padStart(2, '0');
     return salt;
   }
+  // Active les contrôles propres à la section actuellement affichée.
   function bindDetailedSection(section) {
     if (section === 'notifications') {
       (function () {
@@ -490,6 +501,7 @@
         }
       }
 
+      // Ajoute les occupants sans compter deux fois une même personne.
       function addPropertyOccupants(property, occupantIds) {
         var savedOccupants = associations[property.propertyId];
         var occupantIndex;
@@ -602,6 +614,7 @@
       })();
     }
   }
+  // Ouvre la section choisie dans le menu des paramètres.
   function openSettingsSection(section) {
     if (section === 'profil') {
       openProfileDetail();

@@ -80,14 +80,16 @@
                     >
                     <i class="fa-solid fa-user"></i>
                 </div>
-                <div class="champ-saisie">
+                <div class="champ-saisie champ-mot-de-passe">
                     <input
                         type="password"
                         id="champPassword"
                         placeholder="Mot de passe"
                         required
                     >
-                    <i class="fa-solid fa-lock"></i>
+                    <button type="button" class="bouton-visibilite" aria-label="Afficher le mot de passe" aria-pressed="false">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                    </button>
                 </div>
                 <div class="lien-oublie">
                     <a href="#">Mot de passe oublié ?</a>
@@ -120,9 +122,11 @@
                     <input type="email" placeholder="Adresse e-mail professionnelle" required>
                     <i class="fa-solid fa-envelope"></i>
                 </div>
-                <div class="champ-saisie">
+                <div class="champ-saisie champ-mot-de-passe">
                     <input type="password" placeholder="Mot de passe" required>
-                    <i class="fa-solid fa-lock"></i>
+                    <button type="button" class="bouton-visibilite" aria-label="Afficher le mot de passe" aria-pressed="false">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                    </button>
                 </div>
                 <button type="submit" class="bouton">S'inscrire gratuitement</button>
 

@@ -1,5 +1,7 @@
+// Prépare les archives locatives, leur consultation et l'impression des documents.
 (function () {
   var months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+  // Crée les documents d'exemple utilisés pour les années déjà clôturées.
   function makeHistoricalYear(year, includeOpeningFile, includeClosingFile) {
     var records = [];
     if (includeOpeningFile) {
@@ -63,6 +65,7 @@
       note: "Données d’exemple à remplacer par vos quittances et justificatifs réels."
     };
   }
+  // Additionne uniquement les quittances de l'année.
   function totalRent(records) {
     var total = 0;
     for (var i = 0; i < records.length; i += 1) {
@@ -109,6 +112,7 @@
   var expectedRent = 0;
   var currentTenants = [];
   var currentDocuments = [];
+  // Transforme les paiements en documents à présenter dans l'archive de l'année.
   for (var paymentIndex = 0; paymentIndex < currentPayments.length; paymentIndex += 1) {
     var payment = currentPayments[paymentIndex];
     currentRent += payment.amount || 0;
@@ -154,6 +158,7 @@
     // Sauvegarde les archives au premier chargement.
     localStorage.setItem("archives", JSON.stringify(savedArchives));
   }
+  // Remplace les exemples de l'année actuelle par les données des paiements.
   var currentYear = new Date().getFullYear();
   var livePayments = JSON.parse(localStorage.getItem("payments") || "[]");
   var liveDocuments = [];
@@ -205,12 +210,14 @@
       window.location.reload();
     }
   });
+  // Cherche les données enregistrées pour une année donnée.
   function getSavedArchive(year) {
     for (var archiveIndex = 0; archiveIndex < savedArchives.length; archiveIndex += 1) {
       if (savedArchives[archiveIndex].year === year) return savedArchives[archiveIndex];
     }
     return null;
   }
+  // Fournit une archive vide quand une année n'a pas encore de documents.
   function createEmptyYear(year) {
     return {
       year,
@@ -222,6 +229,7 @@
       note: "L’année " + year + " a été créée automatiquement. Aucun document n’est encore enregistré."
     };
   }
+  // Construit la liste continue des années à afficher dans le carrousel.
   function buildArchiveYears(year) {
     var years = [];
     for (var archiveYear = firstArchiveYear; archiveYear <= year; archiveYear += 1) {
@@ -283,6 +291,7 @@
     toast: document.getElementById("archiveToast")
   };
   document.getElementById("archiveYearCount").textContent = String(archiveYears.length).padStart(2, "0");
+  // Formate les montants et les dates utilisés dans les archives.
   function formatMoney(amount) {
     if (amount === null || amount === undefined) {
       return "—";
@@ -302,6 +311,7 @@
       year: "numeric"
     }).format(date);
   }
+  // Crée une carte d'année avec son accès au dossier.
   function createYearCard(archive, index) {
     var card = document.createElement("article");
     card.className = "archive-year-card";
@@ -377,6 +387,7 @@
     });
     return card;
   }
+  // Reconstruit les cartes affichées dans le carrousel.
   function renderCards() {
     var fragment = document.createDocumentFragment();
     (function () {
@@ -396,6 +407,7 @@
     })();
     elements.track.replaceChildren(fragment);
   }
+  // Aligne les cartes et les indicateurs sur l'année active.
   function syncCarousel() {
     var current = archiveYears[state.activeIndex];
     (function () {
@@ -431,6 +443,7 @@
       elements.progress.style.width = ((state.activeIndex + 1) / archiveYears.length * 100) + "%";
     }
   }
+  // Change d'année et met à jour le carrousel.
   function goToYear(index) {
     state.activeIndex = (index + archiveYears.length) % archiveYears.length;
     state.autoplayProgress = 0;
@@ -445,6 +458,7 @@
   function goPrevious() {
     goToYear(state.activeIndex - 1);
   }
+  // Vérifie au retour sur la page si une nouvelle année a commencé.
   function checkAnnualRollover() {
     var year = new Date().getFullYear();
     if (year === currentYear) return;
@@ -470,6 +484,7 @@
     item.append(itemLabel, itemValue);
     elements.dialogSummary.append(item);
   }
+  // Filtre les documents du dossier ouvert puis les affiche.
   function renderDocuments() {
     var archive = state.dialogYear;
     if (!archive) return;
@@ -527,6 +542,7 @@
     if (records.length !== 1) elements.documentCount.textContent += "s";
     elements.empty.hidden = records.length > 0;
   }
+  // Ouvre le dossier choisi et affiche son résumé.
   function openArchive(archive) {
     state.dialogYear = archive;
     elements.dialogTitle.textContent = "Archives " + archive.year;
@@ -546,6 +562,7 @@
     }
     state.isDialogOpen = false;
   }
+  // Prépare une quittance ou un avis dans la feuille d'impression.
   function printDocument(year, record) {
     var article = document.createElement("article");
     article.className = "archive-print-document";
@@ -585,6 +602,7 @@
     window.print();
   }
   var toastTimer;
+  // Affiche un court message temporaire à l'écran.
   function showToast(message) {
     window.clearTimeout(toastTimer);
     elements.toast.textContent = message;
@@ -593,6 +611,7 @@
       return elements.toast.classList.remove("is-visible");
     }, 2800);
   }
+  // Active ou met en pause le passage automatique des années.
   function toggleAutoplay() {
     state.isAutoplay = !state.isAutoplay;
     state.autoplayProgress = 0;
@@ -609,6 +628,7 @@
     }());
     syncCarousel();
   }
+  // Fait avancer l'animation du carrousel et sa barre de progression.
   function tickAutoplay(timestamp) {
     if (state.lastFrameTime === null) {
       state.lastFrameTime = timestamp;
@@ -626,6 +646,7 @@
     }
     window.requestAnimationFrame(tickAutoplay);
   }
+  // Relie les boutons, le clavier et la recherche aux fonctions des archives.
   function attachListeners() {
     elements.sidePrev.addEventListener("click", goPrevious);
     elements.sideNext.addEventListener("click", goNext);

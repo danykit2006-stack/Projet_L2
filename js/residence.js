@@ -1,3 +1,4 @@
+// Gère le carrousel des résidences, leurs logements et leurs occupants.
 // Chaque objet décrit un logement ou une résidence affichée dans le carrousel.
 // Valeurs de départ du carrousel. Elles sont enregistrées dans localStorage.
 var defaultDestinations = [{
@@ -604,6 +605,7 @@ function ouvrirModalAjoutBien() {
   ajoutBienModal.setAttribute("aria-hidden", "false");
   formAjoutBien.elements.namedItem("nom").focus();
 }
+// Réutilise le formulaire d'ajout en le remplissant avec le bien choisi.
 function ouvrirModalEditionBien(index) {
   var bien = destinations[index];
   if (!bien) return;
@@ -2171,6 +2173,7 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
+// Actualise les références au bien modifié dans les autres listes enregistrées.
 function updateResidenceReferences(oldBien, newBien) {
   var linkedTenants = JSON.parse(localStorage.getItem("tenants") || "[]");
   for (var tenantIndex = 0; tenantIndex < linkedTenants.length; tenantIndex += 1) {
@@ -2269,6 +2272,7 @@ function updateResidenceReferences(oldBien, newBien) {
   if (savedArchivesText) localStorage.setItem("archives", JSON.stringify(savedArchives));
 }
 
+// Vérifie les associations avant de supprimer un bien du portefeuille.
 function supprimerBien(index) {
   var bien = destinations[index];
   if (!bien) return;

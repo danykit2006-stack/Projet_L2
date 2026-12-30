@@ -1,3 +1,4 @@
+// Gère les factures d'eau et d'électricité enregistrées sur cette page.
 // Ce fichier utilise des fonctions simples, des boucles et des if.
 (function () {
   // Lit les anciennes factures.
@@ -47,6 +48,7 @@
     }
   });
 
+  // Ajoute un logement une seule fois dans les choix du formulaire.
   function addInvoiceProperty(id, label) {
     if (!label) return;
     for (var i = 0; i < invoiceProperties.length; i += 1) {
@@ -58,6 +60,7 @@
     });
   }
 
+  // Charge les locataires actifs et leurs logements pour le formulaire.
   function loadInvoiceOptions() {
     invoiceTenants = [];
     invoiceProperties = [];
@@ -126,6 +129,7 @@
     }
   }
 
+  // Affiche seulement le logement associé au locataire sélectionné.
   function selectTenantResidence() {
     var tenantId = tenantSelect.value;
     residenceSelect.innerHTML = '<option value="">Choisir un locataire d’abord</option>';
@@ -168,6 +172,7 @@
     return monthNames[monthNumber - 1] + " " + year;
   }
 
+  // Formate une date enregistrée au format année-mois-jour.
   function formatDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return value || "—";
     var parts = value.split("-");

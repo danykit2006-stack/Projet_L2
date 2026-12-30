@@ -1,3 +1,4 @@
+// Gère l'affichage, la création et la consultation des paiements de loyer.
 // 1. Récupère le texte enregistré dans localStorage.
 var savedPayments = localStorage.getItem('payments');
 var defaultPayments = [{
@@ -128,6 +129,7 @@ function escapeHTML(value) {
     }[character];
   });
 }
+// Crée un numéro de quittance qui n'existe pas déjà dans la liste.
 function getNextReceiptId() {
   var currentYear = new Date().getFullYear();
   var prefix = "REC-" + currentYear + "-";
@@ -147,6 +149,7 @@ function getNextReceiptId() {
   }
   return nextId;
 }
+// Ajoute un logement à la liste sans créer de doublon.
 function addPaymentProperty(id, label, monthlyRent, rentDueDay) {
   if (!label) return;
   for (var i = 0; i < paymentProperties.length; i += 1) {
@@ -168,6 +171,7 @@ function addPaymentProperty(id, label, monthlyRent, rentDueDay) {
     rentDueDay
   });
 }
+// Choisit la date d'échéance selon le logement et le mois sélectionnés.
 function setDefaultPaymentDueDate() {
   var propertyLabel = document.getElementById("field-property").value;
   var monthParts = document.getElementById("field-month").value.split("-");
@@ -210,6 +214,7 @@ function formatPaymentMonth(monthValue) {
   if (monthNumber < 1 || monthNumber > 12) return monthValue;
   return monthNames[monthNumber - 1] + " " + parts[0];
 }
+// Récupère les locataires actifs et leurs logements pour les menus du formulaire.
 function loadPaymentOptions() {
   paymentTenants = [];
   paymentProperties = [];
@@ -301,6 +306,7 @@ function getSelectedPaymentTenant() {
   }
   return null;
 }
+// Retrouve le montant mensuel attendu pour le locataire et le logement choisis.
 function getExpectedPaymentAmount(tenant, propertyLabel) {
   if (tenant && tenant.residence === propertyLabel && Number.isFinite(tenant.rent)) {
     return tenant.rent;
@@ -821,6 +827,7 @@ function initModalsAndDropdowns() {
     }
   });
 }
+// Prépare le formulaire vierge et l'ouvre pour un nouveau paiement.
 function openPaymentModal() {
   editingPaymentId = null;
   loadPaymentOptions();
@@ -849,6 +856,7 @@ function openPaymentModal() {
     return document.getElementById('field-tenant').focus();
   }, 120);
 }
+// Remplit le formulaire avec les informations du paiement à modifier.
 function openEditPayment(paymentId) {
   var payment = null;
   for (var i = 0; i < payments.length; i += 1) {
@@ -925,6 +933,7 @@ function getPaymentMonthInput(monthText) {
   }
   return "";
 }
+// Demande confirmation avant de retirer un paiement de l'historique.
 function deletePayment(paymentId) {
   var paymentIndex = -1;
   for (var i = 0; i < payments.length; i += 1) {
@@ -948,6 +957,7 @@ function closePaymentModal() {
 }
 
 // 10. APERÇU & TÉLÉCHARGEMENT DE QUITTANCE
+// Affiche l'aperçu imprimable de la quittance choisie.
 function openReceiptPreview(receiptId) {
   var item = null;
   for (var i = 0; i < payments.length; i += 1) {

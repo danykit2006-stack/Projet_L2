@@ -1,3 +1,4 @@
+// Gère les prestataires, leurs interventions et les fenêtres de cette page.
 // Ce fichier utilise seulement des fonctions, des boucles et des if simples.
 document.addEventListener("DOMContentLoaded", function () {
     var onglets = document.querySelectorAll(".bouton-onglet");
@@ -251,6 +252,7 @@ document.addEventListener("DOMContentLoaded", function () {
         localStorage.setItem("interventions", JSON.stringify(readTable("corps-interventions")));
     }
 
+        // Calcule les montants totaux, en cours et terminés des interventions.
         function updateInterventionSummary() {
             var rows = document.querySelectorAll("#corps-interventions tr");
             var total = 0;
@@ -529,6 +531,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    // Charge les logements existants dans le formulaire d'intervention.
     function loadInterventionProperties() {
         var select = document.getElementById("select-intervention-property");
         var savedResidences = JSON.parse(localStorage.getItem("residences") || "[]");
@@ -569,6 +572,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    // Charge les noms des prestataires déjà enregistrés.
     function loadInterventionProviders() {
         var select = document.getElementById("intervention-provider");
         var rows = document.querySelectorAll("#corps-liste-prestataires tr");
@@ -665,6 +669,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    // Ouvre le formulaire adapté au prestataire ou à l'intervention choisie.
     function openAddForm(mode) {
         closeViewDialog(true);
         configureAddForm(mode);

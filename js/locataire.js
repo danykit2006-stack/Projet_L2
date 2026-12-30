@@ -1,3 +1,4 @@
+// Gère les dossiers des locataires, leurs logements et le carnet des loyers.
 // Données des locataires issues des deux maquettes
 // Valeurs de départ. Elles sont enregistrées dans localStorage dès la première ouverture.
 var defaultTenants = [{
@@ -209,6 +210,7 @@ for (var tenantIndex = 0; tenantIndex < tenants.length; tenantIndex += 1) {
   }
   notebookRecords.push({ year: notebookYear.value, entries: entries });
 }
+// Protège les textes avant de les insérer dans du HTML.
 function escapeHTML(value) {
   var text = "";
   if (value != null) text = String(value);
@@ -223,12 +225,14 @@ function escapeHTML(value) {
 function formatMoney(amount, currency) {
   return Number(amount || 0).toLocaleString("fr-FR") + " " + currency;
 }
+// Retire les accents et signes pour faciliter la recherche par nom ou matricule.
 function normalizeTenantSearch(value) {
   return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr").replace(/[^a-z0-9]/g, "");
 }
 function isTenantActive(tenant) {
   return tenant.status !== "inactive";
 }
+// Applique le filtre de statut et le texte de recherche à la liste.
 function getFilteredTenants() {
   var query = normalizeTenantSearch(tenantSearchQuery);
   var results = [];
@@ -246,6 +250,7 @@ function getFilteredTenants() {
   }
   return results;
 }
+// Affiche les locataires correspondant aux filtres actifs.
 function renderClosedTenantRows() {
   var filteredTenants = getFilteredTenants();
   var tenantList = document.getElementById("closedTenantList");
@@ -287,6 +292,7 @@ function renderClosedTenantRows() {
     }
   }();
 }
+// Produit le prochain numéro de contrat disponible.
 function getNextContractNumber() {
   var lastNumber = 0;
   for (var i = 0; i < tenants.length; i += 1) {
@@ -295,6 +301,7 @@ function getNextContractNumber() {
   }
   return "CTR-" + String(lastNumber + 1).padStart(3, "0");
 }
+// Ouvre le formulaire pour créer ou modifier un dossier.
 function openTenantModal(tenantIndex) {
   addTenantForm.reset();
   tenantFormError.textContent = "";
@@ -344,6 +351,7 @@ function openTenantModal(tenantIndex) {
   tenantModal.classList.add("active");
   tenantMatriculeInput.focus();
 }
+// Remplit le menu avec les logements qui ont encore de la place.
 function loadAvailableTenantProperties(currentTenantId) {
   var properties = [];
   var usedIds = [];
@@ -485,6 +493,7 @@ function closeTenantModal() {
   tenantModal.classList.remove("active");
   openAddTenantBtn.focus();
 }
+// Valide le formulaire puis enregistre le dossier et ses liens.
 function saveNewTenant(event) {
   event.preventDefault();
   tenantFormError.textContent = "";
@@ -671,6 +680,7 @@ function saveNewTenant(event) {
   editingTenantId = null;
   updateNotebookPage(existingTenantIndex >= 0 ? existingTenantIndex : tenants.length - 1);
 }
+// Met à jour les paiements, factures et archives liés au dossier modifié.
 function updateTenantReferences(oldTenant, newTenant) {
   var linkedPaymentText = localStorage.getItem("payments");
   var linkedPayments = [];
@@ -739,6 +749,7 @@ function updateTenantReferences(oldTenant, newTenant) {
     }
   }
 }
+// Supprime le locataire et retire ses associations actives.
 function deleteTenant(index) {
   var tenant = tenants[index];
   if (!tenant || tenants.length <= 1) {
@@ -810,6 +821,7 @@ tenantResidenceSelect.addEventListener("change", function () {
   if (Number(option.dataset.rent) > 0) tenantRentInput.value = option.dataset.rent;
   tenantDueDayInput.value = option.dataset.dueDay || "5";
 });
+// Enregistre les valeurs saisies dans le carnet du locataire courant.
 function saveActiveNotebook() {
   var record = notebookRecords[activeTenantIndex];
   if (!record || !tenants[activeTenantIndex]) return;
@@ -828,6 +840,7 @@ function saveActiveNotebook() {
     JSON.stringify(record.entries)
   );
 }
+// Retrouve le mois du paiement même si son format varie selon la page.
 function getNotebookPaymentMonth(payment) {
   if (/^\d{4}-\d{2}$/.test(String(payment.monthValue || ""))) return payment.monthValue;
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(payment.dueDate || ""))) return payment.dueDate.substring(0, 7);
@@ -845,6 +858,7 @@ function getNotebookPaymentMonth(payment) {
   }
   return "";
 }
+// Convertit la date d'un paiement au format utilisé dans le carnet.
 function getNotebookPaymentDate(payment, monthValue) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(payment.paidDate || ""))) return payment.paidDate;
   var dateText = String(payment.date || "");
@@ -861,6 +875,7 @@ function getNotebookPaymentDate(payment, monthValue) {
   }
   return "";
 }
+// Crée un numéro unique pour le reçu ajouté depuis le carnet.
 function getNotebookReceiptId(payments) {
   var year = String(new Date().getFullYear());
   var prefix = "REC-" + year + "-";
@@ -876,6 +891,7 @@ function getNotebookReceiptId(payments) {
     receiptId = prefix + String(receiptNumber).padStart(3, "0");
   }
 }
+// Synchronise les montants du carnet avec les paiements enregistrés.
 function syncNotebookPayments() {
   var tenant = tenants[activeTenantIndex];
   var record = notebookRecords[activeTenantIndex];
@@ -989,6 +1005,7 @@ function syncNotebookPayments() {
   );
   return true;
 }
+// Charge les données du carnet et les paiements de l'année sélectionnée.
 function loadNotebook(index) {
   var record = notebookRecords[index];
   if (!record) return;
@@ -1040,6 +1057,7 @@ function loadNotebook(index) {
 }
 
 // Met à jour la fiche de la page de gauche du carnet
+// Affiche les informations du locataire sélectionné dans le carnet.
 function updateNotebookPage(index) {
   saveActiveNotebook();
   activeTenantIndex = index;
@@ -1054,6 +1072,7 @@ function updateNotebookPage(index) {
   syncTerminationButton();
   renderRightSidebar();
 }
+// Affiche les actions disponibles selon l'état du contrat.
 function syncTerminationButton() {
   var tenant = tenants[activeTenantIndex];
   var active = isTenantActive(tenant);
@@ -1075,6 +1094,7 @@ function syncTerminationButton() {
 }
 
 // Rendu de la colonne de droite selon l'état du carnet (fermé vs ouvert)
+// Affiche les listes et les actions adaptées à l'état du carnet.
 function renderRightSidebar() {
   var userIcon = '<span class="icon-glyph" aria-hidden="true">♙</span>';
   var shieldIcon = '<span class="icon-glyph" aria-hidden="true">◆</span>';
@@ -1252,6 +1272,7 @@ function openTenantDetailView(kicker, title, html) {
   tenantDetailDialog.classList.remove("is-closing");
   if (!tenantDetailDialog.open) tenantDetailDialog.showModal();
 }
+// Présente la fiche détaillée du locataire dans une fenêtre.
 function showTenantDetails(index, returnToAll) {
   var tenant = tenants[index];
   if (!tenant) return;
@@ -1289,6 +1310,7 @@ function showTenantDetails(index, returnToAll) {
     "Ouvrir dans le carnet <span aria-hidden=\"true\">→</span></button></div>";
   openTenantDetailView("DOSSIER LOCATAIRE", tenant.fullName, html);
 }
+// Affiche la liste complète des locataires dans une fenêtre.
 function showAllTenants() {
   var rows = "";
   for (var tenantIndex = 0; tenantIndex < tenants.length; tenantIndex += 1) {
@@ -1314,11 +1336,13 @@ function showAllTenants() {
   else rows = '<div class="tenant-all-list">' + rows + "</div>";
   openTenantDetailView("ÉTAT DE LOYER", "Tous les locataires · " + tenants.length, rows);
 }
+// Demande confirmation avant de rompre le contrat sélectionné.
 function showTerminationConfirmation(index) {
   var tenant = tenants[index];
   if (!tenant || !isTenantActive(tenant)) return;
   openTenantDetailView("GESTION DU CONTRAT", "Rompre le contrat ?", "\n          <div class=\"tenant-termination-notice\">\n            <span class=\"tenant-termination-icon\" aria-hidden=\"true\">!</span>\n            <div><strong>".concat(escapeHTML(tenant.fullName), "</strong><p>Le contrat sera marqué comme rompu. Le dossier et son historique seront conservés dans les locataires inactifs.</p></div>\n          </div>\n          <p class=\"tenant-dialog-error\" data-tenant-dialog-error role=\"alert\" hidden></p>\n          <div class=\"tenant-detail-actions\">\n            <button type=\"button\" class=\"tenant-detail-secondary\" data-close-tenant-detail>Garder le contrat</button>\n            <button type=\"button\" class=\"tenant-termination-button\" data-confirm-termination=\"").concat(index, "\">Confirmer la rupture</button>\n          </div>\n        "));
 }
+// Enregistre la rupture du contrat et actualise les vues.
 function confirmTenantTermination(index) {
   var tenant = tenants[index];
   var error = tenantDetailContent.querySelector("[data-tenant-dialog-error]");
