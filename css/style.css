@@ -1339,6 +1339,24 @@ body {
   .image-maison {
     height: 220px;
   }
+  .carte-interface {
+  background-color: rgba(255, 251, 245, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 18px;
+  padding: 18px 30px;
+  box-shadow: 0 8px 24px rgba(92, 67, 44, 0.05);
+  transition: transform 0.5s, box-shadow 0.5s, border-color 0.5s;
+}
+.onglets-filtres {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background-color: rgba(255, 250, 243, 0.55);
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1784,6 +1802,28 @@ body {
   gap: 10px;
 }
 
+.dashboard-notification-clear {
+  display: block;
+  margin: 0 0 12px auto;
+  padding: 8px 12px;
+  border: 1px solid rgba(161, 77, 67, 0.22);
+  border-radius: 999px;
+  background: rgba(248, 230, 225, 0.72);
+  color: #8d4038;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-notification-clear:hover:not(:disabled) {
+  background: #f8e6e1;
+}
+
+.dashboard-notification-clear:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .dashboard-notification {
   display: flex;
   align-items: center;
@@ -1799,6 +1839,27 @@ body {
   border-color: rgba(139, 103, 66, 0.25);
   box-shadow: 0 8px 18px rgba(90, 62, 37, 0.08);
   transform: translateX(3px);
+}
+
+.dashboard-notification > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-notification__delete {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid rgba(161, 77, 67, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: #8d4038;
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-notification__delete:hover {
+  background: #f8e6e1;
 }
 
 .dashboard-notification__icon {

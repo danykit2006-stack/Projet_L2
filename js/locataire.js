@@ -112,7 +112,7 @@ for (i = 0; i < oldSavedTenants.length; i += 1) {
   if (oldSavedTenants[i].id && deletedTenantIds.indexOf(String(oldSavedTenants[i].id)) === -1) {
     var alreadyAdded = false;
     for (var duplicateIndex = 0; duplicateIndex < tenants.length; duplicateIndex += 1) {
-      if (tenants[duplicateIndex].id === oldSavedTenants[i].id) alreadyAdded = true;
+      if (String(tenants[duplicateIndex].id) === String(oldSavedTenants[i].id)) alreadyAdded = true;
     }
     if (!alreadyAdded) tenants.push(oldSavedTenants[i]);
   }
@@ -145,6 +145,7 @@ for (i = 0; i < tenants.length; i += 1) {
 localStorage.setItem(tenantStorageKey, JSON.stringify(tenants));
 var isNotebookOpen = false;
 var activeTenantIndex = 0;
+var activeNotebookYear = "";
 var tenantSearchQuery = "";
 var tenantStatusFilter = "all";
 var notebookWrapper = document.getElementById("notebookWrapper");
@@ -169,6 +170,7 @@ var tenantDetailTitle = document.getElementById("tenantDetailTitle");
 var tenantDetailContent = document.getElementById("tenantDetailContent");
 var tenantDetailClose = document.getElementById("tenantDetailClose");
 notebookYear.value = new Date().getFullYear();
+activeNotebookYear = notebookYear.value;
 
 // Génération des 12 lignes du carnet, sans champs de signature
 var months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
@@ -367,13 +369,30 @@ function loadAvailableTenantProperties(currentTenantId) {
       for (var associationIndex = 0; associationIndex < savedAssociations[property.propertyId].length; associationIndex += 1) {
         var associatedTenantId = String(savedAssociations[property.propertyId][associationIndex]);
         if (associatedTenantId === String(currentTenantId)) continue;
-        var associatedTenantActive = true;
+        var associatedTenantActive = false;
         for (var associatedIndex = 0; associatedIndex < tenants.length; associatedIndex += 1) {
           if (String(tenants[associatedIndex].id) === associatedTenantId &&
-              tenants[associatedIndex].status === "inactive") associatedTenantActive = false;
+              tenants[associatedIndex].status !== "inactive") associatedTenantActive = true;
         }
         if (associatedTenantActive && occupants.indexOf(associatedTenantId) === -1) {
           occupants.push(associatedTenantId);
+        }
+      }
+    }
+    if (!property.apartment && property.residenceId) {
+      for (var childIndex = 0; childIndex < savedResidences.length; childIndex += 1) {
+        var childProperty = savedResidences[childIndex];
+        if (!childProperty || childProperty.residenceId !== property.residenceId ||
+            !childProperty.apartment || !Array.isArray(savedAssociations[childProperty.propertyId])) continue;
+        for (var childTenantIndex = 0; childTenantIndex < savedAssociations[childProperty.propertyId].length; childTenantIndex += 1) {
+          var childTenantId = String(savedAssociations[childProperty.propertyId][childTenantIndex]);
+          if (childTenantId === String(currentTenantId) || occupants.indexOf(childTenantId) !== -1) continue;
+          for (var activeTenantIndex = 0; activeTenantIndex < tenants.length; activeTenantIndex += 1) {
+            if (String(tenants[activeTenantIndex].id) === childTenantId &&
+                tenants[activeTenantIndex].status !== "inactive") {
+              occupants.push(childTenantId);
+            }
+          }
         }
       }
     }
@@ -793,24 +812,230 @@ tenantResidenceSelect.addEventListener("change", function () {
 });
 function saveActiveNotebook() {
   var record = notebookRecords[activeTenantIndex];
-  record.year = notebookYear.value;
+  if (!record || !tenants[activeTenantIndex]) return;
+  record.year = activeNotebookYear;
   var rows = utilityTableBody.querySelectorAll("tr");
   for (var rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
     var inputs = rows[rowIndex].querySelectorAll("input");
     record.entries[rowIndex] = {
       day: inputs[0].value,
-      amount: inputs[1].value
+      amount: inputs[1].value,
+      fromPayments: Boolean(record.entries[rowIndex] && record.entries[rowIndex].fromPayments)
     };
   }
+  localStorage.setItem(
+    "tenant_notebook_" + String(tenants[activeTenantIndex].id) + "_" + record.year,
+    JSON.stringify(record.entries)
+  );
+}
+function getNotebookPaymentMonth(payment) {
+  if (/^\d{4}-\d{2}$/.test(String(payment.monthValue || ""))) return payment.monthValue;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(payment.dueDate || ""))) return payment.dueDate.substring(0, 7);
+  var monthNames = ["jan", "fév", "fev", "mar", "avr", "mai", "jun", "jui", "aoû", "aou", "sep", "oct", "nov", "déc", "dec"];
+  var monthNumbers = [1, 2, 2, 3, 4, 5, 6, 7, 8, 8, 9, 10, 11, 12, 12];
+  var monthText = String(payment.month || "").toLocaleLowerCase("fr");
+  var yearMatch = monthText.match(/\d{4}/);
+  if (!yearMatch) return "";
+  for (var monthIndex = 0; monthIndex < monthNames.length; monthIndex += 1) {
+    if (monthText.indexOf(monthNames[monthIndex]) === 0) {
+      var monthNumber = String(monthNumbers[monthIndex]);
+      if (monthNumber.length < 2) monthNumber = "0" + monthNumber;
+      return yearMatch[0] + "-" + monthNumber;
+    }
+  }
+  return "";
+}
+function getNotebookPaymentDate(payment, monthValue) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(payment.paidDate || ""))) return payment.paidDate;
+  var dateText = String(payment.date || "");
+  var numericDate = dateText.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (numericDate) {
+    return numericDate[3] + "-" + numericDate[2] + "-" +
+      (numericDate[1].length < 2 ? "0" + numericDate[1] : numericDate[1]);
+  }
+  var dayMatch = dateText.match(/^(\d{1,2})/);
+  if (dayMatch && monthValue) {
+    var day = dayMatch[1];
+    if (day.length < 2) day = "0" + day;
+    return monthValue + "-" + day;
+  }
+  return "";
+}
+function getNotebookReceiptId(payments) {
+  var year = String(new Date().getFullYear());
+  var prefix = "REC-" + year + "-";
+  var receiptNumber = 1;
+  var receiptId = prefix + String(receiptNumber).padStart(3, "0");
+  while (true) {
+    var exists = false;
+    for (var paymentIndex = 0; paymentIndex < payments.length; paymentIndex += 1) {
+      if (String(payments[paymentIndex].id) === receiptId) exists = true;
+    }
+    if (!exists) return receiptId;
+    receiptNumber += 1;
+    receiptId = prefix + String(receiptNumber).padStart(3, "0");
+  }
+}
+function syncNotebookPayments() {
+  var tenant = tenants[activeTenantIndex];
+  var record = notebookRecords[activeTenantIndex];
+  if (!tenant || !record) return true;
+  var rent = Number(tenant.rent);
+  if (!Number.isFinite(rent) || rent <= 0) {
+    window.alert("Le loyer mensuel n’est pas défini pour ce locataire. Ajoutez-le à son dossier avant d’enregistrer un paiement.");
+    return false;
+  }
+  var savedPaymentsText = localStorage.getItem("payments");
+  var payments = [];
+  if (savedPaymentsText) payments = JSON.parse(savedPaymentsText);
+  if (!Array.isArray(payments)) payments = [];
+  var rows = utilityTableBody.querySelectorAll("tr");
+  var monthLabels = ["Jan.", "Fév.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
+  var now = new Date();
+  var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") +
+    "-" + String(now.getDate()).padStart(2, "0");
+
+  for (var rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+    var inputs = rows[rowIndex].querySelectorAll("input");
+    if (!inputs[1].value.trim()) continue;
+    var amount = Number(inputs[1].value);
+    if (!Number.isFinite(amount) || amount <= 0) continue;
+
+    var monthNumber = String(rowIndex + 1);
+    if (monthNumber.length < 2) monthNumber = "0" + monthNumber;
+    var monthValue = String(record.year) + "-" + monthNumber;
+    var month = monthLabels[rowIndex] + " " + record.year;
+    var notebookKey = String(tenant.id) + "_" + monthValue;
+    var storageKey = "tenant_notebook_receipt_" + notebookKey;
+    var receiptId = localStorage.getItem(storageKey);
+    var matchingIndexes = [];
+    var matchingTotal = 0;
+    for (var paymentIndex = 0; paymentIndex < payments.length; paymentIndex += 1) {
+      var payment = payments[paymentIndex];
+      if (!payment) continue;
+      var sameTenant = String(payment.tenantId || "") === String(tenant.id) ||
+        (!payment.tenantId && payment.tenant === tenant.fullName);
+      if (!sameTenant || getNotebookPaymentMonth(payment) !== monthValue) continue;
+      matchingIndexes.push(paymentIndex);
+      matchingTotal += Number(payment.amount || 0);
+    }
+
+    var targetIndex = -1;
+    if (receiptId) {
+      for (var receiptIndex = 0; receiptIndex < matchingIndexes.length; receiptIndex += 1) {
+        if (String(payments[matchingIndexes[receiptIndex]].id) === receiptId) {
+          targetIndex = matchingIndexes[receiptIndex];
+        }
+      }
+    }
+    if (targetIndex < 0 && matchingIndexes.length === 1) {
+      targetIndex = matchingIndexes[0];
+      receiptId = String(payments[targetIndex].id);
+      localStorage.setItem(storageKey, receiptId);
+    }
+    if (targetIndex < 0 && matchingTotal === amount) {
+      record.entries[rowIndex].fromPayments = true;
+      continue;
+    }
+    var amountForReceipt = amount;
+    if (targetIndex >= 0) {
+      var otherPaymentsTotal = matchingTotal - Number(payments[targetIndex].amount || 0);
+      amountForReceipt = amount - otherPaymentsTotal;
+      if (amountForReceipt <= 0) {
+        window.alert("Ce mois contient plusieurs paiements. Le montant du carnet ne peut pas être inférieur aux paiements déjà enregistrés.");
+        return false;
+      }
+    } else if (matchingIndexes.length > 1) {
+      if (amount < matchingTotal) {
+        window.alert("Ce mois contient plusieurs paiements. Le montant du carnet ne peut pas être inférieur aux paiements déjà enregistrés.");
+        return false;
+      }
+      amountForReceipt = amount - matchingTotal;
+    }
+
+    var receipt = null;
+    if (targetIndex >= 0) receipt = payments[targetIndex];
+    if (!receipt) {
+      receiptId = getNotebookReceiptId(payments);
+      receipt = { id: receiptId };
+      payments.unshift(receipt);
+      targetIndex = 0;
+      localStorage.setItem(storageKey, receiptId);
+    }
+    var dueDay = Number(tenant.rentDueDay || 5);
+    if (dueDay < 1 || dueDay > 28) dueDay = 5;
+    receipt.tenantId = String(tenant.id);
+    receipt.tenant = tenant.fullName;
+    receipt.propertyId = tenant.residencePropertyId || "";
+    receipt.property = tenant.residenceOpen || "Résidence non renseignée";
+    receipt.month = month;
+    receipt.monthValue = monthValue;
+    receipt.amount = amountForReceipt;
+    receipt.expectedAmount = rent;
+    receipt.dueAmount = Math.max(rent - amount, 0);
+    receipt.status = amount >= rent ? "Payé" : "Partiel";
+    receipt.dueDate = monthValue + "-" + String(dueDay).padStart(2, "0");
+    receipt.paidDate = receipt.paidDate || today;
+    receipt.date = receipt.date || now.toLocaleDateString("fr-FR");
+    receipt.method = receipt.method || "Carnet de loyer";
+    receipt.notebookKey = notebookKey;
+    record.entries[rowIndex].fromPayments = true;
+  }
+
+  localStorage.setItem("payments", JSON.stringify(payments));
+  localStorage.setItem(
+    "tenant_notebook_" + String(tenant.id) + "_" + record.year,
+    JSON.stringify(record.entries)
+  );
+  return true;
 }
 function loadNotebook(index) {
   var record = notebookRecords[index];
+  if (!record) return;
+  activeNotebookYear = String(record.year);
   notebookYear.value = record.year;
+  var savedNotebook = localStorage.getItem(
+    "tenant_notebook_" + String(tenants[index].id) + "_" + record.year
+  );
+  if (savedNotebook) {
+    var savedEntries = JSON.parse(savedNotebook);
+    if (Array.isArray(savedEntries)) record.entries = savedEntries;
+  }
+  for (var entryIndex = 0; entryIndex < record.entries.length; entryIndex += 1) {
+    if (record.entries[entryIndex] && record.entries[entryIndex].fromPayments) {
+      record.entries[entryIndex] = { day: "", amount: "", fromPayments: true };
+    }
+  }
+  var savedPaymentsText = localStorage.getItem("payments");
+  var savedPaymentsList = [];
+  if (savedPaymentsText) savedPaymentsList = JSON.parse(savedPaymentsText);
+  if (Array.isArray(savedPaymentsList)) {
+    var tenant = tenants[index];
+    for (var paymentIndex = 0; paymentIndex < savedPaymentsList.length; paymentIndex += 1) {
+      var payment = savedPaymentsList[paymentIndex];
+      if (!payment) continue;
+      var sameTenant = String(payment.tenantId || "") === String(tenant.id) ||
+        (!payment.tenantId && payment.tenant === tenant.fullName);
+      var paymentMonth = getNotebookPaymentMonth(payment);
+      if (!sameTenant || paymentMonth.substring(0, 4) !== String(record.year)) continue;
+      var monthIndex = Number(paymentMonth.substring(5, 7)) - 1;
+      if (monthIndex < 0 || monthIndex >= months.length) continue;
+      var entry = record.entries[monthIndex];
+      if (!entry || !entry.fromPayments) {
+        entry = { day: "", amount: "0", fromPayments: true };
+        record.entries[monthIndex] = entry;
+      }
+      entry.amount = String(Number(entry.amount || 0) + Number(payment.amount || 0));
+      var paymentDate = getNotebookPaymentDate(payment, paymentMonth);
+      if (paymentDate && (!entry.day || paymentDate > entry.day)) entry.day = paymentDate;
+    }
+  }
   var rows = utilityTableBody.querySelectorAll("tr");
   for (var rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
     var inputs = rows[rowIndex].querySelectorAll("input");
-    inputs[0].value = record.entries[rowIndex].day;
-    inputs[1].value = record.entries[rowIndex].amount;
+    var notebookEntry = record.entries[rowIndex] || { day: "", amount: "" };
+    inputs[0].value = notebookEntry.day;
+    inputs[1].value = notebookEntry.amount;
   }
 }
 
@@ -1137,6 +1362,8 @@ function openNotebook() {
 function closeNotebook(e) {
   if (e) e.stopPropagation();
   if (!isNotebookOpen) return;
+  saveActiveNotebook();
+  if (!syncNotebookPayments()) return;
   isNotebookOpen = false;
   notebookWrapper.classList.remove("is-open");
   notebookWrapper.classList.add("is-closing");
@@ -1182,6 +1409,13 @@ openAddTenantBtn.addEventListener("click", function () {
   openTenantModal();
 });
 addTenantForm.addEventListener("submit", saveNewTenant);
+utilityTableBody.addEventListener("change", saveActiveNotebook);
+notebookYear.addEventListener("change", function () {
+  saveActiveNotebook();
+  notebookRecords[activeTenantIndex].year = notebookYear.value;
+  activeNotebookYear = notebookYear.value;
+  loadNotebook(activeTenantIndex);
+});
 tenantMatriculeInput.addEventListener("input", function () {
   tenantMatriculeInput.setCustomValidity("");
 });

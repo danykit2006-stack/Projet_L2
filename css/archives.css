@@ -829,7 +829,7 @@ body.archives-page {
   white-space: nowrap;
 }
 
-.archive-document__download {
+.archive-document__print {
   min-height: 31px;
   padding: 0 10px;
   border: 1px solid rgba(121, 91, 56, 0.2);
@@ -842,9 +842,58 @@ body.archives-page {
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.archive-document__download:hover {
+.archive-document__print:hover {
   transform: translateY(-1px);
   background: #ead9c2;
+}
+
+.archive-print-sheet {
+  display: none;
+}
+
+.archive-print-document {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px;
+  border: 1px solid var(--archive-border);
+  color: var(--archive-ink);
+  font-family: Arial, sans-serif;
+}
+
+.archive-print-document__brand {
+  margin: 0 0 32px;
+  color: var(--archive-brown-light);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.archive-print-document h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.archive-print-document__reference {
+  margin: 0 0 32px;
+  color: var(--archive-muted);
+}
+
+.archive-print-document__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--archive-border);
+}
+
+.archive-print-document__row strong {
+  text-align: right;
+}
+
+.archive-print-document__footer {
+  margin-top: 40px;
+  color: var(--archive-muted);
+  font-size: 12px;
 }
 
 .archive-empty {
@@ -859,6 +908,38 @@ body.archives-page {
   color: #93816e;
   font-size: 0.64rem;
   line-height: 1.5;
+}
+
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .archive-print-sheet,
+  .archive-print-sheet * {
+    visibility: visible !important;
+  }
+
+  .archive-print-sheet {
+    position: fixed;
+    inset: 0;
+    display: block !important;
+    padding: 0;
+    background: #FFFFFF;
+  }
+
+  .archive-print-document {
+    max-width: none;
+    min-height: 245mm;
+    border-color: #d5c1a4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }
 
 .archive-toast {
@@ -1153,7 +1234,7 @@ body.archives-page {
     align-self: center;
   }
 
-  .archive-document__download {
+  .archive-document__print {
     grid-column: 1 / -1;
     justify-self: start;
   }
@@ -1175,7 +1256,7 @@ body.archives-page {
   .archive-dock__progress span,
   .archive-dock__button,
   .archive-arrow,
-  .archive-document__download,
+  .archive-document__print,
   .archive-toast {
     transition: none !important;
     animation: none !important;

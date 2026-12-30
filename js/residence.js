@@ -226,6 +226,7 @@ if (baseEnregistree) {
         return {
           id: String(tenant.id),
           name: nom.trim(),
+          status: tenant.status || "active",
           residenceId: function () {
             if (Number.isSafeInteger(tenant.residenceId)) {
               return tenant.residenceId;
@@ -368,6 +369,7 @@ if (Array.isArray(locatairesAjoutes)) {
             locatairesDisponibles.push({
               id,
               name: tenantName,
+              status: tenant.status || "active",
               residenceId: null,
               apartment: "",
               rent: null,
@@ -722,16 +724,40 @@ function normaliserAppartement(appartement) {
 
 // Retourne les locataires déjà liés à un logement ou à une résidence.
 function obtenirLocatairesDuBien(bien) {
-  if (Array.isArray(associationsLocataires[bien.propertyId])) {
-    return associationsLocataires[bien.propertyId];
-  }
-  if (!Number.isSafeInteger(bien.residenceId)) return [];
   var ids = [];
+  function ajouterLocataireActif(id) {
+    var tenantId = String(id);
+    var isActive = false;
+    for (var tenantIndex = 0; tenantIndex < locatairesDisponibles.length; tenantIndex += 1) {
+      if (String(locatairesDisponibles[tenantIndex].id) === tenantId &&
+          locatairesDisponibles[tenantIndex].status !== "inactive") isActive = true;
+    }
+    if (isActive && ids.indexOf(tenantId) === -1) ids.push(tenantId);
+  }
+  var savedIds = associationsLocataires[bien.propertyId];
+  if (Array.isArray(savedIds)) {
+    for (var savedIndex = 0; savedIndex < savedIds.length; savedIndex += 1) {
+      ajouterLocataireActif(savedIds[savedIndex]);
+    }
+  }
+  if (!Number.isSafeInteger(bien.residenceId)) return ids;
   for (var i = 0; i < locatairesDisponibles.length; i += 1) {
     var locataire = locatairesDisponibles[i];
+    if (locataire.status === "inactive") continue;
     if (locataire.residenceId !== bien.residenceId) continue;
     if (bien.apartment && normaliserAppartement(locataire.apartment) !== normaliserAppartement(bien.apartment)) continue;
-    ids.push(locataire.id);
+    ajouterLocataireActif(locataire.id);
+  }
+  if (!bien.apartment) {
+    for (var propertyIndex = 0; propertyIndex < destinations.length; propertyIndex += 1) {
+      var childProperty = destinations[propertyIndex];
+      if (childProperty.residenceId !== bien.residenceId || !childProperty.apartment) continue;
+      var childIds = associationsLocataires[childProperty.propertyId];
+      if (!Array.isArray(childIds)) continue;
+      for (var childIndex = 0; childIndex < childIds.length; childIndex += 1) {
+        ajouterLocataireActif(childIds[childIndex]);
+      }
+    }
   }
   return ids;
 }
@@ -1634,7 +1660,7 @@ function mettreAJourFicheBien(bien) {
         for (var _index42 = 0; _index42 < _source42.length; _index42++) {
           var _item38 = _source42[_index42];
           var _callbackResult38 = function () {
-            return locataire.name;
+            return _item38.name;
           }();
           _result38.push(_callbackResult38);
         }
@@ -1669,6 +1695,8 @@ function mettreAJourFicheBien(bien) {
     signalementsListe.appendChild(_item40);
   }
   var logementsPlein = nombreOccupants >= bien.capacity;
+  var capacityLabel = bien.capacity + " logement";
+  if (bien.capacity !== 1) capacityLabel += "s";
   boutonAssociation.disabled = Boolean(erreurAssociation) || logementsPlein;
   boutonAssociation.textContent = function () {
     if (erreurAssociation) {
@@ -1676,7 +1704,7 @@ function mettreAJourFicheBien(bien) {
     } else {
       return function () {
         if (logementsPlein) {
-          return "Capacité maximale atteinte";
+          return "Capacité maximale atteinte (" + capacityLabel + ")";
         } else {
           return "Associer un locataire";
         }
@@ -2104,8 +2132,13 @@ formAssociationLocataire.addEventListener("submit", function (e) {
   }
   var locatairesActuels = obtenirLocatairesDuBien(bienPourAssociation);
   var locataireId = selectAssociationLocataire.value;
-  if (locatairesActuels.length >= bienPourAssociation.capacity || locatairesActuels.indexOf(locataireId) !== -1) {
-    erreurAssociationLocataire.textContent = "Ce locataire est déjà associé à ce bien ou la capacité maximale est atteinte.";
+  if (locatairesActuels.indexOf(locataireId) !== -1) {
+    erreurAssociationLocataire.textContent = "Ce locataire est déjà associé à ce bien.";
+    return;
+  }
+  if (locatairesActuels.length >= bienPourAssociation.capacity) {
+    erreurAssociationLocataire.textContent = "Capacité de ce bien : " + bienPourAssociation.capacity +
+      " locataire(s). Elle est définie par le nombre de logements indiqué dans la fiche de la résidence.";
     return;
   }
   var associationsMisesAJour = obtenirAssociationsApresDeplacement(bienPourAssociation, locataireId);

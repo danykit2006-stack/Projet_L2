@@ -428,13 +428,7 @@ function renderPaymentCards() {
       var balanceText = 'Solde à préciser';
       if (Number.isFinite(row.dueAmount)) balanceText = 'Solde réglé';
       if (row.dueAmount > 0) balanceText = 'Reste à payer · ' + formatMoney(row.dueAmount);
-      var actionsMarkup = '<span class="payment-entry-no-receipt">Quittance en attente</span>';
-      if (row.amount > 0) {
-        actionsMarkup = '<div class="actions-cell">' +
-          '<button type="button" class="action-icon-btn" onclick="openReceiptPreview(\'' + row.id + '\')" aria-label="Aperçu de la quittance ' + escapeHTML(row.id) + '" title="Aperçu de la quittance">Voir</button>' +
-          '<button type="button" class="action-icon-btn" id="dl-btn-' + escapeHTML(row.id) + '" onclick="downloadReceiptFile(\'' + row.id + '\', this)" aria-label="Télécharger le reçu ' + escapeHTML(row.id) + '" title="Télécharger le reçu">↓</button></div>';
-      }
-      actionsMarkup = '<div class="actions-cell">' +
+      var actionsMarkup = '<div class="actions-cell">' +
         '<button type="button" class="action-icon-btn" data-edit-payment="' + escapeHTML(row.id) + '">Modifier</button>' +
         '<button type="button" class="action-icon-btn" data-delete-payment="' + escapeHTML(row.id) + '">Supprimer</button>' +
         (row.amount > 0
@@ -744,6 +738,10 @@ function initModalsAndDropdowns() {
     var status = "Partiel";
     if (amount >= expectedAmount) status = "Payé";
     if (amount === 0) status = "En retard";
+    var paidDate = new Date();
+    var paidDateText = paidDate.getFullYear() + "-" +
+      String(paidDate.getMonth() + 1).padStart(2, "0") + "-" +
+      String(paidDate.getDate()).padStart(2, "0");
     var oldPayment = null;
     var oldPaymentIndex = -1;
     for (var oldIndex = 0; oldIndex < payments.length; oldIndex += 1) {
@@ -762,11 +760,13 @@ function initModalsAndDropdowns() {
       propertyId,
       property: propertyLabel,
       month,
+      monthValue,
       amount,
       expectedAmount,
       dueAmount: Math.max(expectedAmount - amount, 0),
       status,
       dueDate: document.getElementById('field-due-date').value,
+      paidDate: oldPayment && oldPayment.paidDate ? oldPayment.paidDate : paidDateText,
       date: oldPayment ? oldPayment.date : new Date().toLocaleDateString("fr-FR"),
       method: oldPayment ? oldPayment.method : 'Carte sans contact (TPE)'
     };
@@ -976,63 +976,7 @@ function openReceiptPreview(receiptId) {
   }
   var receiptHtml = "\n                <article class=\"receipt-document\">\n                    <header class=\"receipt-document-header\">\n                        <div class=\"receipt-brand\">\n                            <img src=\"images/logo.png\" alt=\"Logo\" class=\"receipt-brand-mark\" />\n                            <div>\n                                <strong class=\"receipt-brand-name\">Propify</strong>\n                                <span class=\"receipt-brand-caption\">GESTION IMMOBILIÈRE</span>\n                            </div>\n                        </div>\n                        <span class=\"receipt-status-stamp " + statusClass + "\">" + statusLabel + "</span>\n                    </header>\n\n                    <div class=\"receipt-document-title\">\n                        <span>JUSTIFICATIF DE PAIEMENT</span>\n                        <h2>Quittance de loyer</h2>\n                        <p class=\"receipt-document-reference\">Référence " + escapeHTML(item.id) + "</p>\n                    </div>\n\n                    <div class=\"receipt-detail-grid\">\n                        <div class=\"receipt-detail\">\n                            <span class=\"receipt-detail-label\">Locataire</span>\n                            <strong class=\"receipt-detail-value\">" + escapeHTML(item.tenant) + "</strong>\n                        </div>\n                        <div class=\"receipt-detail\">\n                            <span class=\"receipt-detail-label\">Bien loué</span>\n                            <strong class=\"receipt-detail-value\">" + escapeHTML(item.property) + "</strong>\n                        </div>\n                        <div class=\"receipt-detail\">\n                            <span class=\"receipt-detail-label\">Période concernée</span>\n                            <strong class=\"receipt-detail-value\">" + escapeHTML(item.month) + "</strong>\n                        </div>\n                        <div class=\"receipt-detail\">\n                            <span class=\"receipt-detail-label\">Mode de règlement</span>\n                            <strong class=\"receipt-detail-value\">" + escapeHTML(item.method) + "</strong>\n                        </div>\n                        <div class=\"receipt-detail\">\n                            <span class=\"receipt-detail-label\">Date d'émission</span>\n                            <strong class=\"receipt-detail-value\">" + escapeHTML(item.date) + "</strong>\n                        </div>\n                        <div class=\"receipt-detail\">\n                            <span class=\"receipt-detail-label\">Statut</span>\n                            <strong class=\"receipt-detail-value\">" + escapeHTML(item.status) + "</strong>\n                        </div>\n                    </div>\n\n                    <div class=\"receipt-total-row\">\n                        <div>\n                            <span class=\"receipt-total-label\">Montant encaissé</span>\n                            <span class=\"receipt-total-period\">" + escapeHTML(item.month) + "</span>\n                        </div>\n                        <strong class=\"receipt-total-amount\">" + formatMoney(item.amount) + "</strong>\n                    </div>\n\n                    <p class=\"receipt-document-note\">\n                        " + receiptNote + "\n                    </p>\n\n                    <footer class=\"receipt-document-footer\">\n                        <span>Document généré par Propify · " + escapeHTML(item.date) + "</span>\n                        <span class=\"receipt-signature\">Signature / cachet</span>\n                    </footer>\n                </article>\n            ";
   document.getElementById('receipt-sheet-content').innerHTML = receiptHtml;
-  document.getElementById('modal-download-receipt').onclick = function () {
-    return downloadReceiptFile(item.id);
-  };
   document.getElementById('receipt-modal').classList.add('is-open');
-}
-function downloadReceiptFile(receiptId, btnElement) {
-  var item = null;
-  for (var i = 0; i < payments.length; i += 1) {
-    if (payments[i].id === receiptId) {
-      item = payments[i];
-      break;
-    }
-  }
-  if (!item) return;
-  var lines = [
-    '==============================================',
-    '             QUITTANCE DE LOYER               ',
-    '==============================================',
-    'Numéro de reçu   : ' + item.id,
-    "Date d'émission  : " + item.date,
-    'Locataire        : ' + item.tenant,
-    'Bien immobilier  : ' + item.property,
-    'Mois concerné    : ' + item.month,
-    'Montant réglé    : ' + formatMoney(item.amount),
-    'Statut           : ' + item.status,
-    'Mode de règlement: ' + item.method
-  ];
-  if (item.status === 'Partiel') {
-    var dueText = 'À préciser';
-    if (Number.isFinite(item.dueAmount)) dueText = formatMoney(item.dueAmount);
-    lines.push('Solde restant    : ' + dueText);
-  }
-  lines.push('==============================================', 'Document généré par Propify.');
-  var textContent = lines.join('\n');
-  var blob = new Blob([textContent], {
-    type: 'text/plain;charset=utf-8'
-  });
-  var url = URL.createObjectURL(blob);
-  var link = document.createElement('a');
-  link.href = url;
-  link.download = "Quittance_" + item.id + "_" + item.tenant.replace(/\s+/g, '_') + ".txt";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-
-  // Micro-animation coche verte sur le bouton téléchargé
-  if (btnElement) {
-    var originalHTML = btnElement.innerHTML;
-    btnElement.classList.add('is-downloaded');
-    btnElement.innerHTML = '✓';
-    setTimeout(function () {
-      btnElement.classList.remove('is-downloaded');
-      btnElement.innerHTML = originalHTML;
-    }, 1500);
-  }
-  showToast("Quittance " + item.id + " téléchargée");
 }
 
 // 11. SYSTÈME DE TOASTS ANIMÉS

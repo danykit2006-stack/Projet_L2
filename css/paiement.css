@@ -963,7 +963,7 @@
             border: 1px solid rgba(116, 68, 45, 0.16);
         }
 
-        /* Boutons d'actions (Œil & Télécharger) */
+        /* Boutons d'actions des paiements */
         .actions-cell {
             display: flex;
             align-items: center;
@@ -989,11 +989,6 @@
             background: var(--espresso);
             color: #FFFFFF;
             transform: scale(1.1);
-        }
-
-        .action-icon-btn.is-downloaded {
-            background: #166534;
-            color: #FFFFFF;
         }
 
         /* Pied de tableau & Pagination */
@@ -1752,6 +1747,21 @@
             .paiement-page .history-card {
                 padding: 18px 14px;
             }
+            .hero-photo-card {
+            position: relative;
+            width: 100%;
+            max-width: 550px;
+            height: 285px;
+            border-radius: var(--radius-xl);
+            border: 2px solid var(--gold-border);
+            background: #E8D8C6;
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.35s var(--ease-smooth), box-shadow 0.35s ease;
+        }
+            
         }
 
         /* Style d'impression pour la quittance officielle */
@@ -1793,6 +1803,10 @@
                 box-shadow: none;
                 overflow: visible;
                 transform: none;
+            }
+
+            #receipt-modal .receipt-sheet {
+                padding: 0;
             }
 
             #receipt-modal .modal-header,

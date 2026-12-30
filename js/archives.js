@@ -279,6 +279,7 @@
     empty: document.getElementById("archiveEmpty"),
     note: document.getElementById("archiveDialogNote"),
     search: document.getElementById("archiveSearch"),
+    printSheet: document.getElementById("archivePrintSheet"),
     toast: document.getElementById("archiveToast")
   };
   document.getElementById("archiveYearCount").textContent = String(archiveYears.length).padStart(2, "0");
@@ -508,15 +509,15 @@
             var amount = document.createElement("strong");
             amount.className = "archive-document__amount";
             amount.textContent = formatMoney(record.amount);
-            var download = document.createElement("button");
-            download.type = "button";
-            download.className = "archive-document__download";
-            download.textContent = "Télécharger";
-            download.setAttribute("aria-label", "Télécharger " + record.type + " " + record.id);
-            download.addEventListener("click", function () {
-              return downloadDocument(archive.year, record);
+            var print = document.createElement("button");
+            print.type = "button";
+            print.className = "archive-document__print";
+            print.textContent = "Imprimer / PDF";
+            print.setAttribute("aria-label", "Imprimer " + record.type + " " + record.id);
+            print.addEventListener("click", function () {
+              return printDocument(archive.year, record);
             });
-            row.append(date, main, amount, download);
+            row.append(date, main, amount, print);
             elements.documentList.append(row);
           })();
         })();
@@ -545,22 +546,43 @@
     }
     state.isDialogOpen = false;
   }
-  function downloadDocument(year, record) {
-    var content = ["ARCHIVES LOCATIVES — PROPIFY", "Année : " + year, "Document : " + record.type, "Référence : " + record.id, "Date : " + formatDate(record.date), "Locataire : " + record.tenant, "Logement : " + record.property, "Montant : " + formatMoney(record.amount), "Statut : " + record.status, "", "Document généré depuis les archives du tableau de bord."].join("\r\n");
-    var file = new Blob([content], {
-      type: "text/plain;charset=utf-8"
-    });
-    var url = URL.createObjectURL(file);
-    var link = document.createElement("a");
-    link.href = url;
-    link.download = record.id.toLowerCase() + ".txt";
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(function () {
-      return URL.revokeObjectURL(url);
-    }, 1000);
-    showToast("Document " + record.id + " téléchargé.");
+  function printDocument(year, record) {
+    var article = document.createElement("article");
+    article.className = "archive-print-document";
+    var brand = document.createElement("p");
+    brand.className = "archive-print-document__brand";
+    brand.textContent = "PROPIFY · ARCHIVES LOCATIVES";
+    var title = document.createElement("h1");
+    title.textContent = record.type;
+    var reference = document.createElement("p");
+    reference.className = "archive-print-document__reference";
+    reference.textContent = "Référence " + record.id + " · Archives " + year;
+    article.append(brand, title, reference);
+
+    var details = [
+      ["Date", formatDate(record.date)],
+      ["Locataire", record.tenant],
+      ["Logement", record.property],
+      ["Montant", formatMoney(record.amount)],
+      ["Statut", record.status]
+    ];
+    for (var detailIndex = 0; detailIndex < details.length; detailIndex += 1) {
+      var row = document.createElement("div");
+      row.className = "archive-print-document__row";
+      var label = document.createElement("span");
+      label.textContent = details[detailIndex][0];
+      var value = document.createElement("strong");
+      value.textContent = details[detailIndex][1];
+      row.append(label, value);
+      article.appendChild(row);
+    }
+
+    var footer = document.createElement("p");
+    footer.className = "archive-print-document__footer";
+    footer.textContent = "Document généré depuis les archives de Propify.";
+    article.appendChild(footer);
+    elements.printSheet.replaceChildren(article);
+    window.print();
   }
   var toastTimer;
   function showToast(message) {
